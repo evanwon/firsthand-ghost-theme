@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Editor cards</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Literata:ital,opsz,wght@0,7..72,400..700;1,7..72,400..700&family=Schibsted+Grotesk:wght@400..800&display=swap">
+<link rel="stylesheet" href="cards.css"><link rel="stylesheet" href="base.css"><link rel="stylesheet" href="firsthand.css">
+<script>const T=()=>{const [t,o,a,k,f]=(location.hash.slice(1)||'light-portrait-blue').split('-');Object.assign(document.documentElement.dataset,{theme:t,open:o||'portrait',accent:a||'blue',take:k||'large',font:f||'literata'})};T();addEventListener('hashchange',T)</script></head>
+<body class="firsthand page-cards"><header class="top"><a class="brand" href="firsthand-home.html"><span class="sample">Marit Osei</span></a><nav class="wide" aria-label="Main"><span class="sample"><a href="#">About</a><a href="#">Essays</a><a href="#">Reading</a><a href="#">Contact</a></span></nav><div class="actions"><button class="search" aria-label="Search this site"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg></button><a class="wide" href="#">Sign in</a><button class="menu-btn" popovertarget="menu">Menu</button></div></header>
+<div id="menu" popover aria-label="Menu"><nav aria-label="Menu"><span class="sample"><a href="#">About</a><a href="#">Essays</a><a href="#">Reading</a><a href="#">Contact</a></span></nav><fieldset class="scheme"><legend class="vh">Light or dark</legend><label><input type="radio" name="scheme-menu" value="device" checked><span>Match device</span></label><label><input type="radio" name="scheme-menu" value="light"><span>Light</span></label><label><input type="radio" name="scheme-menu" value="dark"><span>Dark</span></label></fieldset><div class="menu-foot"><a href="#">Sign in</a><button popovertarget="menu" popovertargetaction="hide">Close</button></div></div><main><article><header class="title"><div class="who"><img class="face sample" src="art/portrait.svg" alt="Marit Osei" width="400" height="500"><div class="by"><b><span class="sample">Marit Osei</span></b><div class="meta"><time>14 Dec 2026</time></div></div><a class="share" href="#/share">Share</a></div><h1>Every card in the editor</h1></header><section class="gh-content">
+<p>Regular text with <strong>bold</strong>, <em>italic</em>, <a href="#">a link</a>, <code>inline code</code> and <mark>a highlight</mark>.</p>
+<h2 id="pictures">Pictures</h2>
+<figure class="kg-card kg-image-card kg-card-hascaption"><img class="kg-image" src="art/stack.svg" alt="" width="1200" height="800"><figcaption>A regular image.</figcaption></figure>
+<figure class="kg-card kg-image-card kg-width-wide kg-card-hascaption"><img class="kg-image" src="art/notebook.svg" alt="" width="1600" height="1000"><figcaption>A wide image.</figcaption></figure>
+<figure class="kg-card kg-image-card kg-width-full kg-card-hascaption"><img class="kg-image" src="art/cover.svg" alt="" width="1600" height="900"><figcaption>A full-width image.</figcaption></figure>
+<figure class="kg-card kg-gallery-card kg-width-wide kg-card-hascaption"><div class="kg-gallery-container"><div class="kg-gallery-row"><div class="kg-gallery-image" style="flex:1.6 1 0%"><img src="art/notebook.svg" alt="" width="1600" height="1000"></div><div class="kg-gallery-image" style="flex:1.5 1 0%"><img src="art/stack.svg" alt="" width="1200" height="800"></div></div><div class="kg-gallery-row"><div class="kg-gallery-image" style="flex:1.6 1 0%"><img src="art/cover.svg" alt="" width="1600" height="900"></div></div></div><figcaption>A gallery.</figcaption></figure>
+<h2 id="asides">Notes and quotes</h2>
+<div class="kg-card kg-callout-card kg-callout-card-grey"><div class="kg-callout-emoji">✏️</div><div class="kg-callout-text">A callout, for the thing you don’t want missed.</div></div>
+<blockquote>A regular quote sits in the text.</blockquote>
+<blockquote class="kg-blockquote-alt">An alternative quote gets more room.</blockquote>
+<div class="kg-card kg-toggle-card" data-kg-toggle-state="close"><div class="kg-toggle-heading"><h4 class="kg-toggle-heading-text">A toggle, closed</h4><button class="kg-toggle-card-icon" aria-label="Expand toggle to read content"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M23.25,7.311,12.53,18.03a.749.749,0,0,1-1.06,0L.75,7.311"></path></svg></button></div><div class="kg-toggle-content"><p>And what was inside it.</p></div></div>
+<h2 id="links-and-files">Links and files</h2>
+<figure class="kg-card kg-bookmark-card"><a class="kg-bookmark-container" href="#"><div class="kg-bookmark-content"><div class="kg-bookmark-title">What the ferry timetable taught me about deadlines</div><div class="kg-bookmark-description">A boat leaves whether or not you are ready, and that turns out to be a kindness.</div><div class="kg-bookmark-metadata"><span class="kg-bookmark-author">Marit Osei</span></div></div><div class="kg-bookmark-thumbnail"><img src="art/cover.svg" alt=""></div></a></figure>
+<div class="kg-card kg-file-card"><a class="kg-file-card-container" href="#"><div class="kg-file-card-contents"><div class="kg-file-card-title">Notebook template</div><div class="kg-file-card-caption">Two pages, ready to print</div><div class="kg-file-card-metadata"><div class="kg-file-card-filename">template.pdf</div><div class="kg-file-card-filesize">84 KB</div></div></div><div class="kg-file-card-icon"><svg viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"><path d="M8 14.5l4 4 4-4M12 18.5v-9M4 7V1.5h16V7M4 17v5.5h16V17"/></g></svg></div></a></div>
+<div class="kg-card kg-button-card kg-align-left"><a class="kg-btn kg-btn-accent" href="#">A button</a></div>
+<div class="kg-card kg-audio-card"><div class="kg-audio-thumbnail placeholder"><svg width="24" height="24" fill="none"><path fill="currentColor" d="M9 18V5l12-2v13h-2V6l-8 1.3V18a3 3 0 1 1-2 0Z"/></svg></div><div class="kg-audio-player-container"><div class="kg-audio-title">Soup, read aloud</div><div class="kg-audio-player"><button class="kg-audio-play-icon" aria-label="Play audio"><svg viewBox="0 0 24 24"><path d="M23.14 10.608 2.253.164A1.559 1.559 0 0 0 0 1.557v20.887a1.558 1.558 0 0 0 2.253 1.392L23.14 13.393a1.557 1.557 0 0 0 0-2.785Z"/></svg></button><span class="kg-audio-current-time">0:00</span><div class="kg-audio-time">/<span class="kg-audio-duration">2:14</span></div><input type="range" class="kg-audio-seek-slider" max="100" value="0" aria-label="Position"><button class="kg-audio-playback-rate">1×</button></div></div></div>
+<h2 id="asking">Asking for something</h2>
+<div class="kg-card kg-cta-card kg-cta-bg-grey kg-cta-minimal kg-cta-has-img"><div class="kg-cta-sponsor-label-wrapper"><div class="kg-cta-sponsor-label"><span style="white-space:pre-wrap">Sponsored</span></div></div><div class="kg-cta-content"><div class="kg-cta-image-container"><img src="art/stack.svg" alt=""></div><div class="kg-cta-content-inner"><div class="kg-cta-text"><p>Gray notebooks, stapled by hand, in packs of three.</p></div><a href="#" class="kg-cta-button kg-style-accent" style="color:#fff">See the notebooks</a></div></div></div>
+<div class="kg-card kg-product-card"><div class="kg-product-card-container"><img class="kg-product-card-image" src="art/stack.svg" alt="" width="1200" height="800"><div class="kg-product-card-title-container"><h4 class="kg-product-card-title">Plain stapled notebook, A5</h4></div><div class="kg-product-card-description"><p>Forty pages. No line on the cover that says what it’s for.</p></div><a class="kg-product-card-button kg-product-card-btn-accent" href="#"><span>See the notebook</span></a></div></div>
+<div class="kg-card kg-signup-card kg-width-wide" style="background-color:#F0F0F0"><div class="kg-signup-card-content"><div class="kg-signup-card-text"><h2 class="kg-signup-card-heading" style="color:#000">Get the next one by email</h2><p class="kg-signup-card-subheading" style="color:#000">New essays, about twice a month.</p><form class="kg-signup-card-form"><div class="kg-signup-card-fields"><input class="kg-signup-card-input" type="email" placeholder="jamie@example.com" aria-label="Email"><button class="kg-signup-card-button kg-style-accent" style="color:#fff"><span class="kg-signup-card-button-default">Subscribe</span></button></div></form><p class="kg-signup-card-disclaimer" style="color:#000">No spam. Unsubscribe anytime.</p></div></div></div>
+<h2 id="code-and-tables">Code and tables</h2>
+<pre><code>for (const page of notebook) {
+  if (page.isBlank) page.write("anything at all, as long as it is not good");
+}</code></pre>
+<table><thead><tr><th>Notebook</th><th>Pages used</th></tr></thead><tbody><tr><td>Italian, leather</td><td>1</td></tr><tr><td>Gray, stapled</td><td>80</td></tr></tbody></table>
+<hr><p>And a divider above this line.</p></section><p class="tags"><a href="firsthand-topic.html">Writing</a><a href="#">Habits</a><a href="#">Paper</a></p><footer class="author"><img class="face sample" src="art/portrait.svg" alt="Marit Osei" width="400" height="500"><div><h2><a href="firsthand-author.html"><span class="sample">Marit Osei</span></a></h2><p class="sample">Marit writes essays about work, home, and paying closer attention to both.</p></div></footer></article></main><script>document.querySelectorAll('.kg-toggle-heading').forEach(h=>h.onclick=()=>{const c=h.parentElement,o=c.dataset.kgToggleState==='open';c.dataset.kgToggleState=o?'close':'open'})</script><footer class="foot"><section class="pitch"><h2>New posts by email</h2><form class="signup"><label class="vh" for="e2">Email address</label><input id="e2" type="email" placeholder="you@example.com" autocomplete="email"><button>Subscribe</button></form></section><nav aria-label="Footer"><a href="#">Colophon</a><a href="#">RSS</a><a href="#">Bluesky</a><a href="#">GitHub</a></nav><p class="legal">© 2026 <span class="sample">Marit Osei</span>. Published with <a href="#">Ghost</a>.</p><fieldset class="scheme"><legend class="vh">Light or dark</legend><label><input type="radio" name="scheme-foot" value="device" checked><span>Match device</span></label><label><input type="radio" name="scheme-foot" value="light"><span>Light</span></label><label><input type="radio" name="scheme-foot" value="dark"><span>Dark</span></label></fieldset></footer>
+<script>{const root=document.documentElement,dark=matchMedia('(prefers-color-scheme: dark)');
+addEventListener('hashchange',()=>{const v=document.querySelector('.scheme :checked').value;if(v!=='device'&&v!==root.dataset.theme)document.querySelectorAll('.scheme [value=device]').forEach(i=>i.checked=true)});
+addEventListener('change',e=>{if(!e.target.closest?.('.scheme'))return;const v=e.target.value,t=v==='device'?(dark.matches?'dark':'light'):v;
+const set=()=>{root.dataset.theme=t;parent!==self&&parent.postMessage({theme:t},'*');document.querySelectorAll('.scheme input').forEach(i=>i.checked=i.value===v)};
+document.startViewTransition&&!matchMedia('(prefers-reduced-motion: reduce)').matches?document.startViewTransition(set).ready.catch(()=>{}):set()})}
+addEventListener('submit',e=>e.preventDefault());addEventListener('click',e=>{const a=e.target.closest('a');if(!a)return;const h=a.getAttribute('href');e.preventDefault();if(h.endsWith('.html')){parent.postMessage({page:h},'*');if(parent===self)location.href=h+location.hash}})</script><script type="module">// Sections you can link to. Ghost already gives every heading an id, so existing links keep working.
+// Each heading becomes a link to itself: a phone offers its share sheet, everything else copies the link.
+const content = document.querySelector('.gh-content');
+const headings = [...content.querySelectorAll(':scope > :is(h1, h2, h3, h4, h5, h6)[id]')];
+const touch = matchMedia('(pointer: coarse)');
+const status = document.createElement('p');
+status.className = 'vh';
+status.setAttribute('role', 'status');
+document.body.append(status);
+
+const arrive = heading => {
+  document.querySelector('.is-target')?.classList.remove('is-target');
+  heading.classList.add('is-target');
+};
+
+for (const heading of headings) {
+  const title = heading.textContent;
+  const link = document.createElement('a');
+  link.className = 'section-link';
+  link.href = `#${heading.id}`;
+  link.append(...heading.childNodes);
+  heading.append(link);
+  link.addEventListener('click', async event => {
+    if (event.metaKey || event.ctrlKey || event.shiftKey) return;
+    event.preventDefault();
+    const url = new URL(link.href);
+    arrive(heading);
+    if (touch.matches && navigator.share) {
+      navigator.share({title, url: url.href}).catch(() => {});
+      return;
+    }
+    let said = 'Link copied';
+    try { await navigator.clipboard.writeText(url.href); } catch { said = 'Copy blocked here'; }
+    heading.dataset.said = said;
+    status.textContent = said;
+    setTimeout(() => { delete heading.dataset.said; status.textContent = ''; }, 2000);
+  });
+}
+
+// A long article gets a list of its sections: in the margin on a wide screen, folded under the title on a phone.
+const top = headings.filter(h => h.localName === 'h2');
+if (top.length > 2) {
+  const contents = document.createElement('details');
+  contents.className = 'contents';
+  const summary = document.createElement('summary');
+  summary.textContent = 'In this article';
+  const list = document.createElement('ul');
+  for (const heading of top) {
+    const item = document.createElement('li');
+    const link = document.createElement('a');
+    link.href = `#${heading.id}`;
+    link.textContent = heading.textContent;
+    link.addEventListener('click', event => {
+      event.preventDefault();
+      arrive(heading);
+      heading.scrollIntoView({behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'});
+    });
+    item.append(link);
+    list.append(item);
+  }
+  contents.append(summary, list);
+  // In the margin under the date on a wide screen; at the top of the text on a phone.
+  const wide = matchMedia('(min-width: 800px)');
+  const place = () => { contents.open = wide.matches; wide.matches ? document.querySelector('.who').append(contents) : content.prepend(contents); };
+  wide.addEventListener('change', place);
+  place();
+}
+</script></body></html>
