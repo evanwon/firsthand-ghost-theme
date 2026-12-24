@@ -1,8 +1,247 @@
-/* Just enough to read the pages while the theme is bare. */
-:root { color-scheme: light dark; }
-body { margin: 0 auto; padding-inline: 20px; padding-block-end: 40px; max-width: 40rem; font-family: system-ui, var(--gh-font-body, sans-serif); line-height: 1.6; }
-h1, h2 { line-height: 1.2; font-family: var(--gh-font-heading, system-ui); }
-header ul { display: flex; flex-wrap: wrap; gap: 0 16px; padding: 0; list-style: none; }
-figure { margin-inline: 0; }
-img, video, iframe { max-width: 100%; height: auto; }
-.kg-width-wide, .kg-width-full { width: 100%; }
+/* Firsthand: fonts, colors, the page grid, and what every page has: header, menu, footer and forms.
+   One vertical line runs through every page. What you read hangs to its right, and the writer, dates and
+   captions sit to its left. On a phone the line is the left edge of the text. */
+
+/* Fonts ------------------------------------------------------------------------------------------------ */
+
+/* partials/fonts.hbs loads Schibsted Grotesk and Literata. Until they arrive, these stand in: fonts the
+   device already has, scaled to take the same room so that the text doesn't move. Georgia and Arial are on
+   Apple and Windows devices, Noto Serif and Roboto on Android. scripts/fonts.py --fallback prints the values. */
+@font-face { font-family: "Sans fallback"; font-weight: 400 500; src: local("Arial"), local("ArialMT"), local("Liberation Sans"); size-adjust: 104.6%; ascent-override: 93.4%; descent-override: 24.6%; line-gap-override: 0%; }
+@font-face { font-family: "Sans fallback"; font-weight: 600 800; src: local("Arial Bold"), local("Arial-BoldMT"), local("Liberation Sans Bold"); size-adjust: 99.8%; ascent-override: 97.8%; descent-override: 25.8%; line-gap-override: 0%; }
+@font-face { font-family: "Sans fallback Android"; src: local("Roboto"); size-adjust: 104.9%; ascent-override: 93.1%; descent-override: 24.6%; line-gap-override: 0%; }
+@font-face { font-family: "Serif fallback"; src: local("Georgia"); size-adjust: 107.8%; ascent-override: 109.2%; descent-override: 28.6%; line-gap-override: 0%; }
+@font-face { font-family: "Serif fallback Android"; src: local("Noto Serif"); size-adjust: 99.7%; ascent-override: 118.1%; descent-override: 30.9%; line-gap-override: 0%; }
+
+:root {
+  /* Fonts the owner picks in Ghost win. */
+  --sans: var(--gh-font-heading, "Schibsted Grotesk", "Sans fallback", "Sans fallback Android"), system-ui, sans-serif;
+  --serif: var(--gh-font-body, Literata, "Serif fallback", "Serif fallback Android"), Georgia, serif;
+}
+
+/* Colors ----------------------------------------------------------------------------------------------- */
+
+/* Older browsers get the light colors and the owner's accent as it is. default.hbs sets --accent-contrast. */
+:root {
+  --bg: #fff;
+  --ink: #000;
+  --soft: #5c5c5c;
+  --fill: #f2f2f2;
+  --accent: var(--ghost-accent-color);
+  --on-accent: var(--accent-contrast);
+}
+
+@supports (color: light-dark(#000, #fff)) {
+  :root {
+    color-scheme: light dark;
+    --bg: light-dark(#fff, #161616);
+    --ink: light-dark(#000, #f0f0f0);
+    --soft: light-dark(#5c5c5c, #a6a6a6);
+    --fill: light-dark(#f2f2f2, #262626);
+  }
+  :root[data-scheme=light] { color-scheme: light; }
+  :root[data-scheme=dark] { color-scheme: dark; }
+}
+
+/* Any accent stays readable: its hue is kept and its lightness is limited. */
+@supports (color: light-dark(#000, #fff)) and (color: oklch(from #000 min(l, .5) c h)) {
+  :root {
+    --accent: light-dark(oklch(from var(--ghost-accent-color) min(l, .51) c h), oklch(from var(--ghost-accent-color) max(l, .78) min(c, .14) h));
+    --on-accent: var(--bg);
+  }
+}
+
+/* The grid --------------------------------------------------------------------------------------------- */
+
+/* Use it with `display: grid; grid-template-columns: var(--cols)`. `full` is the whole window, `margin` is
+   left of the line (it has no width on a phone), and `axis` is the text, which starts at the line. */
+:root {
+  --safe: max(env(safe-area-inset-left), env(safe-area-inset-right));
+  --edge: max(20px, var(--safe));
+  --axis: var(--edge);
+  --cols: [full-start margin-start] 0 [margin-end] var(--edge) [axis-start] minmax(0, 1fr) [axis-end] var(--edge) [full-end];
+}
+
+@media (min-width: 800px) {
+  :root {
+    --edge: max(clamp(28px, 3.2vw, 56px), var(--safe));
+    --axis: clamp(260px, 30vw, 540px);
+    --cols: [full-start] var(--edge) [margin-start] calc(var(--axis) - var(--edge) - 40px) [margin-end] 40px [axis-start] minmax(0, 40rem) [axis-end] minmax(var(--edge), 1fr) [full-end];
+  }
+}
+
+/* Basics ----------------------------------------------------------------------------------------------- */
+
+*, ::before, ::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: none; text-size-adjust: none; }
+body {
+  min-height: 100svh;
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 400 1rem/1.45 var(--sans);
+  overflow-wrap: break-word;
+  -webkit-font-smoothing: antialiased;
+}
+h1, h2, h3, h4, h5, h6, p, figure, blockquote { margin: 0; }
+h1, h2, h3 { text-wrap: balance; }
+p, li, figcaption { text-wrap: pretty; }
+a { color: inherit; }
+img, svg, video { display: block; max-width: 100%; height: auto; }
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 2px; }
+
+/* For screen readers only. */
+.vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* These do nothing without scripts. */
+@media (scripting: none) {
+  .scheme, .signup, .foot h2:has(+ .signup), [data-portal], [data-ghost-search] { display: none !important; }
+}
+
+/* Header, menu and footer ------------------------------------------------------------------------------ */
+
+:is(.top, .foot) a, .sheet a { text-decoration: none; }
+@media (hover: hover) {
+  :is(.top, .foot) a:hover, .sheet a:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .18em; }
+}
+:is(.top, .foot, .sheet) ul { margin: 0; padding: 0; list-style: none; }
+.nav-icon { display: inline-block; height: 1.25em; margin-inline-end: .4em; vertical-align: -.25em; }
+
+/* Every item is one 44px row with its text in the middle, so the first lines share a baseline. */
+.top {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 6px var(--edge);
+}
+.top :is(.brand, nav a, .account) { padding-block: calc((44px - 1lh) / 2); }
+.brand { align-self: start; font-weight: 700; font-size: 1.0625rem; line-height: 1.35; min-width: 0; }
+.top .brand:has(img) { display: flex; align-items: center; min-height: 44px; padding-block: 0; }
+.brand img { max-width: min(100%, 12rem); max-height: 40px; }
+.actions { display: flex; gap: 8px; margin-inline-end: -6px; white-space: nowrap; }
+.actions button { display: grid; place-items: center; min-width: 44px; height: 44px; padding: 0 6px; border: 0; background: none; font-weight: 600; }
+
+@media (max-width: 799px) {
+  .top :is(nav, .account) { display: none; }
+}
+@media (min-width: 800px) {
+  .top { display: grid; grid-template-columns: var(--cols); gap: 0; padding: 20px 0; }
+  .brand { grid-column: margin; justify-self: start; font-size: 1rem; }
+  .bar { grid-column: axis-start / full-end; display: flex; justify-content: space-between; gap: 40px; padding-inline-end: var(--edge); }
+  .top nav ul { display: flex; flex-wrap: wrap; gap: 0 24px; }
+  .top nav a { display: block; }
+  .actions { margin-inline: auto 0; gap: 16px; }
+  /* Without Sign in beside it, the icon itself lines up with the edge. */
+  .search:not(:has(+ .account)) { margin-inline-end: -12px; }
+  .menu-button { display: none !important; }
+}
+
+/* The logo for dark replaces the normal one, or the name, whenever the page is dark. */
+.dark-logo { display: none; }
+:root[data-scheme=dark] .dark-logo { display: block; }
+:root[data-scheme=dark] .dark-logo + * { display: none; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-scheme]) .dark-logo { display: block; }
+  :root:not([data-scheme]) .dark-logo + * { display: none; }
+}
+
+#menu { position: fixed; inset: 0; width: auto; height: auto; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: none; color: inherit; }
+#menu::backdrop { background: rgb(0 0 0 / .45); }
+#menu:popover-open { display: flex; flex-direction: column; }
+.outside { flex: 1 0 44px; border: 0; background: none; cursor: auto; -webkit-tap-highlight-color: transparent; }
+.sheet { overflow-y: auto; overscroll-behavior: contain; padding: 28px var(--edge) 0; background: var(--bg); }
+.sheet nav a { display: block; padding-block: 9px; font-size: 1.75rem; line-height: 1.25; font-weight: 600; letter-spacing: -.015em; }
+.sheet .scheme { margin-top: 20px; }
+/* Stays in view when there are more links than the screen has room for. */
+.sheet-end { position: sticky; bottom: 0; display: flex; justify-content: space-between; padding-block: 20px calc(20px + env(safe-area-inset-bottom)); background: var(--bg); }
+.sheet-end > * { display: flex; align-items: center; min-height: 44px; padding: 0; border: 0; background: none; }
+.sheet-end button { margin-inline-start: auto; }
+@media (max-width: 799px) {
+  :root:has(#menu:popover-open) { overflow: hidden; }
+}
+@media (min-width: 800px) {
+  #menu { display: none !important; }
+}
+
+.foot {
+  display: grid;
+  grid-template-columns: var(--cols);
+  margin-top: 72px;
+  padding-block: 44px calc(32px + env(safe-area-inset-bottom));
+  /* On a page shorter than the window, this moves it down to the bottom. */
+  position: sticky;
+  top: 100svh;
+  background: var(--fill);
+}
+.foot > * { grid-column: axis; }
+.foot h2 { margin-bottom: 18px; font-size: 1.625rem; line-height: 1.18; font-weight: 600; letter-spacing: -.018em; }
+.foot .signup input { background: var(--bg); }
+.foot .button { justify-self: start; }
+.foot nav { display: flex; flex-wrap: wrap; gap: 0 24px; }
+.foot nav:not(:has(li)) { display: none; }
+.foot nav ul { display: contents; }
+.foot nav a { display: block; padding-block: calc((44px - 1lh) / 2); }
+.foot-end { margin-top: -10px; }
+.foot-end:not(:first-child) { margin-top: 28px; }
+.legal { color: var(--soft); font-size: .9375rem; }
+.legal a { display: inline-block; }
+
+@media (max-width: 799px) {
+  .foot nav + .legal { margin-top: 28px; }
+  .foot .scheme { display: none; }
+}
+@media (min-width: 800px) {
+  .foot { margin-top: clamp(80px, 14vh, 144px); padding-block: 60px 40px; }
+  .foot-end { grid-column: full; display: grid; grid-template: auto 1fr / subgrid; }
+  .foot-end:not(:first-child) { margin-top: 48px; }
+  .foot-end > * { grid-column: axis; }
+  .foot nav:has(li) ~ .scheme { margin-top: 12px; }
+  .foot .legal { grid-column: margin; grid-row: 1 / span 2; padding-block: 10px; }
+}
+
+/* Light or dark: three words, the current one underlined like a link. */
+.scheme { display: flex; flex-wrap: wrap; gap: 0 24px; margin: 0; padding: 0; border: 0; }
+.scheme label { position: relative; display: flex; align-items: center; min-height: 44px; color: var(--soft); cursor: pointer; }
+.scheme input { position: absolute; width: 1px; height: 1px; margin: 0; opacity: 0; }
+.scheme :checked + span { color: var(--ink); text-decoration: underline 2px var(--accent); text-underline-offset: .35em; }
+.scheme :focus-visible + span { outline: 2px solid var(--accent); outline-offset: 6px; border-radius: 2px; }
+@media (hover: hover) {
+  .scheme label:hover { color: var(--ink); }
+}
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: .18s; }
+
+/* Forms ------------------------------------------------------------------------------------------------ */
+
+.button { display: inline-flex; align-items: center; justify-content: center; min-height: 52px; padding: 0 20px; border: 0; border-radius: 4px; background: var(--accent); color: var(--on-accent); font-weight: 600; text-decoration: none; }
+/* The button moves under the field when that would leave too little of the address in view. */
+.signup { max-width: 28rem; }
+.signup div { display: flex; flex-wrap: wrap; gap: 8px; }
+.signup input { flex: 999 1 12rem; min-width: 0; height: 52px; padding: 0 16px; border: 0; border-radius: 4px; background: var(--fill); }
+.signup input::placeholder { color: var(--soft); opacity: 1; }
+.signup button { flex-grow: 1; }
+.signup span { display: block; margin-top: 12px; }
+.signup span:empty, .signup:not(.success) .sent { display: none; }
+
+/* Posts ------------------------------------------------------------------------------------------------ */
+
+/* Just enough for a plain list and a plain article to sit on the grid. */
+main, article, .gh-content { display: grid; grid-template-columns: var(--cols); }
+main > *, article > .gh-content { grid-column: full; }
+article > *, .gh-content > * { grid-column: axis; }
+main { row-gap: 40px; padding-top: 40px; }
+article h1 { font-size: clamp(2.25rem, 10vw, 3rem); line-height: 1.03; font-weight: 600; letter-spacing: -.03em; }
+article h2 { font-size: 1.625rem; line-height: 1.18; font-weight: 600; letter-spacing: -.018em; }
+article h2 a { text-decoration: none; }
+article > p { margin-top: 8px; color: var(--soft); }
+article > h1 + p { margin-top: 16px; }
+article > figure { margin-top: 32px; }
+figcaption { margin-top: 10px; color: var(--soft); font: 400 .9375rem/1.45 var(--sans); }
+.gh-content { row-gap: 1.35em; padding-top: 32px; font: 400 1.125rem/1.62 var(--serif); }
+.gh-content :is(h2, h3) { font-family: var(--sans); }
+.gh-content a { text-decoration: underline 2px var(--accent); text-underline-offset: .18em; }
+.gh-content > :is(.kg-width-wide, .kg-width-full) { grid-column: full; }
+@media (min-width: 800px) {
+  .gh-content > .kg-width-wide { grid-column: axis-start / full-end; }
+}

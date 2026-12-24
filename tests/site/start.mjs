@@ -37,6 +37,11 @@ export async function startSite(name, port, {container = `firsthand-${name}`} = 
     database__client: 'sqlite3',
     database__connection__filename: '/var/lib/ghost/content/data/test.db',
     security__staffDeviceVerification: 'false',
+    // Ghost makes each email and then drops it: nobody hears from a test site, and a signup form succeeds.
+    mail__transport: 'stub',
+    // Otherwise the site refuses signups for ten minutes after five from one address, or nine in all.
+    spam__user_login__freeRetries: '1000',
+    spam__member_login__freeRetries: '1000',
     // Nothing about a test site needs to ask other services.
     privacy__useGravatar: 'false',
     privacy__useUpdateCheck: 'false'

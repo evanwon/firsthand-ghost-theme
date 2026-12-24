@@ -1,0 +1,15 @@
+<footer class="foot">
+    {{> "subscribe" id="foot-email" heading=true}}
+    <div class="foot-end">
+        <nav aria-label="{{t "Footer"}}">
+            {{navigation type="secondary"}}
+            {{#social_accounts @site}}
+                {{#if @first}}<ul>{{/if}}
+                <li><a href="{{href}}" rel="me noopener">{{name}}</a></li>
+                {{#if @last}}</ul>{{/if}}
+            {{/social_accounts}}
+        </nav>
+        <p class="legal">© {{date format="YYYY"}} {{@site.title}}. {{{t "Published with {ghost}" ghost="<a href=\"https://ghost.org/\">Ghost</a>"}}}.</p>
+        {{> "scheme" place="foot"}}
+    </div>
+</footer>

@@ -6,8 +6,10 @@ export default defineConfig({
   outputDir: 'test-results',
   forbidOnly: !!process.env.CI,
   reporter: 'list',
+  // tests/site/start.mjs sets SITE_URL when the writer site is not on its usual port.
+  use: {...devices['Desktop Chrome'], baseURL: process.env.SITE_URL || 'http://localhost:2368'},
   projects: [
-    // tests/site/start.mjs sets SITE_URL when the writer site is not on its usual port.
-    {name: 'writer', use: {...devices['Desktop Chrome'], baseURL: process.env.SITE_URL || 'http://localhost:2368'}}
+    {name: 'writer', testIgnore: ['site/**', 'settings.spec.mjs']},
+    {name: 'settings', testMatch: 'settings.spec.mjs', dependencies: ['writer'], workers: 1}
   ]
 });

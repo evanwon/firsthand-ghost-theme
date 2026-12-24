@@ -140,7 +140,8 @@ async function settle(page, fail) {
     return {
       images: results.filter(Boolean),
       // A font file that arrives but can't be decoded makes no failed request.
-      fonts: [...document.fonts].filter(font => font.status === 'error').map(font => `${font.family} ${font.weight} ${font.style}`)
+      // The theme's fallback fonts are ones a device may have: here, not having them is no failure.
+      fonts: [...document.fonts].filter(font => font.status === 'error' && !font.family.includes('fallback')).map(font => `${font.family} ${font.weight} ${font.style}`)
     };
   });
   for (const source of broken.images) fail(`image did not load: ${source}`);

@@ -1,0 +1,15 @@
+{{!-- A sheet at the bottom of the phone, where a thumb is. The rest of the screen is a second Close button:
+without it, a tap outside the sheet would also follow whatever link is under the tap. --}}
+<div id="menu" popover role="dialog" aria-label="{{t "Menu"}}">
+    <button class="outside" popovertarget="menu" popovertargetaction="hide" tabindex="-1" aria-hidden="true"></button>
+    <div class="sheet">
+        {{#if @site.navigation}}
+            <nav aria-label="{{t "Main"}}">{{navigation}}</nav>
+        {{/if}}
+        {{> "scheme" place="menu"}}
+        <div class="sheet-end">
+            {{> "account"}}
+            <button popovertarget="menu" popovertargetaction="hide">{{t "Close"}}</button>
+        </div>
+    </div>
+</div>

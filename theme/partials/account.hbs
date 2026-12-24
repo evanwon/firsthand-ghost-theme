@@ -1,0 +1,8 @@
+{{!-- Ghost leaves its sign-in window out when memberships are off, so the link goes too. --}}
+{{#if @site.members_enabled}}
+    {{#if @member}}
+        <a class="account" href="#/portal/account" data-portal="account">{{t "Account"}}</a>
+    {{else}}
+        <a class="account" href="#/portal/signin" data-portal="signin">{{t "Sign in"}}</a>
+    {{/if}}
+{{/if}}

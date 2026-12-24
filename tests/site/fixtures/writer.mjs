@@ -34,7 +34,12 @@ export default async function seed(admin) {
     secondary_navigation: [
       {label: 'Colophon', url: '/colophon/'},
       {label: 'RSS', url: '/rss/'}
-    ]
+    ],
+    // A new Ghost has its own Facebook and X accounts filled in.
+    facebook: null,
+    twitter: null,
+    bluesky: 'maritosei.example.com',
+    mastodon: '@marit@example.social'
   });
 
   for (const [slug, title, body] of [

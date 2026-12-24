@@ -1,26 +1,26 @@
 <!DOCTYPE html>
-<html lang="{{@site.locale}}">
+<html lang="{{@site.locale}}"{{#match @custom.color_scheme "Light"}} data-scheme="light"{{else match @custom.color_scheme "Dark"}} data-scheme="dark"{{/match}}>
 <head>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <title>{{meta_title}}</title>
+    {{> "scheme-head"}}
+    {{> "fonts"}}
     <link rel="stylesheet" href="{{asset "css/base.css"}}">
+    <style>:root { --accent-contrast: {{contrast_text_color @site.accent_color}}; }</style>
+    <script type="module" src="{{asset "js/menu.js"}}"></script>
     {{ghost_head}}
 </head>
 {{!-- The settings on <body> are placeholders until the templates use them. --}}
 <body class="{{body_class}}" data-theme-name="firsthand"
-    data-color-scheme="{{@custom.color_scheme}}"
-    data-dark-logo="{{@custom.dark_logo}}"
-    data-subscribe-heading="{{@custom.subscribe_heading}}"
     data-intro-page="{{@custom.intro_page}}"
     data-intro-image="{{@custom.intro_image}}"
     data-featured="{{@custom.show_featured_posts}}"
     data-contents="{{@custom.show_contents}}">
-    <header>
-        <a href="{{@site.url}}">{{@site.title}}</a>
-        {{navigation}}
-    </header>
+    {{> "header"}}
+    {{> "menu"}}
     {{{body}}}
+    {{> "footer"}}
     {{ghost_foot}}
 </body>
 </html>

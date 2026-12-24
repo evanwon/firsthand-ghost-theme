@@ -1,0 +1,24 @@
+{{!-- The way to subscribe, or nothing for members and for sites that aren't open to new ones.
+`id` is for the email field. `heading=true` adds the owner's heading above. --}}
+{{#unless @member}}
+    {{#if @site.members_enabled}}
+        {{#unless @site.members_invite_only}}
+            {{#if heading}}
+                <h2>{{#if @custom.subscribe_heading}}{{@custom.subscribe_heading}}{{else}}{{t "New posts by email"}}{{/if}}</h2>
+            {{/if}}
+            {{#match @site.members_signup_access "paid"}}
+                <a class="button" href="#/portal/signup" data-portal="signup">{{t "Subscribe"}}</a>
+            {{else}}
+                {{!-- Ghost's script sends the form, adds the class "success" to it, and writes any error. --}}
+                <form class="signup" data-members-form>
+                    <label class="vh" for="{{id}}">{{t "Email address"}}</label>
+                    <div>
+                        <input id="{{id}}" type="email" placeholder="{{t "you@example.com"}}" autocomplete="email" required data-members-email>
+                        <button class="button">{{t "Subscribe"}}</button>
+                    </div>
+                    <p role="status"><span data-members-error></span><span class="sent">{{t "Email sent. Open the link in it to finish subscribing."}}</span></p>
+                </form>
+            {{/match}}
+        {{/unless}}
+    {{/if}}
+{{/unless}}

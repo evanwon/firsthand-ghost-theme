@@ -1,0 +1,22 @@
+<header class="top">
+    <a class="brand" href="{{@site.url}}">
+        {{#if @custom.dark_logo}}
+            {{^match @custom.color_scheme "Light"}}<img class="dark-logo" src="{{img_url @custom.dark_logo size="m"}}" alt="{{@site.title}}">{{/match}}
+        {{/if}}
+        {{#if @site.logo}}
+            <img src="{{img_url @site.logo size="m"}}" alt="{{@site.title}}">
+        {{else}}
+            <span>{{@site.title}}</span>
+        {{/if}}
+    </a>
+    <div class="bar">
+        {{#if @site.navigation}}
+            <nav aria-label="{{t "Main"}}">{{navigation}}</nav>
+        {{/if}}
+        <div class="actions">
+            <button class="search" aria-label="{{t "Search this site"}}" data-ghost-search>{{> "icons/search"}}</button>
+            {{> "account"}}
+            <button class="menu-button" popovertarget="menu">{{t "Menu"}}</button>
+        </div>
+    </div>
+</header>

@@ -1,0 +1,9 @@
+{{!-- Three words, in the menu on phones and in the footer on wide screens. `place` keeps the two apart. --}}
+{{#match @custom.color_scheme "Match device"}}
+    <fieldset class="scheme">
+        <legend class="vh">{{t "Light or dark"}}</legend>
+        <label><input type="radio" name="scheme-{{place}}" value="device" autocomplete="off" checked><span>{{t "Match device"}}</span></label>
+        <label><input type="radio" name="scheme-{{place}}" value="light" autocomplete="off"><span>{{t "Light"}}</span></label>
+        <label><input type="radio" name="scheme-{{place}}" value="dark" autocomplete="off"><span>{{t "Dark"}}</span></label>
+    </fieldset>
+{{/match}}
