@@ -1,0 +1,208 @@
+// The demo writer, Marit Osei, who is fictional: ten posts, a free member and a member with paid access.
+// Dates are fixed so that pictures of the site don't change from day to day.
+import {join} from 'node:path';
+import {card, h2, image, italic, lexical, link, p, paywall, quote, ul} from '../lexical.mjs';
+
+const picture = name => join(import.meta.dirname, 'images', `${name}.jpg`);
+const BIO = 'Marit writes essays about work, home, and paying closer attention to both.';
+
+export default async function seed(admin) {
+  // A new Ghost comes with a welcome post, a page and a tag.
+  for (const type of ['posts', 'pages', 'tags']) {
+    const {[type]: items} = await admin.request('GET', `${type}/?limit=all`);
+    for (const {id} of items) await admin.request('DELETE', `${type}/${id}/`);
+  }
+
+  const [portrait, cover, notebook, stack, shelf] = await Promise.all(
+    ['portrait', 'cover', 'notebook', 'stack', 'shelf'].map(name => admin.image(picture(name)))
+  );
+
+  await admin.owner({name: 'Marit Osei', bio: BIO, profile_image: portrait});
+  await admin.settings({
+    title: 'Marit Osei',
+    description: 'Essays about work, home, and paying closer attention to both.',
+    accent_color: '#0b57d0',
+    cover_image: cover,
+    // The floating button would cover the text in every picture, and the theme has its own forms.
+    portal_button: false,
+    navigation: [
+      {label: 'About', url: '/about/'},
+      {label: 'Essays', url: '/tag/writing/'},
+      {label: 'Reading', url: '/tag/reading/'},
+      {label: 'Contact', url: '/contact/'}
+    ],
+    secondary_navigation: [
+      {label: 'Colophon', url: '/colophon/'},
+      {label: 'RSS', url: '/rss/'}
+    ]
+  });
+
+  for (const [slug, title, body] of [
+    ['about', 'About', 'I’m Marit Osei. I write essays about work, home, and paying closer attention to both.'],
+    ['contact', 'Contact', 'Letters are welcome. I answer slowly, but I do answer.'],
+    ['colophon', 'Colophon', 'Written by hand first, then typed up in the evenings.']
+  ]) {
+    await admin.page({slug, title, status: 'published', lexical: lexical([p(body)])});
+  }
+
+  for (const {date, tags, body, ...post} of posts({notebook, stack, shelf, cover})) {
+    await admin.post({status: 'published', published_at: `${date}T12:00:00.000Z`, tags: tags.map(name => ({name})), lexical: lexical(body), ...post});
+  }
+
+  await admin.member({name: 'Ada Lind', email: 'free@example.com'});
+  await admin.member({name: 'Tomasz Wren', email: 'paid@example.com', paid: true});
+}
+
+function posts({notebook, stack, shelf, cover}) {
+  return [
+    {
+      slug: 'keep-a-notebook',
+      title: 'Keep a notebook you’re allowed to ruin',
+      custom_excerpt: 'The expensive ones stay empty. Here is what changed when I bought the cheapest one in the shop.',
+      date: '2026-12-14',
+      tags: ['Writing', 'Habits', 'Paper'],
+      body: notebookEssay({notebook, stack})
+    },
+    {
+      slug: 'ferry-timetable',
+      title: 'What the ferry timetable taught me about deadlines',
+      custom_excerpt: 'A boat leaves whether or not you are ready, and that turns out to be a kindness.',
+      date: '2026-12-02',
+      tags: ['Work'],
+      feature_image: cover,
+      feature_image_alt: 'A small ferry crossing gray water toward a headland',
+      feature_image_caption: 'The 7:40, which waits for nobody.',
+      body: [
+        p('The first winter here I missed the morning boat four times. It isn’t a dramatic thing to miss. You stand on the slip with your bag and watch it get smaller.'),
+        p('There is no arguing with a timetable printed on a board. I couldn’t ask the ferry for one more day, so I stopped asking other things for it too.')
+      ]
+    },
+    {
+      slug: 'soup',
+      title: 'Soup',
+      custom_excerpt: 'Four ingredients, one pot, and no recipe worth the name.',
+      date: '2026-11-21',
+      tags: ['Cooking'],
+      body: [
+        p('Onion, potato, stock, and whatever green thing is about to give up.'),
+        p('Cook the onion for longer than seems reasonable. That is the whole secret, and it isn’t much of one.')
+      ]
+    },
+    {
+      slug: 'smaller-town',
+      title: 'Notes on moving to a smaller town, eighteen months later, for everyone who keeps asking how it’s going',
+      custom_excerpt: 'The honest version, including the winter.',
+      date: '2026-11-08',
+      tags: ['Life'],
+      body: [
+        p('It’s going well, which is the short answer and the one people would like. The long answer has a February in it.'),
+        p('The shop closes at six. The library is open three days a week. I know the name of the man who fixes boilers, and he knows the name of my boiler.')
+      ]
+    },
+    {
+      slug: 'how-i-plan-a-week',
+      title: 'How I plan a week',
+      custom_excerpt: 'One sheet of paper, three lists, and a rule about Fridays.',
+      date: '2026-10-26',
+      tags: ['Work'],
+      body: [
+        p('The three lists are what I’ve promised, what I’d like to do, and what I keep moving from one week to the next.'),
+        p('On Friday nothing new goes on the sheet. Whatever is left either gets done or gets crossed out honestly.')
+      ]
+    },
+    {
+      slug: 'same-path',
+      title: 'Walking the same path every day',
+      custom_excerpt: 'Repetition is not the opposite of attention.',
+      date: '2026-10-11',
+      tags: ['Life'],
+      body: [
+        p('Out past the boat sheds, along the wall, back by the field with the one horse. Twenty-six minutes if the horse isn’t interested.'),
+        p('I used to think I’d seen it by the second week. In the second year I noticed the wall was two walls.')
+      ]
+    },
+    {
+      slug: 'finishing-bad-books',
+      title: 'The case for finishing bad books',
+      custom_excerpt: 'I used to quit by page fifty. I think I was missing the useful part.',
+      date: '2026-09-29',
+      tags: ['Reading'],
+      body: [
+        p('A good book hides how it works. A bad one leaves the scaffolding up, and you can walk around on it.'),
+        p('By page two hundred I usually know exactly which sentence I would have cut, and then I go and find its cousin in my own draft.')
+      ]
+    },
+    {
+      slug: 'letters-i-didnt-send',
+      title: 'Letters I didn’t send',
+      custom_excerpt: 'A long one, about a drawer.',
+      date: '2026-09-15',
+      tags: ['Writing'],
+      visibility: 'members',
+      body: [
+        p('There’s a drawer in the hall with nineteen letters in it. All of them are addressed and none of them are stamped, which I used to think was an accident.'),
+        p('The oldest is to a landlord. The newest is to my sister, and it’s four pages long, and I could have called her in the time it took to find the envelope.'),
+        paywall(),
+        p('This part is for members. The letter to the landlord is about a window, and it is the angriest thing I have ever written in a neat hand.'),
+        p('I won’t send any of them now. Writing them was what they were for.')
+      ]
+    },
+    {
+      slug: 'bicycle-repaired-twice',
+      title: 'A bicycle, repaired twice',
+      custom_excerpt: 'The first repair was wrong in an instructive way.',
+      date: '2026-09-03',
+      tags: ['Making'],
+      visibility: 'paid',
+      body: [
+        p('The chain came off on the hill by the church, and I put it back on the wrong ring with enormous confidence.'),
+        paywall(),
+        p('This part is for paying members. The second repair took ten minutes, because by then I had looked at the bicycle before touching it.')
+      ]
+    },
+    {
+      slug: 'things-my-grandmother-labeled',
+      title: 'Things my grandmother labeled',
+      custom_excerpt: 'Jars, mostly. Also a brick.',
+      date: '2026-08-20',
+      tags: ['Life'],
+      feature_image: shelf,
+      feature_image_alt: 'Three wooden shelves of glass jars and tins, each with a handwritten label',
+      feature_image_caption: 'The pantry, as she left it.',
+      body: [
+        p('She labeled jam with the month and flour with the word “flour”, in case anyone should be in doubt.'),
+        p('The brick by the back door has a paper label under tape. It says “door”.')
+      ]
+    }
+  ];
+}
+
+function notebookEssay({notebook, stack}) {
+  return [
+    p('I own eleven beautiful notebooks. Nine of them have writing on the first page only, in my best hand, followed by nothing. They were too good to use badly, and using something badly is how anybody starts.'),
+    p('Last spring I bought the cheapest notebook in the shop, a gray thing with a ', link('stapled spine', 'https://example.com/stapled-spine'), ', and wrote “this one doesn’t count” on the cover. I filled it in seven weeks.'),
+    image({src: notebook, width: 2000, height: 1250, cardWidth: 'wide', alt: 'An open notebook with crossed-out writing and a sketch, and a pencil beside it', caption: 'Page thirty-one: two false starts and a drawing of a wheel.'}),
+    h2('Permission is a material'),
+    p('Paper decides what you’ll put on it. Heavy cream paper asks for conclusions. Thin gray paper will take a shopping list, half an argument, a phone number and a drawing of the neighbor’s dog, all on the same page, and ', italic('the half argument is the part you came back for'), '.'),
+    card('callout', {calloutEmoji: '✏️', backgroundColor: 'grey', calloutText: 'If you want to try this, write something wrong on page one. A misspelled word will do. The notebook is now safe to use.'}),
+    h2('Three rules, all broken'),
+    p('I’ve since made a few rules, which I break:'),
+    ul('No tearing pages out', 'Date everything, even the lists', 'Never copy a page neatly into a better book'),
+    quote('The good notebook is the one with the coffee on it.'),
+    h2('What goes in it, now that anything can'),
+    p('Mostly lists. Then, somewhere in the second week, a sentence that wasn’t a list, and the next day another one under it. I didn’t notice the essay starting. I noticed that the shopping was getting shorter.'),
+    p('People ask whether an app would do. It might. But an app opens on the newest thing, and a notebook falls open wherever it was left, which is how I keep meeting ideas I’d already given up on.'),
+    h2('What happened to the beautiful ones'),
+    p('I gave seven away. The people who took them have, as far as I know, written on the first page.'),
+    image({src: stack, width: 1800, height: 1200, alt: 'Four notebooks in a stack, held by an elastic band', caption: 'The four I kept, for reasons I can’t defend.'}),
+    card('product', {
+      productImageSrc: stack, productImageWidth: 1800, productImageHeight: 1200,
+      productTitle: 'Plain stapled notebook, A5',
+      productDescription: '<p>Forty pages, two staples.</p>',
+      productButtonEnabled: true, productButton: 'See the notebook', productUrl: 'https://example.com/notebook',
+      productRatingEnabled: false, productStarRating: 5
+    }),
+    h2('When it’s full'),
+    p('The gray one is finished now, too. It’s on the shelf next to them, twice as thick as it was when I bought it, and it’s the only one I ever open.')
+  ];
+}

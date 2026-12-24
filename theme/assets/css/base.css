@@ -1,0 +1,8 @@
+/* Just enough to read the pages while the theme is bare. */
+:root { color-scheme: light dark; }
+body { margin: 0 auto; padding-inline: 20px; padding-block-end: 40px; max-width: 40rem; font-family: system-ui, var(--gh-font-body, sans-serif); line-height: 1.6; }
+h1, h2 { line-height: 1.2; font-family: var(--gh-font-heading, system-ui); }
+header ul { display: flex; flex-wrap: wrap; gap: 0 16px; padding: 0; list-style: none; }
+figure { margin-inline: 0; }
+img, video, iframe { max-width: 100%; height: auto; }
+.kg-width-wide, .kg-width-full { width: 100%; }

@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="{{@site.locale}}">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{meta_title}}</title>
+    <link rel="stylesheet" href="{{asset "css/base.css"}}">
+    {{ghost_head}}
+</head>
+{{!-- The settings on <body> are placeholders until the templates use them. --}}
+<body class="{{body_class}}" data-theme-name="firsthand"
+    data-color-scheme="{{@custom.color_scheme}}"
+    data-dark-logo="{{@custom.dark_logo}}"
+    data-subscribe-heading="{{@custom.subscribe_heading}}"
+    data-intro-page="{{@custom.intro_page}}"
+    data-intro-image="{{@custom.intro_image}}"
+    data-featured="{{@custom.show_featured_posts}}"
+    data-contents="{{@custom.show_contents}}">
+    <header>
+        <a href="{{@site.url}}">{{@site.title}}</a>
+        {{navigation}}
+    </header>
+    {{{body}}}
+    {{ghost_foot}}
+</body>
+</html>

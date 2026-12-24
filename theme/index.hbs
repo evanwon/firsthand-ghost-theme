@@ -1,0 +1,10 @@
+{{!< default}}
+<main>
+    {{#foreach posts}}
+        <article class="{{post_class}}">
+            <p><time datetime="{{date format="YYYY-MM-DD"}}">{{date format="D MMM YYYY"}}</time>{{#if primary_tag}} · {{primary_tag.name}}{{/if}}</p>
+            <h2><a href="{{url}}">{{title}}</a></h2>
+            <p>{{excerpt}}</p>
+        </article>
+    {{/foreach}}
+</main>
