@@ -15,11 +15,14 @@ const USAGE = `npm run shots -- [options]
   --width <list>       widths, such as 320,390,800,1440 (default 390,1440). Under 800 is a touch phone
   --scheme <list>      light, dark or light,dark (default light): what the reader's device asks for
   --do <action>        repeatable, in order, with a picture after each:
-                       click:<name>  tap:<name>  press:<key>  fill:<label>=<value>  scroll:<selector>  wait[:ms]
+                       click:<name>  tap:<name>  press:<key>  fill:<label>=<value>  scroll:<selector>  wait[:ms]  back
+                       When several things have the name, add #2 to choose the second, as in click:Sign in#2
   --full               the whole page, a long one cut into readable parts
   --member <email>     signed in as that member, such as free@example.com or paid@example.com
   --site <url>         another running site (default: the writer site)
-It fails, after saving the pictures, if a page has a script error, a failed request or a broken image.`;
+It first removes earlier pictures of the same path, width, scheme and member from the folder.
+It fails, after saving the pictures, if a page has a script error, a failed request, a broken image or
+web font, or scrolls sideways. It takes none if the running site is older than the files here.`;
 
 const list = value => value.split(',').map(item => item.trim()).filter(Boolean);
 
@@ -59,11 +62,13 @@ async function main() {
   let url = values.site?.replace(/\/$/, '');
   let credentials = running && (!url || url === running.url) ? running.credentials : null;
   url ??= running?.url;
+  // Pictures of an out-of-date site would pass for pictures of the files here.
+  if (running && url === running.url && running.hash !== fixtureHash('writer')) {
+    throw new Error('The running site is older than the files here. Restart `npm run site`, then take the pictures again.');
+  }
   if (!url) {
     console.log('No site is running. Starting one for these pictures…');
     ({url, credentials} = await startSite('writer', 2368));
-  } else if (running?.url === url && running.hash !== fixtureHash('writer')) {
-    console.warn('The running site is older than the files here. Restart `npm run site` if a picture looks wrong.');
   }
 
   // A sign-in address for each picture run: each gets a fresh browser.
