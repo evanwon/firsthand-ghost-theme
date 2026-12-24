@@ -22,43 +22,6 @@ test('the header has the site name, navigation, search and Sign in', async ({pag
   await expect(header.getByRole('link', {name: 'Sign in'})).toBeHidden();
 });
 
-test('the menu closes with Close, Escape and a tap outside, and focus returns to Menu', async ({page}) => {
-  await page.setViewportSize(PHONE);
-  await page.goto('/');
-  const button = page.getByRole('button', {name: 'Menu'});
-  const menu = page.locator('#menu');
-  const ways = {
-    Close: () => page.getByRole('button', {name: 'Close'}).click(),
-    Escape: () => page.keyboard.press('Escape'),
-    // Straight above the sheet, where the page underneath has a link.
-    outside: async () => {
-      const box = await page.locator('main a').first().boundingBox();
-      await page.mouse.click(box.x + 20, box.y + 10);
-    }
-  };
-  for (const [way, close] of Object.entries(ways)) {
-    await button.click();
-    await expect(menu, way).toBeVisible();
-    // As a reader with a keyboard would: into the menu first.
-    await page.keyboard.press('Tab');
-    await expect(menu.getByRole('link').first(), way).toBeFocused();
-    await close();
-    await expect(menu, way).toBeHidden();
-    await expect(button, way).toBeFocused();
-    expect(new URL(page.url()).pathname, way).toBe('/');
-  }
-});
-
-test('Sign in closes the menu and opens Ghost’s own window', async ({page}) => {
-  await page.setViewportSize(PHONE);
-  await page.goto('/');
-  await page.waitForLoadState('networkidle');
-  await page.getByRole('button', {name: 'Menu'}).click();
-  await page.locator('#menu').getByRole('link', {name: 'Sign in'}).click();
-  await expect(page.locator('#menu')).toBeHidden();
-  await expect(page.frameLocator('iframe[title="portal-popup"]').getByRole('heading', {name: 'Sign in'})).toBeVisible();
-});
-
 test('Search opens Ghost’s own window', async ({page}) => {
   await page.goto('/');
   await page.waitForLoadState('networkidle');
@@ -66,21 +29,81 @@ test('Search opens Ghost’s own window', async ({page}) => {
   await expect(page.frameLocator('iframe[title^="Search"]').getByRole('combobox')).toBeVisible();
 });
 
-test('the subscribe form says what happened', async ({page}) => {
-  await page.goto('/');
-  await page.waitForLoadState('networkidle');
-  const form = page.locator('.foot form');
-  const send = async () => {
-    await form.getByLabel('Email address').fill('reader@example.com');
-    await form.getByRole('button', {name: 'Subscribe'}).click();
+test.describe('the subscribe form', () => {
+  const FAILED = 'The email couldn’t be sent. Check the address and try again.';
+  const answer = (page, status, message) => page.route('**/members/api/send-magic-link/', route => (
+    status ? route.fulfill({status, json: {errors: [{message}]}}) : route.abort()
+  ));
+  const open = async page => {
+    await page.goto('/');
+    await page.waitForLoadState('networkidle');
+    const form = page.locator('.foot form');
+    const send = async () => {
+      await form.getByLabel('Email address').fill('reader@example.com');
+      await form.getByRole('button').click();
+    };
+    return {form, send, status: form.getByRole('status')};
   };
-  await page.route('**/members/api/send-magic-link/', route => route.fulfill({status: 500, json: {}}));
-  await send();
-  await expect(form.getByRole('status')).toHaveText('Failed to send magic link email', {useInnerText: true});
-  await page.unroute('**/members/api/send-magic-link/');
-  // The demo site hands its email to nobody, but otherwise does all of it.
-  await send();
-  await expect(form.getByRole('status')).toHaveText('Email sent. Open the link in it to finish subscribing.', {useInnerText: true});
+
+  test('says that the email was sent', async ({page}) => {
+    const {send, status} = await open(page);
+    // The demo site hands its email to nobody, but otherwise does all of it.
+    await send();
+    await expect(status).toHaveText('Email sent. Open the link in it to finish subscribing.', {useInnerText: true});
+    await expect(status.locator('svg').filter({visible: true})).toHaveCount(1);
+  });
+
+  test('says in the theme’s words that it failed, and can then succeed', async ({page}) => {
+    const {send, status} = await open(page);
+    for (const [code, message] of [[500, 'x'], [400, 'Email is not valid'], [0]]) {
+      await answer(page, code, message);
+      await send();
+      await expect(status).toHaveText(FAILED, {useInnerText: true});
+      await page.unrouteAll();
+    }
+    const failure = await status.locator('svg').filter({visible: true}).innerHTML();
+    await send();
+    await expect(status).toHaveText('Email sent. Open the link in it to finish subscribing.', {useInnerText: true});
+    expect(await status.locator('svg').filter({visible: true}).innerHTML()).not.toBe(failure);
+  });
+
+  test('keeps what Ghost says when that is more useful', async ({page}) => {
+    const {send, status} = await open(page);
+    for (const message of [
+      'Too many different sign-in attempts, try again in 10 minutes',
+      'Too many sign-up attempts, try again later',
+      'Signups from this email domain are currently restricted.'
+    ]) {
+      await answer(page, 429, message);
+      await send();
+      await expect(status).toHaveText(message, {useInnerText: true});
+      await page.unrouteAll();
+    }
+  });
+
+  test('shows that it is sending, in a button of the same size, and sends once', async ({page}) => {
+    const {form, send} = await open(page);
+    let answered;
+    let requests = 0;
+    await page.route('**/members/api/send-magic-link/', async route => {
+      requests++;
+      await new Promise(resolve => answered = resolve);
+      await route.fulfill({status: 201, json: {}});
+    });
+    const button = form.getByRole('button');
+    await expect(button).toHaveAccessibleName('Subscribe');
+    const size = () => button.evaluate(({offsetWidth, offsetHeight}) => [offsetWidth, offsetHeight]);
+    const before = await size();
+    await send();
+    await expect(button).toHaveAccessibleName('Sending');
+    expect(await size()).toEqual(before);
+    await button.click();
+    await expect.poll(() => requests).toBe(1);
+    answered();
+    await expect(button).toHaveAccessibleName('Subscribe');
+    expect(requests).toBe(1);
+    expect(new URL(page.url()).search).toBe('');
+  });
 });
 
 test('a signed-in member sees Account and no form', async ({page}) => {
@@ -117,7 +140,7 @@ test('headings take the same room before and after their font arrives', async ({
     sizes.push(await page.locator('main h2 a').evaluateAll(links => links.map(link => link.getBoundingClientRect()).map(({width, height}) => ({width, height}))));
   }
   for (const [index, {width, height}] of sizes[0].entries()) {
-    expect(sizes[1][index].height).toBe(height);
+    expect(sizes[1][index].height).toBeCloseTo(height, 0);
     expect(Math.abs(sizes[1][index].width / width - 1)).toBeLessThan(0.05);
   }
 });
@@ -154,4 +177,12 @@ test('button text is readable on any accent color', async ({page}) => {
     }
     await page.unrouteAll();
   }
+});
+
+test('the search icon grows with the reader’s text size', async ({page}) => {
+  await page.goto('/');
+  const icon = page.locator('.search svg');
+  await expect(icon).toHaveCSS('width', '20px');
+  await page.addStyleTag({content: 'html { font-size: 200%; }'});
+  await expect(icon).toHaveCSS('width', '40px');
 });

@@ -63,7 +63,7 @@ There are no shadows, outlines or gradients. Editor cards that need a box all sh
 | Fill | `#f2f2f2` | `#262626` | Inputs, callouts, footer |
 | Accent | Owner's Ghost accent, adjusted | Owner's Ghost accent, adjusted | Buttons, link underlines, highlights |
 
-The owner's accent keeps its hue, and its lightness is limited so it stays readable: at most 0.53 in OKLCH on light, at least 0.78 on dark, with chroma capped at 0.14 on dark. In the mockup, button text contrast measured at least 5.2:1 for blue, yellow, pink and `#1e90ff` in both schemes. Browsers without relative color support get the owner's accent unadjusted, with black or white button text from Ghost's `contrast_text_color` helper.
+The owner's accent keeps its hue, and its lightness is limited so it stays readable: at most 0.51 in OKLCH on light, at least 0.78 on dark, with chroma capped at 0.14 on dark. Across 4,096 accents spread over all colors, button text contrast measured at least 4.6:1 on light, where bright green is the lowest, and 8.3:1 on dark. Browsers without relative color support get the owner's accent unadjusted, with black or white button text from Ghost's `contrast_text_color` helper.
 
 Links in text use the text color with a 2px accent underline, so they never depend on color alone.
 

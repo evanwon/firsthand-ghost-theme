@@ -32,7 +32,7 @@
       },
       "dark_logo": {
         "type": "image",
-        "description": "A logo to show on the dark background",
+        "description": "A logo for the dark background. Without one, dark pages use the normal logo",
         "visibility": "color_scheme:['Match device', Dark]"
       },
       "subscribe_heading": {

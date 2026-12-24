@@ -1,6 +1,7 @@
 {{!-- A sheet at the bottom of the phone, where a thumb is. The rest of the screen is a second Close button:
-without it, a tap outside the sheet would also follow whatever link is under the tap. --}}
-<div id="menu" popover role="dialog" aria-label="{{t "Menu"}}">
+without it, a tap outside the sheet would also follow whatever link is under the tap. The menu itself takes the
+focus when it opens, so that Tab continues in it. --}}
+<div id="menu" popover role="dialog" aria-label="{{t "Menu"}}" tabindex="-1" autofocus>
     <button class="outside" popovertarget="menu" popovertargetaction="hide" tabindex="-1" aria-hidden="true"></button>
     <div class="sheet">
         {{#if @site.navigation}}

@@ -9,14 +9,18 @@
             {{#match @site.members_signup_access "paid"}}
                 <a class="button" href="#/portal/signup" data-portal="signup">{{t "Subscribe"}}</a>
             {{else}}
-                {{!-- Ghost's script sends the form, adds the class "success" to it, and writes any error. --}}
-                <form class="signup" data-members-form>
+                {{!-- Ghost's script sends the form, adds the class "loading", "success" or "error" to it, and writes the
+                error. subscribe.js puts `data-failed` there instead when Ghost's words don't help. --}}
+                <form class="signup" data-members-form data-failed="{{t "The email couldn’t be sent. Check the address and try again."}}">
                     <label class="vh" for="{{id}}">{{t "Email address"}}</label>
                     <div>
                         <input id="{{id}}" type="email" placeholder="{{t "you@example.com"}}" autocomplete="email" required data-members-email>
-                        <button class="button">{{t "Subscribe"}}</button>
+                        <button class="button"><span class="sending">{{t "Sending"}}</span><span>{{t "Subscribe"}}</span></button>
                     </div>
-                    <p role="status"><span data-members-error></span><span class="sent">{{t "Email sent. Open the link in it to finish subscribing."}}</span></p>
+                    <p role="status">
+                        <span class="sent">{{> "icons/check"}}<span>{{t "Email sent. Open the link in it to finish subscribing."}}</span></span>
+                        <span class="failed">{{> "icons/failed"}}<span data-members-error></span></span>
+                    </p>
                 </form>
             {{/match}}
         {{/unless}}

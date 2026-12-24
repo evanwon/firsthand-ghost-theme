@@ -9,6 +9,7 @@
     <link rel="stylesheet" href="{{asset "css/base.css"}}">
     <style>:root { --accent-contrast: {{contrast_text_color @site.accent_color}}; }</style>
     <script type="module" src="{{asset "js/menu.js"}}"></script>
+    <script type="module" src="{{asset "js/subscribe.js"}}"></script>
     {{ghost_head}}
 </head>
 {{!-- The settings on <body> are placeholders until the templates use them. --}}
@@ -21,6 +22,7 @@
     {{> "menu"}}
     {{{body}}}
     {{> "footer"}}
-    {{ghost_foot}}
+    {{!-- In a box of its own, so that text and links an owner adds in Ghost's footer code flow as usual. --}}
+    <div>{{ghost_foot}}</div>
 </body>
 </html>

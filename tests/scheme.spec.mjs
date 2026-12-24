@@ -160,3 +160,17 @@ test('the dark logo shows whenever the page is dark', async ({page}) => {
   await choose(page, 'Dark');
   await shows(dark, normal);
 });
+
+test('a browser too old for the dark colors keeps the normal logo', async ({page}) => {
+  await page.route('**/logo-*.svg', route => route.fulfill({contentType: 'image/svg+xml', body: '<svg xmlns="http://www.w3.org/2000/svg" width="120" height="30"/>'}));
+  await page.route('**/css/base.css*', async route => {
+    const response = await route.fetch();
+    await route.fulfill({response, body: (await response.text()).replaceAll('light-dark(', 'not-supported(')});
+  });
+  await preview(page, {logo: 'https://logos.example/logo-light.svg', custom: {dark_logo: 'https://logos.example/logo-dark.svg'}});
+  await page.emulateMedia({colorScheme: 'dark'});
+  await page.goto('/');
+  await expect(page.locator('body')).toHaveCSS('background-color', LIGHT);
+  await expect(page.locator('header img[src*="logo-light"]')).toBeVisible();
+  await expect(page.locator('header img[src*="logo-dark"]')).toBeHidden();
+});

@@ -23,13 +23,17 @@ test.describe('subscribe forms follow the access setting', () => {
     none: {forms: 0, buttons: 0, signIn: 0}
   };
   for (const [access, {forms, buttons, signIn}] of Object.entries(cases)) {
-    test(access, ({page}) => withSettings({members_signup_access: access}, async () => {
+    test(access, ({browser, page}) => withSettings({members_signup_access: access}, async () => {
       await page.goto('/');
       await expect(page.locator('.foot form[data-members-form]')).toHaveCount(forms);
       await expect(page.locator('.foot a[data-portal="signup"]')).toHaveCount(buttons);
       await expect(page.getByRole('heading', {name: 'New posts by email'})).toHaveCount(forms + buttons);
       await expect(page.getByRole('banner').getByRole('link', {name: 'Sign in'})).toHaveCount(signIn);
       await expect(page.locator('.foot').getByRole('link', {name: 'Ghost'})).toBeVisible();
+
+      const without = await (await browser.newContext({javaScriptEnabled: false})).newPage();
+      await without.goto('/');
+      await expect(without.getByRole('heading', {name: 'New posts by email'}), 'without scripts').toBeHidden();
     }));
   }
 });
@@ -55,5 +59,27 @@ test('a long name and ten links wrap instead of overlapping or hiding', ({page})
         expect(overlap, `${a.name} over ${b.name} at ${width}px`).toBe(false);
       }
     }
+  }
+}));
+
+test('what the owner injects in the footer shows below it', ({page}) => withSettings({
+  codeinjection_foot: '<p id="injected">Hosted on a small computer. <a href="/a/">One</a> <a href="/b/">Two</a></p>'
+}, async () => {
+  for (const [width, height] of [[390, 844], [1440, 900], [390, 1400], [1440, 1400]]) {
+    await page.setViewportSize({width, height});
+    for (const path of ['/', '/about/']) {
+      const where = `${path} at ${width}x${height}`;
+      await page.goto(path);
+      const injected = page.locator('#injected');
+      await injected.scrollIntoViewIfNeeded();
+      const [foot, box] = [await page.locator('.foot').boundingBox(), await injected.boundingBox()];
+      expect(box.y, where).toBeGreaterThanOrEqual(foot.y + foot.height);
+      expect(await injected.evaluate(element => {
+        const {left, top, height: size} = element.getBoundingClientRect();
+        return document.elementFromPoint(left + 5, top + size / 2)?.closest('#injected') === element;
+      }), where).toBe(true);
+    }
+    // On the short page both fit in a tall window, down to its bottom.
+    if (height === 1400) expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBe(height);
   }
 }));

@@ -13,7 +13,9 @@
     "New posts by email": "New posts by email",
     "Published with {ghost}": "Published with {ghost}",
     "Search this site": "Search this site",
+    "Sending": "Sending",
     "Sign in": "Sign in",
     "Subscribe": "Subscribe",
+    "The email couldn’t be sent. Check the address and try again.": "The email couldn’t be sent. Check the address and try again.",
     "you@example.com": "you@example.com"
 }
