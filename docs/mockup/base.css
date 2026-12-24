@@ -3,7 +3,7 @@ html{-webkit-text-size-adjust:none;text-size-adjust:none}
 :root{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 /* Any accent a site owner picks stays readable: its hue is kept, its lightness is limited. */
 :root{--pick:#0b57d0;--accent:light-dark(oklch(from var(--pick) min(l,.53) c h),oklch(from var(--pick) max(l,.78) min(c,.14) h))}
-[data-accent=yellow]{--pick:#ffd400}[data-accent=pink]{--pick:#ff1a75}[data-accent=yours]{--pick:#1e90ff}
+[data-accent=yellow]{--pick:#ffd400}[data-accent=pink]{--pick:#ff1a75}
 body,h1,h2,h3,h4,p,figure,blockquote,ul{margin:0}
 body{background:var(--bg);color:var(--ink);overflow-x:clip;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
 img{display:block;max-width:100%;height:auto}
