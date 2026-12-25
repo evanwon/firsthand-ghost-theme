@@ -101,6 +101,19 @@ test.describe('a page', () => {
     }
   }));
 
+  test('without its title, a page only for members starts with the message where its text would', async ({page}) => withPage({
+    title: 'For members', visibility: 'members', show_title_and_feature_image: false, lexical: lexical([paywall(), p('The rest.')])
+  }, async path => {
+    const top = async where => {
+      await page.goto(where);
+      return (await box(page.locator('main > article').locator('.gate, .gh-content > p').first())).top;
+    };
+    for (const [size] of SIZES) {
+      await page.setViewportSize(size);
+      await withPage({show_title_and_feature_image: false}, async plain => expect(await top(path), `${size.width}px`).toBe(await top(plain)));
+    }
+  }));
+
   test('for members shows the free part and the message', async ({page}) => withPage({
     title: 'For members', visibility: 'members', lexical: lexical([p(WORDS), paywall(), p('The rest.')])
   }, async path => {

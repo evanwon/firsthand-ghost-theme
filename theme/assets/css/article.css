@@ -118,6 +118,8 @@ main > :is(article, .opening) { display: flow-root; padding-top: 28px; }
 
 /* The members-only message. */
 .gh-content > .gate { margin-top: 2.2em; margin-inline: 0; padding: 36px var(--edge); background: var(--fill); font: 400 1rem/1.5 var(--sans); }
+/* First on a page without a title, it starts where the title would. */
+.vh + .gh-content > .gate:first-child { margin-top: 0; }
 .gate h2 { margin-bottom: 18px; font-size: 1.625rem; line-height: 1.18; font-weight: 600; letter-spacing: -.018em; }
 .gate p { margin-top: 10px; color: var(--soft); }
 .gate p a { display: inline-block; padding-block: 10px; color: var(--ink); text-decoration: underline 2px var(--accent); text-underline-offset: .18em; }

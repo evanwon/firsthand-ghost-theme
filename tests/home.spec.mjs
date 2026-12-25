@@ -357,6 +357,16 @@ test('members-only and paid posts say so beside the date, and no post shows an i
   await expect(page.locator('main article img')).toHaveCount(0);
 });
 
+test('a long topic in a row breaks instead of widening the page, with text at twice its size', async ({page}) => {
+  for (const width of [320, 390]) {
+    await page.setViewportSize({width, height: 844});
+    await page.goto('/');
+    await page.addStyleTag({content: ':root { font-size: 200%; }'});
+    await page.locator('.row .meta span').first().evaluate(topic => topic.textContent = 'Rindfleischetikettierungsüberwachungsaufgabenübertragungsgesetz');
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+  }
+});
+
 test('the second page has the older posts and no introduction', async ({page}) => {
   await page.goto('/');
   await page.getByRole('link', {name: 'Older posts'}).click();

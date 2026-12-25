@@ -74,7 +74,7 @@ main > .intro-photo { margin-top: 32px; }
 .row a::after { content: ""; position: absolute; inset-block: -12px; inset-inline: calc(var(--edge) - 12px) -12px; border-radius: 4px; }
 .row a:focus-visible { outline: 0; }
 .row a:focus-visible::after { outline: 2px solid var(--accent); }
-.meta { display: flex; flex-wrap: wrap; gap: 0 14px; color: var(--soft); font-size: .9375rem; }
+.meta { display: flex; flex-wrap: wrap; gap: 0 14px; color: var(--soft); font-size: .9375rem; overflow-wrap: anywhere; }
 .summary { margin-top: 8px; color: var(--soft); font: 400 1.0625rem/1.55 var(--serif); }
 .summary.start { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
 .more { display: flex; flex-wrap: wrap; gap: 0 24px; }
