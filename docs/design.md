@@ -274,3 +274,4 @@ Tests run against a real local Ghost at the version the theme supports, loaded w
 5. If anything is wrong, activate the Solo theme again in Ghost Admin. It stays installed.
 
 The job that holds the Ghost key runs no npm packages. The key belongs in an environment that only `main` can use, as in Solo. GitHub's free plan offers those to public repositories only, which is one reason why this one is public.
+
