@@ -122,8 +122,8 @@ test('without scripts there is nothing that needs them', async ({browser}) => {
   await expect(page.getByRole('button', {name: 'Search this site'})).toBeHidden();
   await expect(page.locator('form').filter({visible: true})).toHaveCount(0);
   await page.getByRole('button', {name: 'Menu'}).click();
-  await expect(page.locator('#menu').getByRole('link', {name: 'Essays'})).toBeVisible();
-  await expect(page.locator('#menu').getByRole('link', {name: 'Sign in'})).toBeHidden();
+  await expect(page.locator('#site_menu').getByRole('link', {name: 'Essays'})).toBeVisible();
+  await expect(page.locator('#site_menu').getByRole('link', {name: 'Sign in'})).toBeHidden();
 });
 
 test('headings take the same room before and after their font arrives', async ({browser}) => {
@@ -192,6 +192,6 @@ test('Sign in and Account open Ghost’s window, however early the tap', async (
     await page.goto('/');
     await tapEarly(page, page.getByRole('banner').getByRole('link', {name}), words);
     await page.setViewportSize({width: 390, height: 844});
-    await tapEarly(page, page.locator('#menu').getByRole('link', {name}), words, () => page.getByRole('button', {name: 'Menu'}).click());
+    await tapEarly(page, page.locator('#site_menu').getByRole('link', {name}), words, () => page.getByRole('button', {name: 'Menu'}).click());
   }
 });

@@ -1,0 +1,13 @@
+{{!-- Lists the sections in contents.hbs before the page is drawn, so that nothing moves when the list arrives. sections.js
+does the rest. --}}
+<script>{
+    const contents = document.querySelector('.opening .contents');
+    // Folded on a phone, and always open in the margin of a desktop.
+    contents.open = matchMedia('(min-width: 800px)').matches;
+    for (const {id, textContent} of document.querySelectorAll('.gh-content > h2[id]:not([id=""])')) {
+        const link = document.createElement('a');
+        link.href = `#${id}`;
+        link.textContent = textContent;
+        contents.querySelector('ul').appendChild(document.createElement('li')).append(link);
+    }
+}</script>

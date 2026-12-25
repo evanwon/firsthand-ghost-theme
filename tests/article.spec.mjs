@@ -109,9 +109,9 @@ test('an article without extras leaves nothing behind', async ({page}) => withAr
   title: 'Soup.', authors: await authors('jonas'), tags: [{name: '#import'}], lexical: lexical([p(WORDS)])
 }, async path => {
   await page.goto(path);
-  // The author's name, the date, Share, the title, the text, the author's bio and the comments' heading.
+  // The title, the author's name, the date, Share, the text, the author's bio and the comments' heading.
   expect((await page.getByRole('main').innerText()).split('\n').filter(line => line.trim())).toEqual([
-    'Jonas Field', '1 Jan 2020', 'Share', 'Soup.', WORDS, 'Jonas Field', 'Jonas keeps the horse on Marit’s path.', 'Comments'
+    'Soup.', 'Jonas Field', '1 Jan 2020', 'Share', WORDS, 'Jonas Field', 'Jonas keeps the horse on Marit’s path.', 'Comments'
   ]);
   for (const part of ['.opening .summary', '.feature', '.tags', '.writer img']) await expect(page.locator(part), part).toHaveCount(0);
   await expect(page.locator('.nearby')).toBeHidden();
@@ -323,8 +323,8 @@ test('the next and previous posts', async ({page}) => {
   await page.locator('.nearby a').click();
   await expect(page).toHaveURL(/\/ferry-timetable\/$/);
   await expect(page.locator('.nearby a')).toHaveText([/Next post\s*Keep a notebook/, /Previous post\s*Soup/]);
-  await page.goto('/desk-by-the-window/');
-  await expect(page.locator('.nearby a')).toHaveText([/Next post\s*Reading in the bath/]);
+  await page.goto('/sections/');
+  await expect(page.locator('.nearby a')).toHaveText([/Next post\s*I moved my desk/]);
 });
 
 test.describe('Share', () => {
@@ -345,7 +345,7 @@ test.describe('Share', () => {
     await page.goto('/keep-a-notebook/?ref=newsletter');
     await share(page).click();
     await expect(share(page)).toHaveText('Link copied');
-    await expect(page.locator('.writer [role=status]')).toHaveText('Link copied');
+    await expect(page.getByRole('main').getByRole('status')).toHaveText('Link copied');
     // The post's own address, without what brought this reader here.
     expect(await page.evaluate(() => navigator.clipboard.readText())).toMatch(/\/keep-a-notebook\/$/);
     expect(page.url()).toMatch(/ref=newsletter$/);

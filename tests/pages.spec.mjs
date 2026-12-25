@@ -32,7 +32,7 @@ async function withPage(data, run) {
 const picture = async () => (await (await owner()).request('GET', 'pages/?filter=slug:intro')).pages[0].feature_image;
 
 /**
- * A topic or an author has a page only when there is a post, so this adds the one a test makes to the oldest post of the
+ * A topic or an author has a page only when there is a post, so this adds the one a test makes to an old post of the
  * site, after those it has. No list that another test looks at shows them. `field` is "tags" or "authors".
  */
 async function withPost(field, id, run) {
@@ -239,7 +239,7 @@ test.describe('an author', () => {
     expect((await lines(main(page))).slice(0, 2)).toEqual(['Marit Osei', 'Older posts']);
     await expect(headline(page)).toHaveText('Marit Osei');
     await expect(main(page).locator('img, .facts, .intro')).toHaveCount(0);
-    await expect(page.locator('.row')).toHaveCount(1);
+    await expect(page.locator('.row')).toHaveCount(2);
     await page.getByRole('link', {name: 'Newer posts'}).click();
     await expect(page).toHaveURL(/\/author\/marit\/$/);
   });

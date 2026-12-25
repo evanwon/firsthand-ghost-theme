@@ -372,7 +372,7 @@ test('the second page has the older posts and no introduction', async ({page}) =
   await page.getByRole('link', {name: 'Older posts'}).click();
   await expect(page).toHaveURL(/\/page\/2\/$/);
   await expect(headline(page)).toHaveText('Older posts');
-  await expect(page.locator('main article')).toHaveCount(2);
+  await expect(page.locator('main article')).toHaveCount(3);
   await expect(page.locator('.intro')).toHaveCount(0);
   await expect(page.getByRole('main').getByRole('link', {name: 'Older posts'})).toHaveCount(0);
   await page.getByRole('link', {name: 'Newer posts'}).click();

@@ -10,8 +10,8 @@ export const code = value => text(value, 16);
 export const link = (value, url) => element('link', [text(value)], {url, rel: null, target: null, title: null});
 
 export const p = (...parts) => element('paragraph', inline(parts));
-export const h = (level, value) => element('extended-heading', [text(value)], {tag: `h${level}`});
-export const h2 = value => h(2, value);
+export const h = (level, ...parts) => element('extended-heading', inline(parts), {tag: `h${level}`});
+export const h2 = (...parts) => h(2, ...parts);
 export const quote = (...parts) => element('quote', inline(parts));
 /** Ghost's second style of quote. */
 export const aside = (...parts) => element('aside', inline(parts));

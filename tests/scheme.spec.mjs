@@ -114,7 +114,7 @@ test('the words appear once: in the open menu on a phone, in the footer on a des
   await expect(words).toHaveCount(0);
   await openMenu(page);
   await expect(words).toHaveCount(1);
-  await expect(page.locator('#menu').getByText('Match device')).toBeVisible();
+  await expect(page.locator('#site_menu').getByText('Match device')).toBeVisible();
   await page.setViewportSize(DESKTOP);
   await expect(words).toHaveCount(1);
   await expect(page.locator('.foot').getByText('Match device')).toBeVisible();

@@ -1,6 +1,16 @@
 // Share opens Ghost's own window. Ghost leaves that out when memberships, tips and recommendations are all off, and
 // a blocked script can keep it away. Then this shares the link with what the browser has.
 
+/** @returns {Promise<'copied' | 'failed'>} */
+export async function copy(url) {
+  try {
+    await navigator.clipboard.writeText(url);
+    return 'copied';
+  } catch {
+    return 'failed';
+  }
+}
+
 /** @returns {Promise<'shared' | 'copied' | 'failed'>} */
 export async function share(url, title) {
   if (navigator.share) {
@@ -12,16 +22,11 @@ export async function share(url, title) {
       if (error.name === 'AbortError') return 'shared';
     }
   }
-  try {
-    await navigator.clipboard.writeText(url);
-    return 'copied';
-  } catch {
-    return 'failed';
-  }
+  return copy(url);
 }
 
 const link = document.querySelector('.share');
-const status = document.querySelector('.writer [role=status]');
+const status = document.querySelector('main [role=status]');
 let back;
 
 link?.addEventListener('click', async event => {
@@ -32,7 +37,7 @@ link?.addEventListener('click', async event => {
   const result = await share(url, document.querySelector('h1').textContent);
   if (result === 'shared') return;
   link.dataset.word ??= link.textContent;
-  link.textContent = status.textContent = link.dataset[result];
+  link.textContent = status.textContent = status.dataset[result];
   clearTimeout(back);
   back = setTimeout(() => {
     link.textContent = link.dataset.word;

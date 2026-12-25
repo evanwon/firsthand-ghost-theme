@@ -1,4 +1,4 @@
-// The demo writer, Marit Osei, who is fictional: an introduction, twelve posts (which fill two pages), a free member,
+// The demo writer, Marit Osei, who is fictional: an introduction, thirteen posts (which fill two pages), a free member,
 // a member with paid access, and comments. Two posts have a guest: one is by two people, and one by somebody without a
 // photo. Two posts are featured, two topics have a description, one of them an image, and there are seven recommendations.
 // Dates are fixed so that pictures of the site don't change from day to day.
@@ -252,6 +252,30 @@ function posts({notebook, stack, shelf, stapled, cover, marit, ines, jonas}) {
       body: [
         p('For two years I could tell you which boats were out and not what I had written that morning.'),
         p('The desk faces a wall now. I still get up to look at the boats, but I have to decide to.')
+      ]
+    },
+    {
+      // Headings that are hard to link to: one with a link in it, one in another alphabet, a very long one, and two
+      // the same in Markdown cards, which Ghost gives the same address.
+      slug: 'sections',
+      title: 'An index to one drawer',
+      custom_excerpt: 'Everything in it, in the order it came out.',
+      date: '2026-07-09',
+      tags: ['Making'],
+      body: [
+        p('I emptied the drawer under the telephone on a wet Sunday and wrote down what was in it, because an index makes a mess look intended.'),
+        h2('What came out first'),
+        p('String, in four lengths, each too short to use. A key to the house before this one. Three stamps from a country that has since changed its name.'),
+        p('I put the key back. You never know with houses.'),
+        h2('The card with ', link('my own name', '/about/'), ' on it'),
+        p('From a job I had for eleven weeks. The telephone number still works, and belongs to a florist.'),
+        h2('Привет, мир'),
+        p('That is all it says on the back of a postcard of a bridge. It means “hello, world”. I have no idea who sent it, and I’ve decided it was the bridge.'),
+        h2('What I wrote on the days when I was quite sure that nobody would ever open the thing again'),
+        p('Shopping lists, mostly. One of them says “lamp, or accept the dark”.'),
+        card('markdown', {markdown: '## Notes\n\nThe string went into a jar with the other string. The jar is nearly full, and nobody has ever taken any out.'}),
+        p('A week later there was already something new in the drawer: a second index, in my sister’s hand, of what I had missed.'),
+        card('markdown', {markdown: '## Notes\n\nHers are better. She found the lamp.'})
       ]
     }
   ];

@@ -10,7 +10,7 @@ test('the menu closes with Close, Escape and a tap outside, and focus returns to
   // On this page, unlike the homepage, a link is high enough to be above the open menu.
   await page.goto('/page/2/');
   const button = page.getByRole('button', {name: 'Menu'});
-  const menu = page.locator('#menu');
+  const menu = page.locator('#site_menu');
   const ways = {
     Close: () => page.getByRole('button', {name: 'Close'}).click(),
     Escape: () => page.keyboard.press('Escape'),
@@ -39,8 +39,8 @@ test('Sign in closes the menu and opens Ghost’s own window', async ({page}) =>
   await page.goto('/');
   await page.waitForLoadState('networkidle');
   await page.getByRole('button', {name: 'Menu'}).click();
-  await page.locator('#menu').getByRole('link', {name: 'Sign in'}).click();
-  await expect(page.locator('#menu')).toBeHidden();
+  await page.locator('#site_menu').getByRole('link', {name: 'Sign in'}).click();
+  await expect(page.locator('#site_menu')).toBeHidden();
   await expect(page.frameLocator('iframe[title="portal-popup"]').getByRole('heading', {name: 'Sign in'})).toBeVisible();
 });
 
@@ -54,7 +54,7 @@ async function tabbed(page, count) {
     await page.keyboard.press('Tab');
     visited.push(await page.evaluate(() => {
       const {activeElement: element} = document;
-      return element === document.body ? '' : `${element.closest('#menu') ? 'menu' : 'page'}: ${element.value || element.textContent.trim()}`;
+      return element === document.body ? '' : `${element.closest('#site_menu') ? 'menu' : 'page'}: ${element.value || element.textContent.trim()}`;
     }));
   }
   return visited;
@@ -65,7 +65,7 @@ test('Tab stays in the open menu', async ({page}) => {
   await page.waitForLoadState('networkidle');
   await menuButton(page).focus();
   await page.keyboard.press('Enter');
-  await expect(page.locator('#menu')).toBeVisible();
+  await expect(page.locator('#site_menu')).toBeVisible();
   const visited = await tabbed(page, 20);
   expect(visited.slice(0, 7)).toEqual(['menu: About', 'menu: Essays', 'menu: Reading', 'menu: Contact', 'menu: device', 'menu: Sign in', 'menu: Close']);
   expect(visited.filter(name => name.startsWith('page'))).toEqual([]);
@@ -78,8 +78,8 @@ test('the page works again however the menu closes', async ({page}) => {
     outside: () => page.mouse.click(200, 200),
     'a wider window': () => page.setViewportSize({width: 900, height: 844}),
     'a link to a place on this page': async () => {
-      await page.locator('#menu a').first().evaluate(link => link.setAttribute('href', '#somewhere'));
-      await page.locator('#menu a').first().click();
+      await page.locator('#site_menu a').first().evaluate(link => link.setAttribute('href', '#somewhere'));
+      await page.locator('#site_menu a').first().click();
     },
     'leaving the page': () => page.evaluate(() => dispatchEvent(new PageTransitionEvent('pagehide', {persisted: true}))),
     'Ghost’s shortcut for search': async () => {
@@ -94,7 +94,7 @@ test('the page works again however the menu closes', async ({page}) => {
     await menuButton(page).click();
     await expect.poll(() => inert(page), way).toEqual(expect.arrayContaining(['header', 'main', 'footer']));
     await close();
-    await expect.poll(() => page.locator('#menu').evaluate(menu => menu.matches(':popover-open')), way).toBe(false);
+    await expect.poll(() => page.locator('#site_menu').evaluate(menu => menu.matches(':popover-open')), way).toBe(false);
     expect(await inert(page), way).toEqual([]);
   }
 });
@@ -108,14 +108,14 @@ test('a page brought back by Back works, and has the choice made since', async (
     await page.goto('/');
     await page.evaluate(() => addEventListener('pageshow', ({persisted}) => window.broughtBack = persisted));
     await menuButton(page).click();
-    await page.locator('#menu').getByRole('link', {name: 'About'}).click();
+    await page.locator('#site_menu').getByRole('link', {name: 'About'}).click();
     await page.waitForURL('**/about/');
     await menuButton(page).click();
     await page.getByRole('radio', {name: 'Dark'}).check({force: true});
     // Such a page doesn't load again, so there is no load to wait for.
     await page.goBack({waitUntil: 'commit'});
     await expect.poll(() => page.evaluate(() => window.broughtBack)).toBe(true);
-    await expect(page.locator('#menu')).toBeHidden();
+    await expect(page.locator('#site_menu')).toBeHidden();
     expect(await inert(page)).toEqual([]);
     await expect(page.locator('html')).toHaveAttribute('data-scheme', 'dark');
   } finally {
@@ -127,7 +127,7 @@ test('a page brought back by Back works, and has the choice made since', async (
 async function openWith(page, links, {text = '100%'} = {}) {
   await page.goto('/');
   await page.addStyleTag({content: `html { font-size: ${text}; }`});
-  await page.locator('#menu nav ul').evaluate((list, count) => {
+  await page.locator('#site_menu nav ul').evaluate((list, count) => {
     const items = [...list.children];
     for (let i = items.length; i < count; i++) {
       const item = items[i % items.length].cloneNode(true);
@@ -236,7 +236,7 @@ test('opening the menu does not move the page where the scrollbar takes up room'
       await page.goto(path);
       const before = await menuButton(page).boundingBox();
       await menuButton(page).click();
-      await expect(page.locator('#menu')).toBeVisible();
+      await expect(page.locator('#site_menu')).toBeVisible();
       expect(await page.locator('.menu-button').boundingBox(), path).toEqual(before);
     }
   } finally {

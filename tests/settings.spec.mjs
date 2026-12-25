@@ -1,7 +1,7 @@
 // Tests that save site settings, which every other test would notice: they run last, one at a time.
 import {expect, test} from '@playwright/test';
-import {ends, owner, preview, tapEarly} from './helpers.mjs';
-import {lexical, p} from './site/lexical.mjs';
+import {ends, owner, preview, signIn, tapEarly} from './helpers.mjs';
+import {h2, lexical, p, paywall} from './site/lexical.mjs';
 
 /** Saves settings for one test, and puts back what was there however the test ends. */
 async function withSettings(values, run) {
@@ -191,6 +191,27 @@ test('the members-only message offers only what the site allows', ({page}) => wi
   await page.goto('/letters-i-didnt-send/');
   await expect(page.locator('.gate').getByRole('link')).toHaveText(['Sign in']);
 }));
+
+test('the contents list leaves out the sections and the message that readers without access see instead', async ({page}) => {
+  const admin = await owner();
+  const parts = (...names) => names.flatMap(name => [h2(name), p('Words.')]);
+  // Ghost shows all of a draft.
+  const {id, slug} = await admin.post({
+    title: 'For members', status: 'published', visibility: 'members', published_at: '2020-01-01T12:00:00.000Z',
+    lexical: lexical([...parts('One', 'Two', 'Three'), paywall(), ...parts('Four', 'Five')])
+  });
+  try {
+    await page.goto(`/${slug}/`);
+    await expect(page.locator('.gate h2')).toBeVisible();
+    await expect(page.locator('.contents').getByRole('link')).toHaveText(['One', 'Two', 'Three']);
+    await expect(page.locator('.section-link')).toHaveCount(3);
+    await signIn(page, 'free@example.com');
+    await page.goto(`/${slug}/`);
+    await expect(page.locator('.contents').getByRole('link')).toHaveText(['One', 'Two', 'Three', 'Four', 'Five']);
+  } finally {
+    await admin.request('DELETE', `posts/${id}/`);
+  }
+});
 
 test('Featured lists no more than four posts', async ({page}) => {
   const admin = await owner();

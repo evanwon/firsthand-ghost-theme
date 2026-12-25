@@ -2,16 +2,21 @@
 <main>
     {{#post}}
         <article class="{{post_class}}">
-            {{!-- On a desktop the writer is in the margin, beside the title. On a phone the row comes after the summary. --}}
+            {{!-- On a desktop the writer and the contents are in the margin, beside the title. On a phone they follow it. --}}
             <header class="opening">
+                <div class="title">
+                    <h1>{{title}}</h1>
+                    {{#if custom_excerpt}}<p class="summary">{{custom_excerpt}}</p>{{/if}}
+                </div>
                 {{> "writer"}}
-                <h1>{{title}}</h1>
-                {{#if custom_excerpt}}<p class="summary">{{custom_excerpt}}</p>{{/if}}
+                {{#if @custom.show_contents}}{{> "contents"}}{{/if}}
             </header>
             {{#if feature_image}}{{> "feature-image"}}{{/if}}
             <section class="gh-content">
                 {{> "article-text"}}
             </section>
+            {{#if @custom.show_contents}}{{> "contents-list"}}{{/if}}
+            {{> "status"}}
             {{#foreach tags}}
                 {{#if @first}}<ul class="tags" aria-label="{{t "Topics"}}">{{/if}}
                 <li><a href="{{url}}">{{name}}</a></li>

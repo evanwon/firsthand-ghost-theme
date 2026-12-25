@@ -4,6 +4,11 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <title>{{#if statusCode}}{{t "This page doesn’t exist"}} - {{@site.title}}{{else}}{{meta_title}}{{/if}}</title>
+    {{#is "post, page"}}
+        {{!-- sections.js imports share.js by this name, with the version Ghost puts in its address. It has to come before
+        any other script. --}}
+        <script type="importmap">{"imports": {"share": "{{asset "js/share.js"}}"}}</script>
+    {{/is}}
     {{> "scheme-head"}}
     {{> "fonts"}}
     <link rel="stylesheet" href="{{asset "css/base.css"}}">
@@ -14,11 +19,10 @@
     <script type="module" src="{{asset "js/menu.js"}}"></script>
     <script type="module" src="{{asset "js/subscribe.js"}}"></script>
     {{#is "post"}}<script type="module" src="{{asset "js/share.js"}}"></script>{{/is}}
+    {{#is "post, page"}}<script type="module" src="{{asset "js/sections.js"}}"></script>{{/is}}
     {{ghost_head}}
 </head>
-{{!-- The setting on <body> is a placeholder until the templates use it. --}}
-<body class="{{body_class}}" data-theme-name="firsthand"
-    data-contents="{{@custom.show_contents}}">
+<body class="{{body_class}}" data-theme-name="firsthand">
     {{> "header"}}
     {{> "menu"}}
     {{{body}}}

@@ -1,6 +1,6 @@
 // The menu opens and closes by itself (it is a popover). While it is open, this keeps the keyboard and screen
 // readers in it, by making the rest of the page inert.
-const menu = document.getElementById('menu');
+const menu = document.getElementById('site_menu');
 const sheet = menu.querySelector('.sheet');
 const phone = matchMedia('(max-width: 799px)');
 let outside = [];
