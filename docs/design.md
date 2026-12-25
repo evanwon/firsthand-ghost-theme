@@ -1,12 +1,10 @@
-# Firsthand: design for a new Ghost theme
-
-Status: approved by Evan.
+# Firsthand: the design of a Ghost theme
 
 Searches of the web, Ghost's theme directory, GitHub and WordPress.org found no other theme called Firsthand. The name should be final before the first upload, because Ghost stores a theme's settings under its name and a rename loses them.
 
 ## What this is and why
 
-Firsthand is a new Ghost theme for one person who writes. It should read as a role model for a Ghost theme in 2026, as if the Ghost team had made it: calm, minimal, excellent to read, with the writer present from the first screen. It exists because the good minimal Ghost themes are mass-produced, and a personal site should look like someone chose it.
+Firsthand is a Ghost theme for one person who writes. It should read as a role model for a Ghost theme in 2026, as if the Ghost team had made it: calm, minimal, excellent to read, with the writer present from the first screen. It exists because the good minimal Ghost themes are mass-produced, and a personal site should look like someone chose it.
 
 It is designed for any writer, not around one site's content. The demo content is a fictional writer. evanw.com is the first site to use it, and one of several test cases.
 
@@ -150,7 +148,7 @@ The introduction page also keeps its own address. The theme's README tells owner
 
 ## Reading features
 
-All of these are additions made by one small script. Without it, every article still reads correctly: headings keep their addresses, footnotes still link to their notes, images display.
+All of these are additions made by small scripts. Without them, every article still reads correctly: headings keep their addresses, footnotes still link to their notes, images display.
 
 ### Links to sections
 
@@ -255,17 +253,7 @@ Tests run against a real local Ghost at the version the theme supports, loaded w
 - Weight and layout shift against the limits above.
 - Screenshots of every page type and every editor card, looked at before a change is merged.
 - The light and dark choice: it is remembered on the next page and the next visit, no wrong colors flash, and Ghost's comments follow it.
-- Evan tries it on a real phone twice: when the first working version runs, and before the first release. Simulated phones don't prove share sheets, swipes or text rendering.
-
-## Order of work
-
-The riskiest parts come first, in a real local Ghost, so a wrong assumption shows up while it is cheap to change:
-
-1. A thin working theme: the homepage with its introduction page, an article, a members-only article and comments, in light and dark.
-2. Evan tries that version on his phone.
-3. The remaining pages, editor cards and reading features.
-4. The fixture sites, the full checks and the weekly run.
-5. The first release.
+- Evan tries it on a real phone before the first release. Simulated phones don't prove share sheets, swipes or text rendering.
 
 ## Upkeep
 
@@ -286,9 +274,3 @@ The riskiest parts come first, in a real local Ghost, so a wrong assumption show
 5. If anything is wrong, activate the Solo theme again in Ghost Admin. It stays installed.
 
 The job that holds the Ghost key runs no npm packages. Keeping the key where only `main` can use it, as Solo does, needs the repository to be public or on a paid GitHub plan. Evan chooses before the first release; until then the repository is private and holds no key.
-
-## Left to the builder
-
-- How the margin avoids overlaps, how layout shift is avoided, and how files are organized.
-- How the local Ghost is run. Docker is available inside WSL on this computer.
-- Exact styling, within the rules above, of image zoom, code copy buttons, the video, header, NFT and Transistor cards, the server error page, the upgrade message for paid posts, and right-to-left pages. Evan sees renders of these before the first release. Ghost draws the comments itself.

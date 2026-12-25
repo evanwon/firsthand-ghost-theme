@@ -1,6 +1,6 @@
 # Firsthand
 
-A Ghost theme for one person who writes. The design is `docs/design.md`, which wins over `docs/plan.md` (the build plan). `README.md` is the guide for site owners. In-flight work is on issue #1, "Build Firsthand version 1".
+A Ghost theme for one person who writes. The design is `docs/design.md`. `README.md` is the guide for site owners. In-flight work is on issue #1, "Build Firsthand version 1".
 
 ## Commands
 
