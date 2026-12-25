@@ -136,6 +136,8 @@ npm run locales     # copy Ghost's shared translations into the theme
 
 [CLAUDE.md](CLAUDE.md) describes the commands and the tests in full, and [docs/design.md](docs/design.md) describes what the theme does and why.
 
+Changes are welcome as pull requests. GitHub runs every test on them, and a change that is meant to look different needs new pictures, from `npm run pictures`.
+
 ## License
 
 Firsthand is released under the [MIT license](LICENSE), by Evan Wondrasek. The fonts have their own licenses, in `theme/assets/fonts/`, and so do Ghost's translations, in `theme/locales/`.
