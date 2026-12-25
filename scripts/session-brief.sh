@@ -2,8 +2,7 @@
 # Printed at the start of a Claude Code session: what is open, and where the build stands.
 cd "$(dirname "$0")/.." || exit 0
 
-# Turn the hooks on only once there is one: git silently runs nothing from a missing folder.
-[ -f scripts/hooks/pre-push ] && git config core.hooksPath scripts/hooks
+node scripts/turn-on-hooks.mjs
 
 echo "Open issues (in-flight work is on \"Build Firsthand version 1\"):"
 gh issue list --limit 30 2>/dev/null || echo "  GitHub could not be reached."
