@@ -1,0 +1,29 @@
+{{!-- For every error except a page that doesn't exist. Ghost may be unable to supply anything when this shows, so it asks
+for nothing: no layout, no settings, no files. `t` only reads the theme's own words. The translation of "en" is the code
+of the language it is in, such as "de". --}}
+<!DOCTYPE html>
+<html lang="{{t "en"}}">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{t "This site can’t be reached right now."}}</title>
+    <style>
+        :root { color-scheme: light dark; background: #fff; color: #000; }
+        body { max-width: 40rem; margin: 84px 20px 40px; font: 400 1.25rem/1.45 system-ui, sans-serif; }
+        h1 { margin: 0; font-size: clamp(2.25rem, 10vw, 3rem); line-height: 1.03; font-weight: 600; letter-spacing: -.03em; text-wrap: balance; }
+        p { margin: 16px 0 0; color: #5c5c5c; }
+        @media (min-width: 800px) {
+            body { margin: 156px 40px 40px; margin-inline-start: clamp(260px, 30vw, 540px); font-size: 1.375rem; }
+            h1 { font-size: clamp(2.75rem, 4.2vw, 4rem); }
+        }
+        @media (prefers-color-scheme: dark) {
+            :root { background: #161616; color: #f0f0f0; }
+            p { color: #a6a6a6; }
+        }
+    </style>
+</head>
+<body>
+    <h1>{{t "This site can’t be reached right now."}}</h1>
+    <p>{{t "Try again in a few minutes."}}</p>
+</body>
+</html>

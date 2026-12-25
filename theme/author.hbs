@@ -1,0 +1,22 @@
+{{!< default}}
+<main>
+    {{#author}}
+        {{#is "paged"}}
+            {{> "older-opening"}}
+        {{else}}
+            <section class="intro profile">
+                {{#if profile_image}}{{> "intro-photo" image=profile_image alt=name small=true}}{{/if}}
+                <div class="intro-text">
+                    <h1>{{name}}</h1>
+                    {{#if bio}}<div class="intro-content"><p>{{bio}}</p></div>{{/if}}
+                    <ul class="facts">
+                        {{#if location}}<li>{{location}}</li>{{/if}}
+                        {{#if website}}<li><a href="{{website}}" rel="me noopener">{{t "Website"}}</a></li>{{/if}}
+                        {{#social_accounts this}}<li><a href="{{href}}" rel="me noopener">{{name}}</a></li>{{/social_accounts}}
+                    </ul>
+                </div>
+            </section>
+        {{/is}}
+    {{/author}}
+    {{> "post-list"}}
+</main>

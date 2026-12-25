@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <title>{{meta_title}}</title>
+    <title>{{#if statusCode}}{{t "This page doesn’t exist"}} - {{@site.title}}{{else}}{{meta_title}}{{/if}}</title>
     {{> "scheme-head"}}
     {{> "fonts"}}
     <link rel="stylesheet" href="{{asset "css/base.css"}}">
@@ -16,9 +16,8 @@
     {{#is "post"}}<script type="module" src="{{asset "js/share.js"}}"></script>{{/is}}
     {{ghost_head}}
 </head>
-{{!-- The settings on <body> are placeholders until the templates use them. --}}
+{{!-- The setting on <body> is a placeholder until the templates use it. --}}
 <body class="{{body_class}}" data-theme-name="firsthand"
-    data-featured="{{@custom.show_featured_posts}}"
     data-contents="{{@custom.show_contents}}">
     {{> "header"}}
     {{> "menu"}}

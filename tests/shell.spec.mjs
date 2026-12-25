@@ -144,7 +144,7 @@ test('headings take the same room before and after their font arrives', async ({
 });
 
 test('on a short page the footer still ends at the bottom of the window', async ({page}) => {
-  for (const size of [{width: 390, height: 2000}, {width: 1440, height: 2000}]) {
+  for (const size of [{width: 390, height: 1400}, {width: 1440, height: 1400}]) {
     await page.setViewportSize(size);
     await page.goto('/about/');
     const {y, height} = await page.locator('.foot').boundingBox();

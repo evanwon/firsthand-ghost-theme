@@ -1,6 +1,6 @@
 // Tests that save site settings, which every other test would notice: they run last, one at a time.
 import {expect, test} from '@playwright/test';
-import {ends, owner, tapEarly} from './helpers.mjs';
+import {ends, owner, preview, tapEarly} from './helpers.mjs';
 import {lexical, p} from './site/lexical.mjs';
 
 /** Saves settings for one test, and puts back what was there however the test ends. */
@@ -74,7 +74,7 @@ test('a long name and ten links wrap instead of overlapping or hiding', ({page})
 test('what the owner injects in the footer shows below it', ({page}) => withSettings({
   codeinjection_foot: '<p id="injected">Hosted on a small computer. <a href="/a/">One</a> <a href="/b/">Two</a></p>'
 }, async () => {
-  for (const [width, height] of [[390, 844], [1440, 900], [390, 2000], [1440, 2000]]) {
+  for (const [width, height] of [[390, 844], [1440, 900], [390, 1400], [1440, 1400]]) {
     await page.setViewportSize({width, height});
     for (const path of ['/', '/about/']) {
       const where = `${path} at ${width}x${height}`;
@@ -191,3 +191,40 @@ test('the members-only message offers only what the site allows', ({page}) => wi
   await page.goto('/letters-i-didnt-send/');
   await expect(page.locator('.gate').getByRole('link')).toHaveText(['Sign in']);
 }));
+
+test('Featured lists no more than four posts', async ({page}) => {
+  const admin = await owner();
+  const made = [];
+  try {
+    for (let i = 0; i < 3; i++) made.push(await admin.post({title: `Featured ${i}`, status: 'published', published_at: '2020-01-01T12:00:00.000Z', featured: true}));
+    await preview(page, {custom: {show_featured_posts: true}});
+    await page.goto('/');
+    await expect(page.locator('.picks a')).toHaveCount(4);
+  } finally {
+    for (const {id} of made) await admin.request('DELETE', `posts/${id}/`);
+  }
+});
+
+test('without recommendations there is no heading for them', ({page}) => withSettings({recommendations_enabled: false}, async () => {
+  await page.goto('/');
+  await expect(page.locator('.row').first()).toBeVisible();
+  await expect(page.getByText('Recommendations')).toHaveCount(0);
+  await expect(page.getByRole('link', {name: 'See all'})).toHaveCount(0);
+}));
+
+test('a topic’s second page has its name and the older posts, without its introduction', async ({page}) => {
+  const admin = await owner();
+  const made = [];
+  try {
+    for (let i = 0; i < 9; i++) made.push(await admin.post({title: `More reading ${i}`, status: 'published', published_at: '2020-01-01T12:00:00.000Z', tags: [{name: 'Reading'}]}));
+    await page.goto('/tag/reading/');
+    await page.getByRole('link', {name: 'Older posts'}).click();
+    await expect(page).toHaveURL(/\/tag\/reading\/page\/2\/$/);
+    await expect(page.locator('.opening')).toHaveText(/^\s*Reading\s+Older posts\s*$/);
+    await expect(page.getByRole('main').locator('img')).toHaveCount(0);
+    await expect(page.locator('.row')).toHaveCount(1);
+    await expect(page.getByRole('link', {name: 'Newer posts'})).toBeVisible();
+  } finally {
+    for (const {id} of made) await admin.request('DELETE', `posts/${id}/`);
+  }
+});

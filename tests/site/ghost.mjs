@@ -90,6 +90,14 @@ export async function connect(url, {email, password, name = 'Marit Osei'}) {
 
     post: data => content('posts', data),
     page: data => content('pages', data),
+    /** {name, slug, description, feature_image}. A post gets it by name. */
+    tag: data => content('tags', data),
+
+    /** {title, url, description}. The first one turns recommendations on. Newest first, as in Ghost. */
+    async recommendation(data) {
+      const {id} = await create('recommendations', data);
+      return {id};
+    },
 
     /**
      * {email, name}, and `paid: true` for a member with access to paid posts. Without Stripe, that

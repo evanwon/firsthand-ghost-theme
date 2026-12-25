@@ -72,7 +72,7 @@
 
 /* Words read in their own direction, so an Arabic title ends with its period on the left even on an English site.
    They still start at the line, as `text-align: start` alone wouldn't. Chrome knows only the prefixed value. */
-.intro h1, .opening h1, .row :is(h2, h3), .summary, .nearby a, :is(.intro-content, .gh-content) :is(p, h1, h2, h3, h4, h5, h6, li, blockquote, td, th), figcaption { unicode-bidi: plaintext; text-align: -webkit-match-parent; text-align: match-parent; }
+.intro h1, .opening h1, .row :is(h2, h3), .summary, .nearby a, .picks a, .facts li, .recommendation :is(h5, p), :is(.intro-content, .gh-content) :is(p, h1, h2, h3, h4, h5, h6, li, blockquote, td, th), figcaption { unicode-bidi: plaintext; text-align: -webkit-match-parent; text-align: match-parent; }
 
 /* Basics ----------------------------------------------------------------------------------------------- */
 
@@ -105,7 +105,7 @@ button { cursor: pointer; }
 
 /* These do nothing without scripts. */
 @media (scripting: none) {
-  .scheme, .signup, h2:has(+ .signup), .foot h2:has(+ .button), .account, .button[href^="#/portal/"], .gate p, .share, .comments, [data-ghost-search] { display: none !important; }
+  .scheme, .signup, h2:has(+ .signup), .foot h2:has(+ .button), .account, .button[href^="#/portal/"], .gate p, .share, .comments, .recs .more, [data-ghost-search] { display: none !important; }
 }
 
 /* Header, menu and footer ------------------------------------------------------------------------------ */

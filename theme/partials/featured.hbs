@@ -1,0 +1,11 @@
+{{!-- Up to four posts the owner marked as featured. They are in the list of posts below as well. --}}
+{{#get "posts" filter="featured:true" limit="4" as |featured|}}
+    {{#if featured}}
+        <section class="picks">
+            <h2>{{t "Featured"}}</h2>
+            <ul>
+                {{#foreach featured}}<li><a href="{{url}}">{{title}}</a></li>{{/foreach}}
+            </ul>
+        </section>
+    {{/if}}
+{{/get}}

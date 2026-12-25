@@ -274,7 +274,7 @@ test('the whole row opens the post', async ({page}) => {
     for (const words of ['Four ingredients, one pot', '21 Nov 2026', 'Cooking']) {
       await page.goto('/');
       // The title's link lies over these words, so Playwright's own click would wait for it to go away.
-      await page.getByText(words).click({force: true});
+      await page.locator('.row').getByText(words).click({force: true});
       await expect(page, `${words} at ${size.width}px`).toHaveURL(/\/soup\/$/);
     }
   }

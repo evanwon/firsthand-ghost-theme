@@ -2,8 +2,9 @@
 <article class="row {{post_class}}">
     <p class="meta">
         <time datetime="{{date format="YYYY-MM-DD"}}">{{date format="D MMM YYYY"}}</time>
-        {{!-- The first tag that isn't internal. `primary_tag` is empty when an internal one comes first. --}}
-        {{#foreach tags limit="1"}}<span>{{name}}</span>{{/foreach}}
+        {{!-- The first tag that isn't internal. `primary_tag` is empty when an internal one comes first. A topic's own page
+        shows none, because its name is at the top. --}}
+        {{#is "tag"}}{{else}}{{#foreach tags limit="1"}}<span>{{name}}</span>{{/foreach}}{{/is}}
         {{#match visibility "members"}}
             <span>{{t "Members only"}}</span>
         {{else match visibility "!=" "public"}}

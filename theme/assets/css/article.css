@@ -3,7 +3,7 @@
 /* What the owner writes, in an article or the introduction ----------------------------------------------- */
 
 /* Links in the text have no class, and buttons do. */
-:is(.gh-content, .intro-content, figcaption) a:not([class]) { text-decoration: underline 2px var(--accent); text-underline-offset: .18em; }
+:is(.gh-content, .intro-content, .facts, figcaption) a:not([class]) { text-decoration: underline 2px var(--accent); text-underline-offset: .18em; }
 :is(.gh-content, .intro-content) {
   /* The second style of quote is Ghost's `.kg-blockquote-alt`, which Ghost itself would center: here it is larger,
      and starts at the line like everything else. A quote with another class, or in an embed, is a post from another
@@ -33,7 +33,7 @@ figcaption { margin-top: 10px; color: var(--soft); font: 400 .9375rem/1.45 var(-
 /* Not a grid: the author floats in the desktop margin, and what needs the margin too can make way for it. Everything
    else keeps clear of the margin by itself. `--end` is the room after the text. */
 main { --end: var(--edge); }
-main > article { display: flow-root; padding-top: 28px; }
+main > :is(article, .opening) { display: flow-root; padding-top: 28px; }
 .opening > *, .gh-content > *, .tags, .author, .comments, .nearby { margin-inline: var(--axis) var(--end); }
 
 /* Ghost makes some cards as wide as what they are in, which the margins above would push out of the window. */
@@ -68,6 +68,7 @@ main > article { display: flow-root; padding-top: 28px; }
 /* Text --------------------------------------------------------------------------------------------------- */
 
 .gh-content { padding-top: 32px; font: 400 1.125rem/1.62 var(--serif); }
+.vh + .gh-content { padding-top: 0; }
 .gh-content > * + * { margin-top: 1.35em; }
 .gh-content > :is(h1, h2, h3, h4, h5, h6) { font-family: var(--sans); font-weight: 600; }
 .gh-content > :is(h1, h2) { line-height: 1.18; letter-spacing: -.018em; }
@@ -150,7 +151,7 @@ main > article { display: flow-root; padding-top: 28px; }
 
 @media (min-width: 800px) {
   main { --end: max(var(--edge), 100% - var(--axis) - 40rem); }
-  main > article { padding-top: clamp(36px, 8vh, 96px); }
+  main > :is(article, .opening) { padding-top: clamp(36px, 8vh, 96px); }
 
   .opening { display: block; }
   /* Where browsers can, the capitals start level with the top of the photo. Safari balances the lines beside a floating

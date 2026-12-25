@@ -1,12 +1,7 @@
 {{!< default}}
 <main>
     {{> "intro"}}
-    <section class="posts">
-        {{#foreach posts}}
-            {{> "post-row" heading="h2"}}
-        {{else}}
-            <p>{{t "No posts yet."}}</p>
-        {{/foreach}}
-        {{> "more-posts"}}
-    </section>
+    {{#if @custom.show_featured_posts}}{{> "featured"}}{{/if}}
+    {{> "post-list"}}
+    {{#if @site.recommendations_enabled}}{{> "recommended"}}{{/if}}
 </main>

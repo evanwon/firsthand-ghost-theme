@@ -1,0 +1,15 @@
+{{!< default}}
+<main>
+    {{#tag}}
+        {{#is "paged"}}
+            {{> "older-opening"}}
+        {{else}}
+            <header class="opening">
+                <h1>{{name}}</h1>
+                {{#if description}}<p class="summary">{{description}}</p>{{/if}}
+            </header>
+            {{#if feature_image}}{{> "intro-photo" image=feature_image wide=true}}{{/if}}
+        {{/is}}
+    {{/tag}}
+    {{> "post-list"}}
+</main>

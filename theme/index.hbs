@@ -1,11 +1,8 @@
 {{!< default}}
-{{!-- The second page of posts and later. Topics and authors also use this until they have templates of their own. --}}
+{{!-- The second page of posts and later. --}}
 <main>
-    <section class="posts">
-        <h1>{{#if tag}}{{tag.name}}{{else if author}}{{#with author}}{{name}}{{/with}}{{else}}{{t "Older posts"}}{{/if}}</h1>
-        {{#foreach posts}}
-            {{> "post-row" heading="h2"}}
-        {{/foreach}}
-        {{> "more-posts"}}
-    </section>
+    <header class="opening">
+        <h1>{{t "Older posts"}}</h1>
+    </header>
+    {{> "post-list"}}
 </main>

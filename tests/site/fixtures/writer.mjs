@@ -1,6 +1,6 @@
 // The demo writer, Marit Osei, who is fictional: an introduction, twelve posts (which fill two pages), a free member,
 // a member with paid access, and comments. Two posts have a guest: one is by two people, and one by somebody without a
-// photo.
+// photo. Two posts are featured, two topics have a description, one of them an image, and there are seven recommendations.
 // Dates are fixed so that pictures of the site don't change from day to day.
 import {join} from 'node:path';
 import {card, h2, image, italic, lexical, link, p, paywall, quote, ul} from '../lexical.mjs';
@@ -19,7 +19,10 @@ export default async function seed(admin) {
     ['portrait', 'guest', 'cover', 'notebook', 'stack', 'shelf', 'stapled'].map(name => admin.image(picture(name)))
   );
 
-  await admin.owner({name: 'Marit Osei', bio: BIO, profile_image: portrait});
+  await admin.owner({
+    name: 'Marit Osei', bio: BIO, profile_image: portrait,
+    location: 'Bergen, Norway', website: 'https://maritosei.example', bluesky: 'maritosei.example.com', mastodon: 'example.social/@marit'
+  });
   await admin.settings({
     title: 'Marit Osei',
     description: 'Essays about work, home, and paying closer attention to both.',
@@ -41,7 +44,7 @@ export default async function seed(admin) {
     facebook: null,
     twitter: null,
     bluesky: 'maritosei.example.com',
-    mastodon: '@marit@example.social',
+    mastodon: 'example.social/@marit',
     comments_enabled: 'all'
   });
   const {users: [marit]} = await admin.request('GET', 'users/me/');
@@ -67,10 +70,16 @@ export default async function seed(admin) {
   });
   await admin.themeSettings({intro_page: intro.slug});
 
+  const recommended = recommend(admin);
+  await admin.tag({name: 'Writing', slug: 'writing', description: 'On getting words down, and on leaving them alone afterward.'});
+  await admin.tag({name: 'Reading', slug: 'reading', description: 'Books, good and bad, and where to read them.', feature_image: stack});
+
   const made = {};
   for (const {date, tags, body, ...post} of posts({notebook, stack, shelf, stapled, cover, marit, ines, jonas})) {
     made[post.slug] = await admin.post({status: 'published', published_at: `${date}T12:00:00.000Z`, tags: tags.map(name => ({name})), lexical: lexical(body), ...post});
   }
+
+  await recommended;
 
   const ada = await admin.member({name: 'Ada Lind', email: 'free@example.com'});
   const tomasz = await admin.member({name: 'Tomasz Wren', email: 'paid@example.com', paid: true});
@@ -80,6 +89,22 @@ export default async function seed(admin) {
   await admin.comment(ada.id, {post_id, html: '<p>Bought a gray one on the way home. Page one is a drawing of my own thumb.</p>'});
   const shelfComment = await admin.comment(tomasz.id, {post_id, html: '<p>I have the same shelf. Mine is all fountain pen paper I was saving for a better thought.</p>'});
   await admin.comment(herself.id, {post_id, parent_id: shelfComment.id, html: '<p>The better thought is never coming, Tomasz. Use the paper.</p>'});
+}
+
+async function recommend(admin) {
+  for (const [title, url, description] of [
+    ['Second Shelf', 'https://secondshelf.example', 'Books that somebody else already loved.'],
+    ['Plain Repairs', 'https://plainrepairs.example', 'How to mend the thing instead of replacing it.'],
+    ['Long Division', 'https://longdivision.example', 'A teacher on what children ask about numbers.'],
+    ['Allotment 12', 'https://allotment12.example', 'One small garden, week by week.'],
+    ['One Pot', 'https://onepot.example', 'Weeknight cooking from someone who hates washing up.'],
+    ['Harbor Notes', 'https://harbornotes.example', 'Tide tables, small boats, and the people who mind them.'],
+    ['The Slow Mail', 'https://slowmail.example', 'A letter about letters, sent on the first of the month.']
+  ]) {
+    await admin.recommendation({title, url, description});
+    // Ghost shows the newest first, and knows when each was added only to the second.
+    await new Promise(done => setTimeout(done, 1000));
+  }
 }
 
 function posts({notebook, stack, shelf, stapled, cover, marit, ines, jonas}) {
@@ -98,6 +123,7 @@ function posts({notebook, stack, shelf, stapled, cover, marit, ines, jonas}) {
       custom_excerpt: 'A boat leaves whether or not you are ready, and that turns out to be a kindness.',
       date: '2026-12-02',
       tags: ['Work'],
+      featured: true,
       feature_image: cover,
       feature_image_alt: 'A small ferry crossing gray water toward a headland',
       feature_image_caption: 'The 7:40, which waits for nobody.',
@@ -157,6 +183,7 @@ function posts({notebook, stack, shelf, stapled, cover, marit, ines, jonas}) {
       title: 'The case for finishing bad books',
       custom_excerpt: 'I used to quit by page fifty. I think I was missing the useful part.',
       date: '2026-09-29',
+      featured: true,
       tags: ['Reading'],
       body: [
         p('A good book hides how it works. A bad one leaves the scaffolding up, and you can walk around on it.'),

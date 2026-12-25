@@ -1,0 +1,18 @@
+{{!< default}}
+<main>
+    <header class="opening">
+        <h1>{{t "This page doesn’t exist"}}</h1>
+        <p class="summary">{{t "The address may have changed, or it may have been mistyped."}}</p>
+        <button class="button" data-ghost-search>{{t "Search this site"}}</button>
+    </header>
+    {{#get "posts" limit="5" include="tags"}}
+        {{#if posts}}
+            <section class="posts">
+                <h2>{{t "Recent posts"}}</h2>
+                {{#foreach posts}}
+                    {{> "post-row" heading="h3"}}
+                {{/foreach}}
+            </section>
+        {{/if}}
+    {{/get}}
+</main>

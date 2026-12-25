@@ -1,0 +1,7 @@
+{{!-- Sites the owner recommends. The list is Ghost's own, which pages.css styles. A theme can replace it with a partial
+called "recommendations", but when requests overlap Ghost then sometimes shows its own instead, so this theme has none. --}}
+<section class="recs">
+    <h2>{{t "Recommendations"}}</h2>
+    {{recommendations limit="5"}}
+    <p class="more"><a href="#/portal/recommendations">{{t "See all"}}</a></p>
+</section>
