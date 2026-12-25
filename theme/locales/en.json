@@ -16,6 +16,6 @@
     "Sending": "Sending",
     "Sign in": "Sign in",
     "Subscribe": "Subscribe",
-    "The email couldn’t be sent. Check the address and try again.": "The email couldn’t be sent. Check the address and try again.",
+    "The email couldn’t be sent. Check the address, or try again later.": "The email couldn’t be sent. Check the address, or try again later.",
     "you@example.com": "you@example.com"
 }

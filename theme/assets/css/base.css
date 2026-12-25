@@ -157,20 +157,32 @@ button { cursor: pointer; }
 #menu::backdrop { background: rgb(0 0 0 / .45); }
 #menu:popover-open { display: flex; flex-direction: column; }
 .outside { flex: 1 0 44px; border: 0; background: none; cursor: auto; -webkit-tap-highlight-color: transparent; }
-.sheet { overflow-y: auto; overscroll-behavior: contain; padding: 28px var(--edge) 0; background: var(--bg); }
+.sheet {
+  --end-top: 20px;
+  --end-bottom: calc(20px + env(safe-area-inset-bottom));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  /* What has the keyboard's focus, and its outline, stays clear of the row at the bottom. */
+  scroll-padding-block: 8px calc(var(--end-top) + max(44px, 1lh) + var(--end-bottom) + 6px);
+  padding: 28px var(--edge) 0;
+  background: var(--bg);
+}
 .sheet nav a { display: block; padding-block: 9px; font-size: 1.75rem; line-height: 1.25; font-weight: 600; letter-spacing: -.015em; }
 .sheet .scheme { margin-top: 20px; }
 /* Stays in view when there are more links than the screen has room for. */
-.sheet-end { position: sticky; bottom: 0; display: flex; justify-content: space-between; padding-block: 20px calc(20px + env(safe-area-inset-bottom)); background: var(--bg); }
+.sheet-end { position: sticky; bottom: 0; display: flex; justify-content: space-between; padding-block: var(--end-top) var(--end-bottom); background: var(--bg); }
 .sheet-end > * { display: flex; align-items: center; min-height: 44px; padding: 0; border: 0; background: none; }
 .sheet-end button { margin-inline-start: auto; }
+/* menu.js adds this when moving the rows closer together makes room for what is below the links. */
+.tight { padding-top: 8px; }
+.tight nav a { padding-block: calc((44px - 1lh) / 2); }
+.tight .scheme { margin-top: 0; }
 /* A phone on its side: two columns, and every row as low as a finger allows. */
 @media (max-height: 500px) {
-  .sheet { padding-top: 8px; }
+  .sheet { --end-top: 4px; --end-bottom: calc(8px + env(safe-area-inset-bottom)); padding-top: 8px; }
   .sheet nav ul { display: grid; grid-template-columns: 1fr 1fr; column-gap: 24px; }
   .sheet nav a { padding-block: calc((44px - 1lh) / 2); font-size: 1.375rem; }
   .sheet .scheme { margin-top: 0; }
-  .sheet-end { padding-block: 4px calc(8px + env(safe-area-inset-bottom)); }
 }
 @media (max-width: 799px) {
   /* The background is for the room menu.js keeps where a scrollbar was: as dim as the page beside it. */
@@ -216,7 +228,7 @@ button { cursor: pointer; }
 /* Light or dark: three words, the current one underlined like a link. */
 .scheme { display: flex; flex-wrap: wrap; gap: 0 24px; margin: 0; padding: 0; border: 0; }
 .scheme label { position: relative; display: flex; align-items: center; min-height: 44px; color: var(--soft); cursor: pointer; }
-.scheme input { position: absolute; width: 1px; height: 1px; margin: 0; opacity: 0; }
+.scheme input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: inherit; }
 .scheme :checked + span { color: var(--ink); text-decoration: underline 2px var(--accent); text-underline-offset: .35em; }
 .scheme :focus-visible + span { outline: 2px solid var(--accent); outline-offset: 6px; border-radius: 2px; }
 @media (hover: hover) {

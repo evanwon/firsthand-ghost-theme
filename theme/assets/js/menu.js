@@ -26,18 +26,25 @@ menu.addEventListener('toggle', ({newState}) => {
   cutARow();
 });
 
-/** When the links don't all fit, ends the sheet halfway through one, so that it is clear there are more. */
+/** When the menu doesn't fit, ends it halfway through a row, so that it is clear there are more. */
 function cutARow() {
   sheet.style.maxHeight = '';
-  if (sheet.scrollHeight <= sheet.clientHeight) return;
+  sheet.classList.remove('tight');
+  const overflows = () => sheet.scrollHeight > sheet.clientHeight;
+  if (!overflows()) return;
   sheet.scrollTop = 0;
-  const fold = sheet.querySelector('.sheet-end').getBoundingClientRect().top;
-  const middles = [...sheet.querySelectorAll('nav a')].map(link => {
-    const {paddingTop, lineHeight} = getComputedStyle(link);
-    return link.getBoundingClientRect().top + parseFloat(paddingTop) + parseFloat(lineHeight) / 2;
-  });
-  const middle = middles.findLast(top => top <= fold);
-  if (middle) sheet.style.maxHeight = `${sheet.clientHeight - (fold - middle)}px`;
+  const fold = () => sheet.querySelector('.sheet-end').getBoundingClientRect().top;
+  const rows = [...sheet.querySelectorAll('nav a, .scheme span')].map(row => ({row, style: getComputedStyle(row)}));
+  // When all the links are in view and only what follows them isn't, moving them closer together makes room.
+  const last = rows.findLast(({row}) => row.matches('a'));
+  if (last && last.row.getBoundingClientRect().bottom - parseFloat(last.style.paddingBottom) <= fold()) {
+    sheet.classList.add('tight');
+    if (!overflows()) return;
+  }
+  const middle = rows
+    .map(({row, style}) => row.getBoundingClientRect().top + parseFloat(style.paddingTop) + parseFloat(style.lineHeight) / 2)
+    .findLast(top => top <= fold());
+  if (middle) sheet.style.maxHeight = `${sheet.clientHeight - (fold() - middle)}px`;
 }
 
 addEventListener('resize', () => {

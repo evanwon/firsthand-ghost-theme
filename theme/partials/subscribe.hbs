@@ -11,7 +11,7 @@
             {{else}}
                 {{!-- Ghost's script sends the form, adds the class "loading", "success" or "error" to it, and writes the
                 error. subscribe.js puts `data-failed` there instead when Ghost's words don't help. --}}
-                <form class="signup" data-members-form data-failed="{{t "The email couldn’t be sent. Check the address and try again."}}">
+                <form class="signup" data-members-form data-failed="{{t "The email couldn’t be sent. Check the address, or try again later."}}">
                     <label class="vh" for="{{id}}">{{t "Email address"}}</label>
                     <div>
                         <input id="{{id}}" type="email" placeholder="{{t "you@example.com"}}" autocomplete="email" required data-members-email>

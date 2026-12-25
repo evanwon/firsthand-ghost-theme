@@ -122,8 +122,9 @@ test('a page brought back by Back works, and has the choice made since', async (
 });
 
 /** The menu with this many links, made on the page because Ghost can't preview a navigation. */
-async function openWith(page, links) {
+async function openWith(page, links, {text = '100%'} = {}) {
   await page.goto('/');
+  await page.addStyleTag({content: `html { font-size: ${text}; }`});
   await page.locator('#menu nav ul').evaluate((list, count) => {
     const items = [...list.children];
     for (let i = items.length; i < count; i++) {
@@ -133,7 +134,8 @@ async function openWith(page, links) {
     }
   }, links);
   await menuButton(page).click();
-  await expect(page.locator('.sheet')).toBeVisible();
+  // When menu.js has done its part.
+  await expect.poll(() => inert(page)).not.toEqual([]);
 }
 
 const SHORT = [{width: 667, height: 375}, {width: 568, height: 320}];
@@ -151,19 +153,75 @@ test('an ordinary menu fits in a short window', async ({page}) => {
   }
 });
 
+/** What the menu's bottom bar covers: nothing at all, or these rows through the middle of their letters. */
+const fold = page => page.locator('.sheet').evaluate(sheet => {
+  const top = sheet.querySelector('.sheet-end').getBoundingClientRect().top;
+  const lines = row => {
+    const range = document.createRange();
+    range.selectNodeContents(row);
+    return [...range.getClientRects()];
+  };
+  const cut = ({top: start, height}) => top > start + height * .35 && top < start + height * .65;
+  return {
+    scrolls: sheet.scrollHeight > sheet.clientHeight,
+    cut: [...sheet.querySelectorAll('nav a, .scheme span')].filter(row => lines(row).some(cut)).map(row => row.textContent),
+    wholeLinks: [...sheet.querySelectorAll('nav a')].every(link => lines(link).every(({bottom}) => bottom <= top))
+  };
+});
+
 test('a menu that has to scroll shows part of a row', async ({page}) => {
   for (const size of [...SHORT, {width: 320, height: 640}, {width: 390, height: 600}, {width: 390, height: 620}]) {
     await page.setViewportSize(size);
     await openWith(page, 14);
-    await expect.poll(() => page.locator('.sheet').evaluate(sheet => {
-      const fold = sheet.querySelector('.sheet-end').getBoundingClientRect().top;
-      // Whether the fold goes through the middle of a line of letters, not through the space around it.
-      return sheet.scrollHeight > sheet.clientHeight && [...sheet.querySelectorAll('nav a')].some(link => {
-        const range = document.createRange();
-        range.selectNodeContents(link);
-        return [...range.getClientRects()].some(({top, height}) => fold > top + height * .35 && fold < top + height * .65);
-      });
-    }), `${size.width}x${size.height}`).toBe(true);
+    const {scrolls, cut} = await fold(page);
+    expect(scrolls && cut.length > 0, `${size.width}x${size.height}`).toBe(true);
+  }
+});
+
+test('a menu whose links fit shows them whole, and any words below them cut or whole', async ({page}) => {
+  for (const [links, text] of [[4, '200%'], [10, '100%']]) {
+    await page.setViewportSize({width: 390, height: 1400});
+    await openWith(page, links, {text});
+    // The lowest window with room for the bar above the sheet, every link and the row at the bottom.
+    const lowest = await page.locator('.sheet').evaluate(sheet => {
+      const range = document.createRange();
+      range.selectNodeContents(sheet.querySelector('nav li:last-child a'));
+      return Math.ceil(44 + range.getBoundingClientRect().bottom - sheet.getBoundingClientRect().top + sheet.querySelector('.sheet-end').offsetHeight);
+    });
+    for (const height of [600, ...[3, 12, 24, 36, 48, 60, 80].map(more => lowest + more)]) {
+      if (height < lowest) continue;
+      await page.setViewportSize({width: 390, height});
+      await openWith(page, links, {text});
+      const {scrolls, cut, wholeLinks} = await fold(page);
+      expect({wholeLinks, showsMore: !scrolls || cut.length > 0}, `${links} links, ${height}px, ${text}`).toEqual({wholeLinks: true, showsMore: true});
+    }
+  }
+});
+
+test('nothing focused in the menu is hidden behind its bottom bar', async ({page}) => {
+  for (const [links, width, height, text] of [[14, 390, 844, '100%'], [10, 568, 320, '100%'], [4, 390, 844, '200%'], [14, 320, 640, '200%']]) {
+    await page.setViewportSize({width, height});
+    await openWith(page, links, {text});
+    for (const key of ['Tab', 'Shift+Tab']) {
+      // To the end of the menu, and back from there.
+      for (let i = 0; i <= links; i++) {
+        await page.keyboard.press(key);
+        const seen = await page.evaluate(() => {
+          const {activeElement: focused} = document;
+          const {top, bottom} = (focused.closest('label') ?? focused).getBoundingClientRect();
+          const sheet = document.querySelector('.sheet');
+          const end = sheet.querySelector('.sheet-end');
+          return {
+            name: focused.value || focused.textContent.trim(),
+            above: sheet.getBoundingClientRect().top - top,
+            below: end.contains(focused) ? 0 : bottom - end.getBoundingClientRect().top
+          };
+        });
+        // Browsers round where they scroll to.
+        expect(Math.max(seen.above, seen.below), `${key} ${i + 1}, “${seen.name}”, ${links} links, ${width}x${height}, ${text}`).toBeLessThan(1);
+      }
+      if (key === 'Tab') for (let i = 0; i < 2; i++) await page.keyboard.press('Tab');
+    }
   }
 });
 

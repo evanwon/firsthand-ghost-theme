@@ -30,7 +30,7 @@ test('Search opens Ghost’s own window', async ({page}) => {
 });
 
 test.describe('the subscribe form', () => {
-  const FAILED = 'The email couldn’t be sent. Check the address and try again.';
+  const FAILED = 'The email couldn’t be sent. Check the address, or try again later.';
   const answer = (page, status, message) => page.route('**/members/api/send-magic-link/', route => (
     status ? route.fulfill({status, json: {errors: [{message}]}}) : route.abort()
   ));
