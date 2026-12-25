@@ -9,7 +9,10 @@ Docker does the running: on Windows it is the Docker inside WSL, which these com
 - `npm run site` keeps a Ghost with the theme and the demo writer at `http://localhost:2368` until Ctrl+C. Edits to templates and CSS show on reload. Restart it after adding or removing a template, or changing `theme/package.json`, `theme/locales/` or a fixture. `npm run site -- difficult` keeps another site from `SITES` in `tests/site/start.mjs` instead: `new` (Ghost as it is after setup), `difficult` (in Arabic, everything too long), `subfolder` (the writer's, at `/blog/`), or several at once.
 - `npm test` runs every test with Playwright, in its own container, against real Ghosts that it starts and removes. Arguments go to Playwright, as in `npm test -- smoke --project chromium`, and then the sites that `npm run site` keeps are used if they are up to date, so a few tests take seconds.
 - `npm run shots -- --task 3 --path / --width 390,1440 --scheme light,dark` saves pictures of the site in `shots/`, to look at. It also clicks, types and signs in as a member: `npm run shots -- --help`. In Git Bash, set `MSYS_NO_PATHCONV=1` if an argument with a slash arrives rewritten.
-- `npm run lint:theme` runs Ghost's theme validator.
+- `npm run pictures` takes the pictures in `tests/pictures/` again, after a change that is meant to look different. `npm test` compares every kind of page with them, and a pull request shows them before and after. Look at what changed before committing it.
+- `GHOST_IMAGE=ghost:6-bookworm npm test` tests on another Ghost than the one `tests/site/start.mjs` names, without the pictures.
+- `npm run lint:theme` runs Ghost's theme validator, and fails on warnings too.
+- `git push` first checks the commit in a folder of its own (`scripts/hooks/pre-push`), in about 4 minutes: run it in the background. Files that passed before are not checked again, nor is Markdown in `docs/` or the README. Never skip it with `--no-verify`: GitHub doesn't check a push again.
 - `uv run scripts/fonts.py` makes `theme/assets/fonts/` from a pinned google/fonts commit.
 
 ## Layout
@@ -22,4 +25,5 @@ Docker does the running: on Windows it is the Docker inside WSL, which these com
 - `tests/pages.mjs` lists every kind of page on every site. `layout`, `accessibility` and `weight` go through all of it, so a new kind of page goes in that list. What a sweep looks for in a page is in `tests/site/look.mjs`.
 - To test a setting, use `preview()` from `tests/helpers.mjs`, which shows one page the site as if it were saved. A test that needs an article of its own makes one with `withArticle()`, which keeps it out of the lists other tests look at. A test that has to save a setting goes in `settings.spec.mjs`, which runs after the others because they would notice, and puts it back, because the site may be the one `npm run site` is keeping. `npm test -- settings --no-deps` runs it alone.
 - The demo writer's members are `free@example.com`, `paid@example.com` and `marit@example.com` (the writer, who answers a comment).
+- `.github/workflows/check.yml` runs the same checks for Dependabot's pull requests, and every Monday on the newest Ghost and gscan. A Monday that fails is on the issue "Weekly check failed". `dependabot-automerge.yml` is a copy from `evanwon/gh-repos-evanwon`: change it there.
 - `tests/site/fixtures/images/*.jpg` are drawn from `art/*.svg` by `make.mjs`.
