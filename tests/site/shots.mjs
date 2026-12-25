@@ -65,7 +65,7 @@ async function main() {
     const name = url;
     const running = await runningSite(name);
     // Pictures of an out-of-date site would pass for pictures of the files here.
-    if (running && running.hash !== fixtureHash(name)) {
+    if (running && running.hash !== await fixtureHash(name)) {
       throw new Error('The running site is older than the files here. Restart `npm run site`, then take the pictures again.');
     }
     if (!running) console.log('The site isn’t running. Starting it for these pictures…');

@@ -37,10 +37,16 @@ export function exited(child) {
   });
 }
 
-/** Downloads an image on first use, with Docker's own progress, so it doesn't count against a startup timeout. */
+/**
+ * Downloads an image on first use, with Docker's own progress, so it doesn't count against a startup timeout. Returns its id,
+ * which is another one once `docker pull` has brought a newer image of the same name.
+ */
 export async function ensureImage(image) {
-  if (await exited(docker(['image', 'inspect', image], {stdio: 'ignore'})) === 0) return;
+  const id = async () => (await docker(['image', 'inspect', '--format', '{{.Id}}', image], {stdio: ['ignore', 'pipe', 'ignore']}).stdout.setEncoding('utf8').toArray()).join('').trim();
+  const here = await id();
+  if (here) return here;
   if (await exited(docker(['pull', image], {stdio: 'inherit'})) !== 0) throw new Error(`Could not download ${image}`);
+  return id();
 }
 
 const running = new Set();

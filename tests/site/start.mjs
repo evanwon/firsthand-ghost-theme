@@ -112,8 +112,7 @@ let apps;
  */
 function ghostApps() {
   return apps ??= (async () => {
-    await ensureImage(GHOST_IMAGE);
-    const dir = join(CACHE, `apps-${GHOST_IMAGE.replace(/\W+/g, '-')}`);
+    const dir = join(CACHE, `apps-${(await ensureImage(GHOST_IMAGE)).replace(':', '-')}`);
     const list = join(dir, 'files.json');
     if (!existsSync(list)) {
       const child = docker(['run', '--rm', '--entrypoint', 'cat', GHOST_IMAGE, 'current/core/shared/config/defaults.json'], {stdio: ['ignore', 'pipe', 'inherit']});
@@ -162,8 +161,8 @@ async function answers(url) {
 }
 
 /** Changes when a running site would no longer match the files here. Edits inside templates and CSS show up live. */
-export function fixtureHash(name) {
-  const hash = createHash('sha256').update(GHOST_IMAGE);
+export async function fixtureHash(name) {
+  const hash = createHash('sha256').update(await ensureImage(GHOST_IMAGE));
   const files = dir => readdirSync(join(root, dir), {recursive: true, withFileTypes: true})
     .filter(entry => entry.isFile())
     .map(entry => relative(root, join(entry.parentPath, entry.name)).replaceAll('\\', '/'))
@@ -198,7 +197,7 @@ async function offer(site) {
   });
   await new Promise(done => server.listen(0, '127.0.0.1', done));
   mkdirSync(CACHE, {recursive: true});
-  writeFileSync(stateFile(site.name), JSON.stringify({id, url: site.url, hash: fixtureHash(site.name), control: `http://127.0.0.1:${server.address().port}`}));
+  writeFileSync(stateFile(site.name), JSON.stringify({id, url: site.url, hash: await fixtureHash(site.name), control: `http://127.0.0.1:${server.address().port}`}));
   process.on('exit', () => rmSync(stateFile(site.name), {force: true}));
 }
 
@@ -249,7 +248,7 @@ function sitesFor(args) {
 async function test(args) {
   const sites = await Promise.all(sitesFor(args).map(async name => {
     const running = args.length ? await runningSite(name) : null;
-    let site = running?.hash === fixtureHash(name) ? running : null;
+    let site = running?.hash === await fixtureHash(name) ? running : null;
     if (!site) {
       // Leave a running site alone, even one that is out of date.
       console.log(running ? `The running ${name} site is out of date. Starting another one…` : `Starting the ${name} site…`);
