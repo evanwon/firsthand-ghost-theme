@@ -60,6 +60,7 @@ async function main() {
 
   let url = values.site.replace(/\/$/, '');
   let credentials = null;
+  let site = null;
   if (SITES[url]) {
     const name = url;
     const running = await runningSite(name);
@@ -68,7 +69,8 @@ async function main() {
       throw new Error('The running site is older than the files here. Restart `npm run site`, then take the pictures again.');
     }
     if (!running) console.log('The site isn’t running. Starting it for these pictures…');
-    ({url, credentials} = running ?? await startSite(name));
+    site = running ?? await startSite(name);
+    ({url, credentials} = site);
   }
 
   // A sign-in address for each picture run: each gets a fresh browser.
@@ -84,7 +86,7 @@ async function main() {
 
   const shown = relative(root, out).startsWith('..') ? out : relative(root, out);
   const job = {url, paths, widths, schemes, actions: values.do, full: values.full, signIns, who: values.member?.split('@')[0] ?? 'visitor', shown: shown.replaceAll('\\', '/')};
-  return playwright(['node', 'tests/site/capture.mjs'], {env: {SHOTS_JOB: JSON.stringify(job)}, mounts: [[out, '/out']]});
+  return playwright(['node', 'tests/site/capture.mjs'], site && [site], {env: {SHOTS_JOB: JSON.stringify(job)}, mounts: [[out, '/out']]});
 }
 
 let code = 1;

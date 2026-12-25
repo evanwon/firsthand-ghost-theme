@@ -76,17 +76,26 @@ for (const signal of ['SIGINT', 'SIGTERM', 'SIGHUP', 'SIGBREAK']) {
 }
 
 /**
- * Runs a command in the Playwright container, against sites on this computer.
+ * Runs a command in the Playwright container, where these sites are at the addresses they have on this computer.
  * The repository is at /repo. Returns the exit code.
+ *
+ * The container has a network of its own, not this computer's: that one changes whenever any container starts or stops, and
+ * Chromium then drops every request it is waiting for. Without `sites`, for an address that isn't one, it has this computer's.
  */
-export async function playwright(command, {env = {}, mounts = []} = {}) {
+export async function playwright(command, sites, {env = {}, mounts = []} = {}) {
   await ensureImage(PLAYWRIGHT_IMAGE);
+  const network = sites ? [] : ['--network', 'host'];
+  if (sites) {
+    const inspect = docker(['inspect', '--format', '{{.NetworkSettings.Networks.bridge.IPAddress}}', ...sites.map(({container}) => container)], {stdio: ['ignore', 'pipe', 'inherit']});
+    const addresses = (await inspect.stdout.setEncoding('utf8').toArray()).join('').trim().split(/\s+/);
+    command = ['node', 'tests/site/forward.mjs', ...sites.map(({url}, i) => `${new URL(url).port}=${addresses[i]}`), '--', ...command];
+  }
   const container = `firsthand-playwright-${process.pid}`;
   const user = windows ? [] : ['--user', `${process.getuid()}:${process.getgid()}`, '-e', 'HOME=/tmp'];
   track(container);
   try {
     return await exited(docker([
-      'run', '--rm', '--init', '--ipc=host', '--network', 'host', '--name', container, ...user,
+      'run', '--rm', '--init', '--ipc=host', ...network, '--name', container, ...user,
       '-v', `${hostPath(root)}:/repo`, '-w', '/repo',
       ...mounts.flatMap(([from, to]) => ['-v', `${hostPath(from)}:${to}`]),
       ...Object.entries(env).flatMap(([key, value]) => ['-e', `${key}=${value}`]),

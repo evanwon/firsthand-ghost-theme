@@ -98,7 +98,7 @@ export async function startSite(name, {own = false, fast = false} = {}) {
     const admin = await connect(url, credentials);
     const {default: seed} = await import(`./fixtures/${fixture}.mjs`);
     await seed(admin);
-    return {name, url, admin, credentials, child, stop: () => remove(container)};
+    return {name, container, url, admin, credentials, child, stop: () => remove(container)};
   } catch (error) {
     if (child.exitCode !== 125) await remove(container);
     throw error;
@@ -183,7 +183,7 @@ export async function runningSite(name = 'writer') {
     const response = await fetch(state.control, {signal: AbortSignal.timeout(2000)});
     const {id, credentials} = await response.json();
     // Another program may have taken the port since.
-    return id === state.id ? {...state, credentials} : null;
+    return id === state.id ? {...state, container: `firsthand-${name}`, credentials} : null;
   } catch {
     return null;
   }
@@ -247,7 +247,7 @@ function sitesFor(args) {
 }
 
 async function test(args) {
-  const sites = Object.fromEntries(await Promise.all(sitesFor(args).map(async name => {
+  const sites = await Promise.all(sitesFor(args).map(async name => {
     const running = args.length ? await runningSite(name) : null;
     let site = running?.hash === fixtureHash(name) ? running : null;
     if (!site) {
@@ -255,9 +255,10 @@ async function test(args) {
       console.log(running ? `The running ${name} site is out of date. Starting another one…` : `Starting the ${name} site…`);
       site = await startSite(name, {own: true, fast: true});
     }
-    return [name, {url: site.url, ...site.credentials}];
-  })));
-  return playwright(['node', PLAYWRIGHT, 'test', ...args], {env: {SITES: JSON.stringify(sites), ...Object.fromEntries(['CI', 'GHOST_IMAGE'].filter(name => process.env[name]).map(name => [name, process.env[name]]))}});
+    return {...site, name};
+  }));
+  const known = Object.fromEntries(sites.map(({name, url, credentials}) => [name, {url, ...credentials}]));
+  return playwright(['node', PLAYWRIGHT, 'test', ...args], sites, {env: {SITES: JSON.stringify(known), ...Object.fromEntries(['CI', 'GHOST_IMAGE'].filter(name => process.env[name]).map(name => [name, process.env[name]]))}});
 }
 
 if (import.meta.main) {
