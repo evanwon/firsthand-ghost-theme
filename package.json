@@ -12,10 +12,15 @@
     "test": "node tests/site/start.mjs test",
     "pictures": "node tests/site/start.mjs test pictures --update-snapshots",
     "lint:theme": "node scripts/lint-theme.mjs",
-    "shots": "node tests/site/shots.mjs"
+    "shots": "node tests/site/shots.mjs",
+    "locales": "node scripts/locales.mjs"
+  },
+  "config": {
+    "localesFrom": "0.0.22"
   },
   "devDependencies": {
     "@playwright/test": "1.66.1",
+    "@tryghost/theme-translations": "0.0.22",
     "axe-core": "4.14.1",
     "gscan": "6.8.0"
   }

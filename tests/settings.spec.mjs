@@ -212,6 +212,44 @@ test('only a site in a language read from right to left is mirrored', {tag: '@ne
   for (const locale of ['en', 'en-GB', 'de', 'zh', 'arn', 'fr', 'hu']) expect(await direction(locale), locale).toBeUndefined();
 });
 
+// German has the longest words, and Ukrainian letters that the theme's fonts don't have.
+for (const [locale, found] of Object.entries({
+  de: {subscribe: 'Abonnieren', signIn: 'Anmelden', members: 'Nur für Mitglieder', older: 'Ältere Beiträge', gate: 'Dieser Beitrag ist nur für Abonnenten'},
+  uk: {subscribe: 'Підписатися', signIn: 'Увійти', members: 'Тільки для підписників', older: 'Старіші дописи', gate: 'Цей допис доступний лише для підписників'}
+})) {
+  test(`a site in ${locale} has Ghost’s words for it, English for the rest, and room for both`, ({page}) => withSettings({locale}, async () => {
+    for (const [width, height] of [[320, 700], [390, 844], [800, 900], [1440, 900]]) {
+      await page.setViewportSize({width, height});
+      for (const path of ['/', '/page/2/', '/keep-a-notebook/', '/letters-i-didnt-send/', '/bicycle-repaired-twice/']) {
+        await page.goto(path);
+        const where = `${path} at ${width}px`;
+        expect(await page.evaluate(cutOff), where).toEqual([]);
+        expect(await page.evaluate(crowded), where).toEqual([]);
+        if (width >= 800) {
+          await expect(page.getByRole('banner').getByRole('link', {name: found.signIn, exact: true}), where).toBeVisible();
+          continue;
+        }
+        await page.locator('.menu-button').click();
+        await expect(page.locator('#site_menu').getByRole('link', {name: found.signIn, exact: true}), where).toBeVisible();
+        expect(await page.evaluate(cutOff), `the menu, ${where}`).toEqual([]);
+        await page.keyboard.press('Escape');
+      }
+    }
+    await page.goto('/');
+    await expect(page.locator('html')).toHaveAttribute('lang', locale);
+    await expect(page.locator('.foot').getByRole('button', {name: found.subscribe, exact: true})).toBeVisible();
+    await expect(page.getByRole('heading', {name: 'New posts by email'})).toBeVisible();
+    await expect(page.getByRole('link', {name: found.older})).toBeVisible();
+    await expect(page.locator('.row').getByText(found.members, {exact: true}).first()).toBeVisible();
+    await page.goto('/letters-i-didnt-send/');
+    await expect(page.locator('.gate h2')).toHaveText(found.gate);
+  }));
+}
+
+test('the page that asks for a private site’s access code has the theme’s translations', ({request}) => withSettings({locale: 'it', is_private: true, password: 'sesame-seeds'}, async () => {
+  expect(await (await request.get('/')).text()).toContain('Inserisci codice di accesso');
+}));
+
 test('comments follow who may write them', ({page}) => withSettings({comments_enabled: 'paid'}, async () => {
   const comments = page.frameLocator('.comments-area iframe').first();
   await page.goto('/keep-a-notebook/');

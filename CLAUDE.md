@@ -12,6 +12,7 @@ Docker does the running: on Windows it is the Docker inside WSL, which these com
 - `npm run pictures` takes the pictures in `tests/pictures/` again, after a change that is meant to look different. `npm test` compares every kind of page with them, and a pull request shows them before and after. Look at what changed before committing it.
 - `GHOST_IMAGE=ghost:6-bookworm npm test` tests on another Ghost than the one `tests/site/start.mjs` names, without the pictures.
 - `npm run lint:theme` runs Ghost's theme validator, and fails on warnings too.
+- `npm run locales` makes `theme/locales/` from Ghost's shared translations, all but `en.json`, which is written by hand and has every word of the templates. Run it after changing a word. A Dependabot update of the translations changes nothing until then.
 - `git push` first checks the commit in a folder of its own (`scripts/hooks/pre-push`), in about 4 minutes: run it in the background. Files that passed before are not checked again, nor is Markdown in `docs/` or the README. Never skip it with `--no-verify`: GitHub doesn't check a push again.
 - `uv run scripts/fonts.py` makes `theme/assets/fonts/` from a pinned google/fonts commit.
 
