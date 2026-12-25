@@ -152,6 +152,39 @@ test.describe('a footnote', () => {
     }
   }));
 
+  test('in a heading is not part of the heading’s words', async ({page}) => withArticle({lexical: lexical([
+    markdown('## Why tea[^1] matters\n\nWords.\n\n## Two[^1]\n\nWords.\n\n[^1]: A note.'), h2('Three'), p(WORDS)
+  ])}, async path => {
+    await page.addInitScript(() => Object.defineProperty(navigator, 'share', {value: async data => window.shared = data}));
+    await page.setViewportSize(DESKTOP);
+    await page.goto(path);
+    await expect(numbers(page).first()).toHaveText('[1]');
+    const list = page.locator('.opening .contents a');
+    await expect(list).toHaveText(['Why tea matters', 'Two', 'Three']);
+    expect(await list.allTextContents()).toEqual(['Why tea matters', 'Two', 'Three']);
+    await expect(page.locator('.gh-content > h2').first()).toHaveAccessibleName('Why tea matters');
+    await numbers(page).first().click();
+    await expect(notes(page).first()).toHaveClass(/arrived/);
+  }));
+
+  test('is written in the text color while it is highlighted', async ({page}) => {
+    // So that it is readable with every accent.
+    await page.emulateMedia({reducedMotion: 'reduce'});
+    await page.goto('/footnotes/');
+    const color = (locator, part) => locator.evaluate((element, part) => getComputedStyle(element, part).color, part);
+    const ink = await color(page.locator('body'));
+    // This note cites another, so there is a number in it.
+    const [number, note] = [numbers(page).nth(5), notes(page).nth(4)];
+    const all = () => Promise.all([color(note, '::marker'), color(back(note)), color(note.locator('.footnote-ref a'))]);
+    expect([await color(number), ...await all()]).not.toContain(ink);
+    await number.click();
+    await expect(note).toHaveClass(/arrived/);
+    expect(await all()).toEqual([ink, ink, ink]);
+    await back(note).click();
+    await expect(number).toHaveClass(/arrived/);
+    expect(await color(number)).toBe(ink);
+  });
+
   test('fits a 320px window, and text at twice its size', async ({page}) => {
     await page.setViewportSize({width: 320, height: 700});
     await page.goto('/footnotes/');
@@ -179,6 +212,25 @@ test.describe('on a touch screen', () => {
       for (const y of [-21, 21]) expect(await hits(back(note), 0, y)).toBe(true);
     }
   });
+
+  test('a footnote number leaves room to tap what is beside it', async ({page}) => withArticle({lexical: lexical([
+    markdown('Three.[^1][^2][^3]\n\n## A heading[^1]\n\nWords.\n\n[^1]: One.\n\n[^2]: Two.\n\n[^3]: Three.')
+  ])}, async path => {
+    await page.goto(path);
+    await numbers(page).first().evaluate(element => element.scrollIntoView({block: 'center'}));
+    for (const index of [0, 1, 2]) {
+      const number = numbers(page).nth(index);
+      // Almost to its edges, which browsers round to whole pixels.
+      const half = await number.evaluate(element => element.getBoundingClientRect().width / 2 - 2);
+      for (const x of [-half, 0, half]) expect(await hits(number, x, 0), `${index}, ${x}`).toBe(true);
+    }
+    // In a heading, the link icon comes next.
+    const [end, icon] = await page.locator('.gh-content > h2').evaluate(heading => [
+      heading.querySelector('.footnote-ref a').getBoundingClientRect().right, heading.querySelector('.section-link').getBoundingClientRect()
+    ].map(value => value.right ? {x: value.left + 2, y: value.top + value.height / 2} : value));
+    expect(icon.x).toBeGreaterThanOrEqual(end);
+    expect(await page.evaluate(({x, y}) => document.elementFromPoint(x, y).className, icon)).toBe('section-link');
+  }));
 
   test('Copy is as high as a finger, and covers no code', async ({page}) => {
     await page.goto('/code/');
@@ -222,6 +274,9 @@ test.describe('code', () => {
     await page.goto('/code/');
     const button = page.getByRole('button', {name: 'Copy', exact: true}).nth(1);
     await page.getByRole('button', {name: 'Copy', exact: true}).first().focus();
+    // The code comes first, because in a narrower window it may have to scroll.
+    await page.keyboard.press('Tab');
+    await expect(page.locator('.gh-content pre').nth(1)).toBeFocused();
     await page.keyboard.press('Tab');
     await expect(button).toBeFocused();
     await page.keyboard.press('Enter');
@@ -252,23 +307,52 @@ test.describe('code', () => {
     expect(await page.evaluate(() => getSelection().toString())).toBe('node water.js');
   });
 
-  test('scrolls inside its block, beside or under the button, and the page doesn’t', async ({page}) => {
-    for (const size of [320, 390, 800, 1440]) {
-      await page.setViewportSize({width: size, height: 844});
-      await page.goto('/code/');
-      expect(await width(page)).toBe(size);
-      const block = page.locator('.gh-content .code').first();
-      const pre = block.locator('pre');
-      expect(await pre.evaluate(element => (element.scrollLeft = 9999, element.scrollLeft)), `${size}px`).toBeGreaterThan(0);
-      // The button stays where it is, and the code goes out of sight before it gets there.
-      const [button, code] = await Promise.all([block.getByRole('button').boundingBox(), pre.evaluate(element => {
-        const {left, top} = element.getBoundingClientRect();
-        return {right: left + element.clientLeft + element.clientWidth, top: top + element.clientTop};
-      })]);
-      expect(button.x + button.width).toBeLessThanOrEqual(size);
-      expect(button.x >= code.right || button.y + button.height <= code.top, `${size}px`).toBe(true);
+  test('scrolls inside its block, and the button never covers it, in any language', async ({page}) => {
+    // Ghost fills in the words, so change them on the way.
+    let words;
+    await page.route('**/code/', async route => {
+      const response = await route.fetch();
+      const body = (await response.text()).replace(/data-code-(copy|copied|failed)="[^"]*"/g, (all, state) => `data-code-${state}="${words[state]}"`);
+      await route.fulfill({response, body});
+    });
+    for (words of [
+      {copy: 'Copy', copied: 'Copied', failed: 'Selected'},
+      {copy: 'Kopieren', copied: 'Kopiert', failed: 'Ausgewählt'},
+      {copy: 'Копировать', copied: 'Скопировано', failed: 'Выделено'}
+    ]) {
+      for (const size of [320, 390, 800, 1440]) {
+        await page.setViewportSize({width: size, height: 844});
+        await page.goto('/code/');
+        const block = page.locator('.gh-content .code').first();
+        const [pre, button] = [block.locator('pre'), block.getByRole('button')];
+        await expect(button).toHaveText(words.copy);
+        expect(await pre.evaluate(element => (element.scrollLeft = 9999, element.scrollLeft)), `${size}px`).toBeGreaterThan(0);
+        for (const state of ['copy', 'copied', 'failed']) {
+          if (state === 'copied') await button.click();
+          if (state === 'failed') {
+            await page.evaluate(() => navigator.clipboard.writeText = async () => { throw new DOMException('No', 'NotAllowedError'); });
+            await button.click();
+          }
+          await expect(button).toHaveText(words[state]);
+          expect(await width(page)).toBe(size);
+          const [own, code] = [await button.boundingBox(), await pre.evaluate(element => {
+            const {left, top} = element.getBoundingClientRect();
+            return {right: left + element.clientLeft + element.clientWidth, top: top + element.clientTop};
+          })];
+          expect(own.x + own.width).toBeLessThanOrEqual(size);
+          expect(own.x >= code.right - .5 || own.y + own.height <= code.top + .5, `${words[state]}, ${size}px`).toBe(true);
+        }
+      }
     }
   });
+
+  test('without any text has no button', async ({page}) => withArticle({lexical: lexical([
+    markdown('```\n```\n\n```\n  \n```\n\n```\none\n```')
+  ])}, async path => {
+    await page.goto(path);
+    await expect(page.locator('.gh-content pre')).toHaveCount(3);
+    await expect(page.locator('.gh-content').getByRole('button')).toHaveCount(1);
+  }));
 
   test('has no button and no room for one without scripts', async ({browser}) => {
     const page = await (await browser.newContext({javaScriptEnabled: false})).newPage();
@@ -285,8 +369,9 @@ test('nothing moves when the scripts for footnotes and code arrive late', async 
     await page.route('**/assets/js/{sections,code}.js*', async route => (await new Promise(done => setTimeout(done, 600)), route.continue()));
     await page.goto(path, {waitUntil: 'commit'});
     const places = () => page.locator('.gh-content').evaluate(content => [...content.querySelectorAll(':scope > :not(h2)')].flatMap(child => {
-      const box = (child.querySelector('pre') ?? child).getBoundingClientRect();
-      return [Math.round(box.top + scrollY), Math.round(box.height)];
+      const box = child.getBoundingClientRect();
+      const code = (child.querySelector('code'))?.getBoundingClientRect();
+      return [box.top + scrollY, box.height, code && code.top + scrollY].map(Math.round);
     }));
     await page.locator('.foot').waitFor();
     await page.evaluate(() => document.fonts.ready);

@@ -1,6 +1,6 @@
-// Headings that link to themselves, the "In this article" list, and footnotes. Ghost gives every heading its address
-// (its id), so links made under another theme keep working.
-import {copy, share} from 'share';
+// Headings that link to themselves, the "In this article" list, and footnotes. Addresses (ids) stay as Ghost wrote
+// them wherever they can, so links made under another theme keep working.
+import {copy, say, share} from 'share';
 
 const content = document.querySelector('.gh-content');
 const status = document.querySelector('main > article > [role=status]');
@@ -10,12 +10,12 @@ const wide = matchMedia('(min-width: 800px)');
 const lessMotion = matchMedia('(prefers-reduced-motion: reduce)');
 
 /**
- * Ghost numbers repeated headings, except those in Markdown cards, and starts footnotes from 1 in each card. This gives
- * each later one the next free number. Notes also make way for whatever else has their address.
+ * Ghost repeats addresses between Markdown cards. This gives each later heading or footnote the next free number.
+ * Footnotes also make way for anything else with their address.
  */
-export function uniqueIds(root) {
+function uniqueIds() {
   const taken = new Set();
-  for (const place of root.querySelectorAll(':is(h1, h2, h3, h4, h5, h6, .footnote-item, .footnote-ref a)[id]:not([id=""])')) {
+  for (const place of content.querySelectorAll(':is(h1, h2, h3, h4, h5, h6, .footnote-item, .footnote-ref a)[id]:not([id=""])')) {
     const {id} = place;
     const note = place.matches('.footnote-item, .footnote-ref a');
     for (let number = 1; taken.has(place.id) || (note && document.getElementById(place.id) !== place); number++) {
@@ -25,24 +25,24 @@ export function uniqueIds(root) {
   }
 }
 
-// Which note each footnote number leads to, while they have the addresses Ghost gave them. The notes of a card come
-// after its text, so they are in the next list, or in the same one if a note cites another.
+// Before uniqueIds changes the addresses. A card's notes are in the next list after the number, or in the number's own
+// when a note cites another.
 const lists = [...content.querySelectorAll('.footnotes')];
 const footnotes = [...content.querySelectorAll('.footnote-ref a[id]')].map(number => {
   const list = number.closest('.footnotes') ?? lists.find(list => number.compareDocumentPosition(list) & Node.DOCUMENT_POSITION_FOLLOWING);
   return {number, note: list?.querySelector(`.footnote-item[id="${number.hash.slice(1)}"]`)};
 }).filter(({note}) => note?.querySelector('.footnote-backref'));
 
-uniqueIds(content);
+uniqueIds();
 
-/** A heading's words on one line, with the alt text of its images. contents-list.hbs does the same. */
+/** A heading's words on one line, as in contents-list.hbs. */
 function words(heading) {
   const clone = heading.cloneNode(true);
-  for (const part of clone.querySelectorAll('br, img')) part.replaceWith(part.alt ?? ' ');
+  for (const part of clone.querySelectorAll('br, img, .footnote-ref')) part.replaceWith(part.localName === 'br' ? ' ' : part.alt ?? '');
   return clone.textContent.trim();
 }
 
-// The ones in the article itself, not in its cards or in the members-only message.
+// Not those in cards or in the members-only message.
 const headings = [...content.querySelectorAll(':scope > :is(h1, h2, h3, h4, h5, h6)[id]:not([id=""])')];
 
 /* Copying and sharing ------------------------------------------------------------------------------------ */
@@ -65,40 +65,30 @@ for (const heading of headings) {
     event.preventDefault();
     history.replaceState(history.state, '', link.hash);
     arrive(heading);
-    // Without what brought this reader here, such as ?ref=newsletter.
+    // Without ?ref=newsletter and the like.
     const url = location.origin + location.pathname + link.hash;
     const result = touch.matches ? await share(url, title) : await copy(url);
-    if (result !== 'shared') say(link, result);
+    if (result === 'shared') return;
+    say(result, status.dataset[result], word => {
+      link.dataset.hint = word ?? status.dataset.copy;
+      if (word) link.dataset.said = result;
+      else delete link.dataset.said;
+    });
   });
-}
-
-let silence;
-/** Shows what happened in place of "Copy link", for a moment. */
-function say(link, result) {
-  silence?.();
-  link.dataset.hint = status.textContent = status.dataset[result];
-  link.dataset.said = result;
-  const timer = setTimeout(() => silence(), result === 'copied' ? 2000 : 6000);
-  silence = () => {
-    clearTimeout(timer);
-    link.dataset.hint = status.dataset.copy;
-    delete link.dataset.said;
-    status.textContent = '';
-  };
 }
 
 /* Arriving ----------------------------------------------------------------------------------------------- */
 
-/** Highlights a heading, a note or a footnote number. article.css fades it. */
+/** Highlights a heading, a note or a footnote number. */
 function arrive(place) {
   content.querySelector('.arrived')?.classList.remove('arrived');
-  // Lets the highlight start again on the same one.
+  // Starts the highlight again if it is on this one.
   place.getBoundingClientRect();
   place.classList.add('arrived');
 }
 content.addEventListener('animationend', ({target}) => target.classList.remove('arrived'));
 
-/** An address can be written with its letters or with their %-codes, which Ghost uses. */
+/** An address may be written with letters or with their %-codes. */
 const letters = id => {
   try {
     return decodeURIComponent(id);
@@ -114,16 +104,16 @@ function goToPlace() {
   const place = places.find(place => place.id === id || letters(place.id) === id);
   if (!place) return;
   arrive(place);
-  // The browser has been there already, unless the place only now got this address or the %-codes differ.
+  // Unless the browser found it by itself.
   if (!place.matches(':target')) place.scrollIntoView();
 }
 addEventListener('hashchange', () => {
-  // Back from a note with the browser's own button, which has scrolled to where the reader was.
+  // The browser's Back, from a note. It has scrolled already.
   const number = places.find(({id}) => id === history.state?.footnote);
   if (number) arrive(number);
   else goToPlace();
 });
-// Not when the page is reloaded, or returned to: then the reader is where they left off.
+// After a reload or a return, the reader is where they left off.
 if (performance.getEntriesByType('navigation')[0]?.type === 'navigate') goToPlace();
 
 /* Footnotes ---------------------------------------------------------------------------------------------- */
@@ -135,7 +125,7 @@ for (const {number, note} of footnotes) {
   number.ariaLabel = status.dataset.note.replace('%', digits);
   number.href = `#${note.id}`;
 
-  // One way back, to the number the reader came from. Ghost has an arrow for every number.
+  // Ghost has an arrow for every number. One is enough: it follows the number the reader came from.
   const [back, ...others] = note.querySelectorAll('.footnote-backref');
   for (const other of others) other.remove();
   if (!back.ariaLabel) {
@@ -144,16 +134,16 @@ for (const {number, note} of footnotes) {
     back.href = `#${number.id}`;
     back.addEventListener('click', event => {
       const number = document.getElementById(back.hash.slice(1));
-      // The browser gives it focus too, and Safari would then draw a ring around it after a tap.
+      // Otherwise Safari draws a focus ring after a tap.
       if (event.detail) number.focus({preventScroll: true, focusVisible: false});
-      // The address may be this one already.
+      // Here too, because the address may be this one already.
       arrive(number);
     });
   }
 
   number.addEventListener('click', () => {
     back.href = `#${number.id}`;
-    // Going back puts the number where it is in the window now, among the same lines.
+    // "Back" puts the number where it is in the window now.
     number.style.scrollMarginTop = `min(${number.getBoundingClientRect().top}px, 80svh)`;
     history.replaceState({...history.state, footnote: number.id}, '');
     arrive(note);
@@ -162,23 +152,21 @@ for (const {number, note} of footnotes) {
 
 /* In this article ---------------------------------------------------------------------------------------- */
 
-// contents-list.hbs has made the list.
 if (contents) {
   const links = contents.querySelectorAll('a');
   for (const [index, heading] of headings.filter(heading => heading.localName === 'h2' && words(heading)).entries()) {
     const link = links[index];
     link.href = `#${heading.id}`;
     link.addEventListener('click', () => {
-      // The address may be this one already.
       arrive(heading);
       if (lessMotion.matches) return;
-      // For this step only: going back, or arriving from elsewhere, is not a ride through the article.
+      // For this step only, not for going back.
       document.documentElement.style.scrollBehavior = 'smooth';
       setTimeout(() => document.documentElement.style.scrollBehavior = '');
     });
   }
 
-  // There is nothing to fold in the margin of a desktop, so the keyboard passes over it.
+  // On a desktop there is nothing to fold.
   const summary = contents.querySelector('summary');
   summary.tabIndex = wide.matches ? -1 : 0;
   wide.addEventListener('change', () => {

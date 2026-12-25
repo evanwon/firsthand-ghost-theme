@@ -155,6 +155,9 @@ main > :is(article, .opening) { display: flow-root; padding-top: 28px; }
 @media (pointer: coarse) {
   /* As large as a finger, and mostly after the number, where there is seldom another link. */
   .footnote-ref a::after { content: ""; position: absolute; inset-block: -14px; inset-inline: -6px -18px; }
+  /* Not over the number before it, nor over the link icon of a heading. */
+  .footnote-ref + .footnote-ref a::after { inset-inline-start: 0; }
+  :is(h1, h2, h3, h4, h5, h6) .footnote-ref a::after { inset-inline-end: 0; }
 }
 .gh-content .footnotes-sep { width: 4rem; }
 .gh-content > .footnotes-sep + .footnotes { margin-top: 1.25rem; }
@@ -165,6 +168,8 @@ main > :is(article, .opening) { display: flow-root; padding-top: 28px; }
 /* As far apart as two fingers on "Back" need, when each note is one line. */
 .gh-content .footnote-item + .footnote-item { margin-top: 20px; }
 .footnote-item.arrived::before { inset-inline-start: calc(-1.75em - 6px); }
+/* The accent is not readable on the highlight with every accent an owner can pick. */
+.arrived::marker, .gh-content .footnote-ref a.arrived, .gh-content .arrived :is(.footnote-ref a, .footnote-backref) { color: var(--ink); }
 /* Room for the word that takes the place of Ghost's arrow, and for a finger. */
 .footnote-backref { display: inline-block; min-width: 2.25em; padding-block: 10px; margin-block: -10px; color: var(--accent); font-weight: 600; text-decoration: none; }
 /* On a line of its own, under a note that ends with a list or code. */
@@ -175,14 +180,15 @@ main > :is(article, .opening) { display: flow-root; padding-top: 28px; }
 
 /* Code --------------------------------------------------------------------------------------------------- */
 
-/* The Copy button is above the code on a phone and beside it on a desktop. The room for it is a clear border, which code
-   doesn't scroll into. */
+/* The Copy button is above the code on a phone and beside it on a desktop. A clear border keeps its room until code.js
+   has added it. */
 @media (scripting: enabled) {
-  .gh-content pre:has(> code) { padding-top: 0; border: solid transparent; border-width: 44px 0 0; }
+  .gh-content pre:has(> code) { padding-top: 8px; border: solid transparent; border-width: 44px 0 0; }
 }
-.code { position: relative; font-size: .9375rem; }
-/* With the block's color behind it, it is readable whatever color a highlighter gives the code. */
-.code button { position: absolute; inset-block-start: 0; inset-inline-end: 0; min-height: 44px; padding: 0 18px; border: 0; border-radius: 4px; background: var(--fill); color: var(--soft); font: 400 .9375rem/1.4 var(--sans); }
+/* The two share the block, so the button takes room from the code and never covers it, however long its word is. */
+.code { display: flex; flex-direction: column-reverse; border-radius: 4px; background: var(--fill); font-size: .9375rem; }
+.gh-content .code > pre { flex: 1; min-width: 0; border: 0; }
+.code button { flex: none; align-self: flex-end; min-height: 44px; padding: 0 18px; border: 0; background: none; color: var(--soft); font: 400 .9375rem/1.4 var(--sans); white-space: nowrap; }
 @media (hover: hover) {
   .code button:hover { color: var(--ink); }
 }
@@ -296,7 +302,8 @@ main > :is(article, .opening) { display: flow-root; padding-top: 28px; }
   @media (scripting: enabled) {
     .gh-content pre:has(> code) { padding-top: 18px; border-width: 0; border-inline-end-width: 5.25rem; }
   }
-  .code button { inset-block-start: 7px; }
+  .code { flex-direction: row; }
+  .code button { align-self: flex-start; margin-top: 7px; }
 
   .feature { margin-top: 52px; }
   .feature, .gh-content > .kg-image-card { margin-inline: var(--axis) 0; }

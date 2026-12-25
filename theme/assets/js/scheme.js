@@ -1,11 +1,10 @@
 // The reader's choice of light or dark. scheme-head.hbs applies a remembered one before the page is drawn.
-// Each change is announced as `firsthand:scheme` on the document.
 const KEY = 'firsthand-scheme';
 const root = document.documentElement;
 const words = document.querySelectorAll('.scheme input');
 const lessMotion = matchMedia('(prefers-reduced-motion: reduce)');
 
-// A browser that refuses to store anything still gets the choice on this page.
+// A browser may refuse to store anything.
 function remember(choice) {
   try {
     if (choice === 'device') localStorage.removeItem(KEY);
@@ -29,7 +28,7 @@ document.addEventListener('change', ({target}) => {
   const choice = target.value;
   remember(choice);
   if (document.startViewTransition && !lessMotion.matches) {
-    // `ready` fails when a second choice interrupts the fade, which is fine.
+    // `ready` fails when a second choice interrupts the fade.
     document.startViewTransition(() => show(choice)).ready.catch(() => {});
   } else {
     show(choice);
@@ -41,7 +40,7 @@ addEventListener('storage', ({key, newValue}) => {
   if (key === KEY || key === null) show(newValue);
 });
 
-// The Back button can bring back a page as it was before the choice was made on a later one.
+// The Back button can bring back a page from before the choice.
 addEventListener('pageshow', ({persisted}) => {
   if (!persisted) return;
   try {
@@ -51,7 +50,7 @@ addEventListener('pageshow', ({persisted}) => {
 
 markCurrent();
 
-// Ghost's comments take their colors from the text color around them, and look again when a class there changes.
+// Ghost's comments take their colors from the text around them, and look again when a class there changes.
 const comments = document.querySelector('.comments-area');
 if (comments) {
   const lookAgain = () => comments.classList.toggle('looked-again');

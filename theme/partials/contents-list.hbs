@@ -8,7 +8,7 @@ does the rest. --}}
     const list = contents.querySelector('ul');
     for (const heading of document.querySelectorAll('.gh-content > h2[id]:not([id=""])')) {
         const words = heading.cloneNode(true);
-        for (const part of words.querySelectorAll('br, img')) part.replaceWith(part.alt ?? ' ');
+        for (const part of words.querySelectorAll('br, img, .footnote-ref')) part.replaceWith(part.localName === 'br' ? ' ' : part.alt ?? '');
         const link = document.createElement('a');
         link.href = `#${heading.id}`;
         link.textContent = words.textContent.trim();

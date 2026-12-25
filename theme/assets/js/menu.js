@@ -1,5 +1,4 @@
-// The menu opens and closes by itself (it is a popover). While it is open, this keeps the keyboard and screen
-// readers in it, by making the rest of the page inert.
+// The menu is a popover, which opens and closes by itself. This keeps the keyboard and screen readers in it.
 const menu = document.getElementById('site_menu');
 const sheet = menu.querySelector('.sheet');
 const phone = matchMedia('(max-width: 799px)');
@@ -9,12 +8,12 @@ const close = () => menu.hidePopover?.();
 
 menu.addEventListener('beforetoggle', ({newState}) => {
   if (newState === 'open') {
-    // The page can't scroll behind the menu. If that takes a scrollbar away, its room stays, so nothing moves.
+    // The page can't scroll behind the menu. The scrollbar's room stays, so nothing moves.
     const {documentElement: root} = document;
     root.style.scrollbarGutter = innerWidth > root.clientWidth ? 'stable' : '';
     return;
   }
-  // Before the menu closes, so that the focus can go back to the Menu button.
+  // Before it closes, so that focus can go back to the Menu button.
   for (const element of outside) element.inert = false;
   outside = [];
 });
@@ -50,16 +49,14 @@ function cutARow() {
 addEventListener('resize', () => {
   if (outside.length) cutARow();
 });
-// Wide windows have no menu.
 phone.addEventListener('change', close);
-// A link in the menu can lead to Ghost's sign-in window, or to a place on the same page.
+// A link can lead to Ghost's sign-in window, or to a place on the same page.
 menu.addEventListener('click', event => {
   if (event.target.closest('a')) close();
 });
 // The Back button can bring the page back as it was left.
 addEventListener('pagehide', close);
-// Ghost's own shortcut for search, whose window would open under the menu. Ghost lets nobody after it hear the
-// key, so this listens first.
+// Ghost's shortcut for search, whose window would open under the menu. Nobody hears the key after Ghost does.
 addEventListener('keydown', ({key, ctrlKey, metaKey}) => {
   if (key === 'k' && (ctrlKey || metaKey)) close();
 }, true);

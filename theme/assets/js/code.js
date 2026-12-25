@@ -1,33 +1,28 @@
-// A Copy button on every block of code, from Ghost's code card or a Markdown card. article.css has kept room for it.
-import {copy} from 'share';
+// A Copy button on every block of code. article.css has kept room for it.
+import {copy, say} from 'share';
 
-const status = document.querySelector('main > article > [role=status]');
+const {codeCopy, codeCopied, codeFailed} = document.querySelector('main > article > [role=status]').dataset;
 
 for (const code of document.querySelectorAll('.gh-content pre > code')) {
-  // As the author wrote it: an owner's highlighter may change it later. Markdown ends it with a line break.
+  // Now, before an owner's highlighter changes it. Markdown adds a line break at the end.
   const text = code.textContent.replace(/\n$/, '');
-  const pre = code.parentElement;
-  // Safari lets the keyboard scroll only what can have focus.
-  if (pre.scrollWidth > pre.clientWidth) pre.tabIndex = 0;
+  if (!text.trim()) continue;
 
+  const pre = code.parentElement;
   const block = document.createElement('div');
   block.className = 'code';
   pre.replaceWith(block);
   const button = document.createElement('button');
   button.type = 'button';
-  button.textContent = status.dataset.codeCopy;
+  button.textContent = codeCopy;
   block.append(pre, button);
+  // Safari's keyboard scrolls only what can have focus.
+  pre.tabIndex = 0;
 
-  let back;
   button.addEventListener('click', async () => {
     const result = await copy(text);
-    // Then the browser's own Copy has it.
+    // Selected, the browser's own Copy has it.
     if (result === 'failed') getSelection().selectAllChildren(block.firstChild);
-    button.textContent = status.textContent = result === 'copied' ? status.dataset.codeCopied : status.dataset.codeFailed;
-    clearTimeout(back);
-    back = setTimeout(() => {
-      button.textContent = status.dataset.codeCopy;
-      status.textContent = '';
-    }, result === 'copied' ? 2000 : 6000);
+    say(result, result === 'copied' ? codeCopied : codeFailed, word => button.textContent = word ?? codeCopy);
   });
 }
