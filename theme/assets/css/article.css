@@ -71,6 +71,8 @@ main > :is(article, .opening) { display: flow-root; padding-top: 28px; }
 .opening .contents { display: none; margin-top: 32px; }
 @media (scripting: enabled) {
   article:has(> .gh-content > h2[id]:not([id=""]) ~ h2[id]:not([id=""]) ~ h2[id]:not([id=""])) .opening .contents { display: block; }
+  /* Not if the page is past the script that fills it and it is still empty: a content security policy can stop scripts. */
+  article:has(> #contents_filled + *) .opening .contents:not(:has(li)) { display: none; }
 }
 .opening .contents summary { display: flex; align-items: center; justify-content: space-between; min-height: 48px; padding: 8px 16px; border-radius: 4px; background: var(--fill); font-weight: 600; cursor: pointer; }
 .opening .contents summary::-webkit-details-marker { display: none; }

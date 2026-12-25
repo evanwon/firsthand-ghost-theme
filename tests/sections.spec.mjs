@@ -515,6 +515,19 @@ test.describe('In this article', () => {
     await expect(contents(page)).toBeHidden();
   });
 
+  test('is not shown where a content security policy stops the script that fills it', async ({page}) => {
+    await page.route('**/sections/', async route => {
+      const response = await route.fetch();
+      await route.fulfill({response, headers: {...response.headers(), 'content-security-policy': "script-src 'self'"}});
+    });
+    for (const size of [PHONE, DESKTOP]) {
+      await page.setViewportSize(size);
+      await page.goto('/sections/');
+      await expect(page.getByRole('heading', {name: 'Notes'}).first()).toBeVisible();
+      await expect(contents(page)).toBeHidden();
+    }
+  });
+
   test('shares the margin with captions and full-width images, and never overlaps them', async ({page}) => {
     const src = await picture();
     const caption = 'The 7:40, which waits for nobody, seen from the slip on a morning when I was, for once, already standing on it.';
