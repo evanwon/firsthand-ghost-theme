@@ -1,26 +1,39 @@
 // Every docker command goes through here, because on Windows Docker runs inside WSL.
 import {spawn} from 'node:child_process';
+import {createRequire} from 'node:module';
 import {resolve} from 'node:path';
 
 const windows = process.platform === 'win32';
 
 export const root = resolve(import.meta.dirname, '../..');
-export const PLAYWRIGHT_IMAGE = 'mcr.microsoft.com/playwright:v1.66.1-noble';
+// The browsers in the image have to be those of the installed Playwright, which Dependabot updates.
+export const PLAYWRIGHT_IMAGE = `mcr.microsoft.com/playwright:v${createRequire(import.meta.url)('@playwright/test/package.json').version}-noble`;
 
 export function hostPath(path) {
   if (!windows) return resolve(path);
   return resolve(path).replace(/^([A-Za-z]):/, (match, drive) => `/mnt/${drive.toLowerCase()}`).replaceAll('\\', '/');
 }
 
-export function docker(args, opts) {
-  return windows ? spawn('wsl.exe', ['-e', 'docker', ...args], opts) : spawn('docker', args, opts);
+/**
+ * Runs docker. On Windows its output comes through this process, because wsl.exe breaks a pipe that it is handed: in Git
+ * Bash, `npm test | tail` then crashes with a segmentation fault, and even a run that passed ends with an error.
+ */
+export function docker(args, {stdio, ...opts}) {
+  if (!windows) return spawn('docker', args, {stdio, ...opts});
+  const [input, ...outputs] = typeof stdio === 'string' ? [stdio, stdio, stdio] : stdio;
+  const targets = [process.stdout, process.stderr];
+  const through = outputs.map((output, i) => output === 'inherit' && !targets[i].isTTY);
+  const child = spawn('wsl.exe', ['-e', 'docker', ...args], {stdio: [input, ...outputs.map((output, i) => through[i] ? 'pipe' : output)], ...opts});
+  through.forEach((yes, i) => yes && [child.stdout, child.stderr][i].pipe(targets[i], {end: false}));
+  return child;
 }
 
 export function exited(child) {
   return new Promise((done, fail) => {
     if (child.exitCode !== null) return done(child.exitCode);
     child.once('error', fail);
-    child.once('exit', code => done(code ?? 1));
+    // Not 'exit', after which the last of its output may still be on its way.
+    child.once('close', code => done(code ?? 1));
   });
 }
 
