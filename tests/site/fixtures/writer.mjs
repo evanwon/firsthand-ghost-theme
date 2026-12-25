@@ -1,4 +1,4 @@
-// The demo writer, Marit Osei, who is fictional: an introduction, fifteen posts (which fill two pages), a free member,
+// The demo writer, Marit Osei, who is fictional: an introduction, sixteen posts (which fill two pages), a free member,
 // a member with paid access, and comments. Two posts have a guest: one is by two people, and one by somebody without a
 // photo. Two posts are featured, two topics have a description, one of them an image, and there are seven recommendations.
 // Dates are fixed so that pictures of the site don't change from day to day.
@@ -15,8 +15,8 @@ export default async function seed(admin) {
     for (const {id} of items) await admin.request('DELETE', `${type}/${id}/`);
   }
 
-  const [portrait, guest, cover, notebook, stack, shelf, stapled] = await Promise.all(
-    ['portrait', 'guest', 'cover', 'notebook', 'stack', 'shelf', 'stapled'].map(name => admin.image(picture(name)))
+  const [portrait, guest, cover, notebook, stack, shelf, stapled, harbor, stamp] = await Promise.all(
+    ['portrait', 'guest', 'cover', 'notebook', 'stack', 'shelf', 'stapled', 'harbor', 'stamp'].map(name => admin.image(picture(name)))
   );
 
   await admin.owner({
@@ -75,7 +75,7 @@ export default async function seed(admin) {
   await admin.tag({name: 'Reading', slug: 'reading', description: 'Books, good and bad, and where to read them.', feature_image: stack});
 
   const made = {};
-  for (const {date, tags, body, ...post} of posts({notebook, stack, shelf, stapled, cover, marit, ines, jonas})) {
+  for (const {date, tags, body, ...post} of posts({notebook, stack, shelf, stapled, cover, harbor, stamp, marit, ines, jonas})) {
     made[post.slug] = await admin.post({status: 'published', published_at: `${date}T12:00:00.000Z`, tags: tags.map(name => ({name})), lexical: lexical(body), ...post});
   }
 
@@ -107,7 +107,7 @@ async function recommend(admin) {
   }
 }
 
-function posts({notebook, stack, shelf, stapled, cover, marit, ines, jonas}) {
+function posts({notebook, stack, shelf, stapled, cover, harbor, stamp, marit, ines, jonas}) {
   return [
     {
       slug: 'keep-a-notebook',
@@ -308,6 +308,36 @@ function posts({notebook, stack, shelf, stapled, cover, marit, ines, jonas}) {
         p('It runs once a day, from one line:'),
         card('codeblock', {code: 'node water.js', language: 'sh'}),
         card('markdown', {markdown: 'This is what it wrote while I was away:\n\n```\nMonday     basil, fern\nTuesday    fern\nWednesday  fern, fern, fern\n```\n\nI have asked the fern about it.'})
+      ]
+    },
+    {
+      // Pictures of every shape: a very wide one, a tall one, one smaller than a phone's screen, one with a link in its
+      // caption, one that is itself a link, and a gallery of five.
+      slug: 'images',
+      title: 'Nine pictures from a week without a telephone',
+      custom_excerpt: 'I took a camera instead. It can’t ring.',
+      date: '2026-05-28',
+      tags: ['Life'],
+      body: [
+        p('The telephone went in for repair on a Monday. By Tuesday I had started looking at things, mostly out of habit, because my hand kept coming up with nothing in it.'),
+        image({src: harbor, width: 1980, height: 660, cardWidth: 'wide', alt: 'A row of painted houses along a harbor, and one fishing boat', caption: 'The harbor on Tuesday. Every window that is lit belongs to somebody I owe a letter.'}),
+        p('On Wednesday it rained, so I stayed in and photographed the pantry. It has kept its own order since my grandmother’s day, and I am only allowed to add to the end.'),
+        image({src: shelf, width: 1200, height: 1800, alt: 'Three wooden shelves of glass jars and tins, each with a handwritten label', caption: 'The pantry. I wrote about <a href="/things-my-grandmother-labeled/">the labels</a> last summer, and about the brick.'}),
+        p('The smallest picture of the week is of a stamp that came on a card for the people who lived here before.'),
+        image({src: stamp, width: 320, height: 400, alt: 'A postage stamp with a sailing boat on it', caption: 'Actual size, more or less.'}),
+        p('Then five of the desk, on five mornings.'),
+        card('gallery', {
+          images: [
+            [notebook, 2000, 1250, 'An open notebook with crossed-out writing and a sketch'],
+            [shelf, 1200, 1800, 'The pantry shelves, seen from the desk'],
+            [stapled, 1200, 1200, 'A gray stapled notebook, closed'],
+            [cover, 2000, 1125, 'A small ferry crossing gray water toward a headland'],
+            [stack, 1800, 1200, 'Four notebooks in a stack, held by an elastic band']
+          ].map(([src, width, height, alt], index) => ({src, width, height, alt, row: Math.floor(index / 3), fileName: `${index}.jpg`})),
+          caption: 'Monday to Friday. The ferry is what the desk used to look at.'
+        }),
+        p('The telephone came back on Saturday. The last picture is of the notebook I had filled by then, and it leads to the one I bought next.'),
+        image({src: stapled, width: 1200, height: 1200, href: '/keep-a-notebook/', alt: 'A gray notebook with a stapled spine'})
       ]
     }
   ];

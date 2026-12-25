@@ -323,8 +323,8 @@ test('the next and previous posts', async ({page}) => {
   await page.locator('.nearby a').click();
   await expect(page).toHaveURL(/\/ferry-timetable\/$/);
   await expect(page.locator('.nearby a')).toHaveText([/Next post\s*Keep a notebook/, /Previous post\s*Soup/]);
-  await page.goto('/code/');
-  await expect(page.locator('.nearby a')).toHaveText([/Next post\s*Tea, with corrections/]);
+  await page.goto('/images/');
+  await expect(page.locator('.nearby a')).toHaveText([/Next post\s*A very small program/]);
 });
 
 test.describe('Share', () => {
@@ -395,7 +395,7 @@ test('nothing moves while slow images load', async ({page}) => {
     await new Promise(done => setTimeout(done, 1200));
     await route.continue();
   });
-  for (const path of ['/keep-a-notebook/', '/ferry-timetable/', '/things-my-grandmother-labeled/']) {
+  for (const path of ['/keep-a-notebook/', '/ferry-timetable/', '/things-my-grandmother-labeled/', '/images/']) {
     for (const size of [PHONE, DESKTOP]) {
       await page.setViewportSize(size);
       await page.goto(path);

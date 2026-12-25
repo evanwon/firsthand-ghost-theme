@@ -1,0 +1,15 @@
+{{!-- Shows an image of the article full screen, or a gallery one image at a time. images.js fills it, and puts the numbers
+in place of the % and #. The images are in a row that scrolls from one to the next, so that swiping and pinching are the
+browser's own. Previous and Next are for everybody who can't swipe, and on a phone too. --}}
+<dialog class="viewer" tabindex="-1" aria-label="{{t "Image"}}" data-open="{{t "Open image full screen"}}" data-place="{{t "{number} of {total}" number="%" total="#"}}">
+    <figure>
+        <div class="strip" tabindex="-1"></div>
+        <figcaption></figcaption>
+    </figure>
+    <div class="controls">
+        <button>{{t "Previous"}}</button>
+        <button>{{t "Next"}}</button>
+        <button>{{t "Close"}}</button>
+    </div>
+    <p class="vh" role="status"></p>
+</dialog>

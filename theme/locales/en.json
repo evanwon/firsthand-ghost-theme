@@ -17,6 +17,7 @@
     "en": "en",
     "Featured": "Featured",
     "Footer": "Footer",
+    "Image": "Image",
     "In this article": "In this article",
     "Light": "Light",
     "Light or dark": "Light or dark",
@@ -28,11 +29,14 @@
     "More posts": "More posts",
     "New posts by email": "New posts by email",
     "Newer posts": "Newer posts",
+    "Next": "Next",
     "Next post": "Next post",
     "No posts yet.": "No posts yet.",
     "Note {number}": "Note {number}",
     "Older posts": "Older posts",
+    "Open image full screen": "Open image full screen",
     "Paid members only": "Paid members only",
+    "Previous": "Previous",
     "Previous post": "Previous post",
     "Published with {ghost}": "Published with {ghost}",
     "Recent posts": "Recent posts",
@@ -59,5 +63,6 @@
     "Try again in a few minutes.": "Try again in a few minutes.",
     "Upgrade your account": "Upgrade your account",
     "Website": "Website",
-    "you@example.com": "you@example.com"
+    "you@example.com": "you@example.com",
+    "{number} of {total}": "{number} of {total}"
 }

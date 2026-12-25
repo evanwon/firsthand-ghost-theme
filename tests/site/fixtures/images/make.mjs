@@ -13,7 +13,9 @@ const PICTURES = [
   ['notebook', 'notebook', 2000, 1250],
   ['stack', 'stack', 1800, 1200],
   ['shelf', 'shelf', 1200, 1800],
-  ['stapled', 'stapled', 1200, 1200]
+  ['stapled', 'stapled', 1200, 1200],
+  ['harbor', 'harbor', 1980, 660],
+  ['stamp', 'stamp', 320, 400]
 ];
 
 const browser = await chromium.launch();

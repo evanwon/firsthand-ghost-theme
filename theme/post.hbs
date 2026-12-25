@@ -17,6 +17,7 @@
             </section>
             {{#if @custom.show_contents}}{{> "contents-list"}}{{/if}}
             {{> "status"}}
+            {{> "viewer"}}
             {{#foreach tags}}
                 {{#if @first}}<ul class="tags" aria-label="{{t "Topics"}}">{{/if}}
                 <li><a href="{{url}}">{{name}}</a></li>
