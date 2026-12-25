@@ -8,7 +8,7 @@
 
   &:is(.kg-audio-card, .kg-toggle-card), a:is(.kg-bookmark-container, .kg-file-card-container, .kg-nft-card-container), .kg-product-card-container, .kg-transistor-placeholder { max-width: none; border: 0; border-radius: 4px; background: var(--fill); color: var(--ink); box-shadow: none; font: 400 .9375rem/1.45 var(--sans); }
   &:is(.kg-callout-card, .kg-cta-card), .kg-audio-thumbnail, .kg-cta-image-container img { border-radius: 4px; }
-  :is(.kg-bookmark-title, .kg-file-card-title, .kg-audio-title, .kg-toggle-heading-text, .kg-nft-title, .kg-product-card-title, .kg-transistor-title) { margin: 0; color: inherit; font: 600 1.0625rem/1.3 var(--sans); }
+  :is(.kg-bookmark-title, .kg-file-card-title, .kg-audio-title, .kg-toggle-heading-text, .kg-nft-title, .kg-product-card-title, .kg-transistor-title) { margin: 0; color: inherit; font: 600 1.0625rem/1.3 var(--display); }
   :is(.kg-bookmark-description, .kg-bookmark-metadata > span, .kg-file-card-caption, .kg-file-card-filename, .kg-file-card-filesize, .kg-audio-current-time, .kg-audio-time, .kg-video-current-time, .kg-video-time, .kg-nft-creator, .kg-nft-description, .kg-transistor-description, .kg-cta-sponsor-label, .kg-cta-sponsor-label > *, .kg-product-card-description :is(p, ul, ol)) { color: var(--soft); font: 400 .9375rem/1.45 var(--sans); opacity: 1; }
   :is(.kg-callout-text, .kg-toggle-heading-text, [class$=-title], [class$=-description], .kg-file-card-caption, .kg-file-card-filename, .kg-file-card-filesize) { unicode-bidi: var(--bidi, plaintext); text-align: -webkit-match-parent; text-align: match-parent; }
   a:is(.kg-btn, .kg-cta-button, .kg-product-card-button, .kg-header-card-button), button.kg-signup-card-button { height: auto; min-height: 44px; max-width: 100%; padding: 8px 20px; border-radius: 4px; font: 600 1rem/1.2 var(--sans); letter-spacing: 0; white-space: normal; }
@@ -144,7 +144,7 @@
     /* On the accent, and on the page itself. */
     &:is(.kg-style-accent, [style*="background-color: transparent"]):not(:has(> picture)) :is(h2, h3, p, .kg-signup-card-success, .kg-signup-card-error) { color: inherit !important; }
     &:not(.gh-content > *), &:not(.kg-width-wide, .kg-width-full) { overflow: clip; border-radius: 4px; }
-    & h2 { font: 600 clamp(1.875rem, 5vw, 2.5rem)/1.12 var(--sans); letter-spacing: -.02em; }
+    & h2 { font: 600 clamp(1.875rem, 5vw, 2.5rem)/1.12 var(--display); letter-spacing: -.02em; }
     &:is(.kg-width-wide, .kg-width-full) h2 { font-size: clamp(1.875rem, 5vw, 3.25rem); }
     @media (max-width: 359px) {
       &.kg-card h2 { font-size: 1.5rem; }

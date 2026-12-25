@@ -84,7 +84,7 @@ The site matches the reader's device until they choose otherwise. The choice is 
 
 Both have open licenses (SIL OFL) and are served from the theme, so no reader's browser contacts a font company. Font files are cut down to Latin and Latin Extended character sets and committed with the script that produced them. An English article that uses italics downloads at most 230 KB of fonts; Latin Extended files load only on pages that need them. Other alphabets use the system fonts. Until the fonts arrive, a font of the device stands in, scaled so that lines break at the same words: Arial and Georgia on Windows, macOS and iOS, Roboto and Noto Serif on Android, Liberation on Linux.
 
-If the owner picks fonts in Ghost's own font settings, those replace both (`--gh-font-heading`, `--gh-font-body`).
+The owner can pick others in Ghost's own font settings, as in Ghost's Source theme: the heading font (`--gh-font-heading`) for the site's name, headings and titles, and the body font (`--gh-font-body`) for everything else, the interface included. In a heading font of the owner's, the homepage headline and article titles have a line height of 1.15, because its letters may be longer.
 
 | Text | Phone | Desktop |
 |---|---|---|
@@ -192,7 +192,7 @@ The portrait, contents and captions share the desktop margin and must never over
 | Feature | What Firsthand does |
 |---|---|
 | Accent color, logo, icon, publication cover | Used as described above |
-| Font settings | Replace the theme's fonts |
+| Font settings | One font for headings and titles, one for everything else |
 | Navigation, primary and secondary | Header and footer |
 | Announcement bar | Ghost places it above the header; it pushes the page down when it loads, and nothing in the theme covers it |
 | Search | Search button on every page |

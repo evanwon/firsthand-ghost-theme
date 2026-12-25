@@ -25,7 +25,7 @@
 /* The same distance, in larger type. */
 .intro-content > * + blockquote { margin-top: .7em; }
 .intro-content > * + .kg-blockquote-alt { margin-top: .56em; }
-.intro-content :is(h1, h2, h3, h4, h5, h6) { font-family: var(--sans); line-height: 1.2; font-weight: 600; letter-spacing: -.018em; }
+.intro-content :is(h1, h2, h3, h4, h5, h6) { line-height: 1.2; font-weight: 600; letter-spacing: -.018em; }
 .intro-content iframe { max-width: 100%; }
 
 @media (min-width: 800px) {

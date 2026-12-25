@@ -8,9 +8,10 @@ export const AXE = readFileSync(createRequire(import.meta.url).resolve('axe-core
 /** {url, email, password} of each site that tests/site/start.mjs has started. None while it only asks which tests there are. */
 export const sites = JSON.parse(process.env.SITES ?? '{}');
 
-/** Stand-ins for the two things Ghost itself has pages load from elsewhere: a Transistor card, and a new site's cover. */
+/** Stand-ins for what Ghost itself has pages load from elsewhere: a Transistor card, fonts the owner chose, and a new site's cover. */
 const ELSEWHERE = {
   'partner.transistor.fm': {contentType: 'text/html', body: 'Podcasts'},
+  'fonts.bunny.net': {contentType: 'text/css', body: ''},
   'static.ghost.org': {path: 'tests/site/fixtures/images/cover.jpg'}
 };
 

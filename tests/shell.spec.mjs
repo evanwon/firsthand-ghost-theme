@@ -144,6 +144,53 @@ test('headings take the same room before and after their font arrives', {tag: '@
   }
 });
 
+test.describe('fonts chosen in Ghost', () => {
+  test.use({standIns: true, viewport: DESKTOP});
+  const TITLES = '.brand, h1, h2, h3:not([class*=subhead]), h4, .nearby a, .kg-bookmark-title, .kg-header-card h2, .kg-signup-card h2';
+  const INTERFACE = '.top nav a, .meta, .writer time, .contents a, figcaption, .nearby span, .foot :is(input, .button, .legal), .kg-btn, .kg-bookmark-description, .kg-header-card p';
+  const TEXT = '.summary, .intro-content p, .gh-content > p, .author p';
+  /** The first font of everything that a selector finds. */
+  const fonts = (page, selector, part) => page.locator(selector).evaluateAll((all, part) => (
+    [...new Set(all.map(element => getComputedStyle(element, part).fontFamily.split(',')[0].replaceAll('"', '')))]
+  ), part);
+  // The words beside a heading are drawn in front of its link.
+  const HINT = ['.section-link', '::before'];
+  const cases = {
+    'none': [{}, {titles: 'Schibsted Grotesk', interface: 'Schibsted Grotesk', text: 'Literata'}, ['literata', 'schibsted-grotesk']],
+    'headings': [{hf: 'Lora'}, {titles: 'Lora', interface: 'Schibsted Grotesk', text: 'Literata'}, ['literata', 'schibsted-grotesk']],
+    'body': [{bf: 'Inter'}, {titles: 'Schibsted Grotesk', interface: 'Inter', text: 'Inter'}, ['schibsted-grotesk']],
+    'both': [{hf: 'Lora', bf: 'Inter'}, {titles: 'Lora', interface: 'Inter', text: 'Inter'}, []]
+  };
+  for (const [name, [chosen, found, downloads]] of Object.entries(cases)) {
+    test(`${name}: the heading font is for titles, the body font for the rest, and the theme’s load only where they are used`, async ({page}) => {
+      const asked = new Set();
+      page.on('request', request => {
+        const font = request.url().match(/\/fonts\/([a-z-]+?)(-italic)?-latin(-ext)?\.woff2/);
+        if (font) asked.add(font[1]);
+      });
+      await preview(page, {...chosen, custom: {intro_page: 'intro', show_contents: true}});
+      for (const path of ['/', '/keep-a-notebook/', '/cards/']) {
+        await page.goto(path, {waitUntil: 'networkidle'});
+        expect(await fonts(page, TITLES), `titles on ${path}`).toEqual([found.titles]);
+        expect(await fonts(page, INTERFACE), `interface on ${path}`).toEqual([found.interface]);
+        expect(await fonts(page, TEXT), `text on ${path}`).toEqual([found.text]);
+      }
+      expect(await fonts(page, ...HINT)).toEqual([found.interface]);
+      expect([...asked].sort()).toEqual(downloads);
+    });
+  }
+
+  test('the longest letters of a heading font don’t touch the next line', async ({page}) => {
+    const lineHeight = async path => {
+      await page.goto(path);
+      return page.locator('h1').evaluate(title => parseFloat(getComputedStyle(title).lineHeight) / parseFloat(getComputedStyle(title).fontSize));
+    };
+    for (const path of ['/', '/keep-a-notebook/']) expect(await lineHeight(path), path).toBeLessThan(1.1);
+    await preview(page, {hf: 'Libre Baskerville', custom: {intro_page: 'intro'}});
+    for (const path of ['/', '/keep-a-notebook/']) expect(await lineHeight(path), path).toBeCloseTo(1.15);
+  });
+});
+
 test('on a short page the footer still ends at the bottom of the window', async ({page}) => {
   for (const size of [{width: 390, height: 1400}, {width: 1440, height: 1400}]) {
     await page.setViewportSize(size);
