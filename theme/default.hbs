@@ -9,6 +9,11 @@
         any other script. --}}
         <script type="importmap">{"imports": {"share": "{{asset "js/share.js"}}"}}</script>
     {{/is}}
+    {{#is "post"}}{{#if @custom.show_contents}}
+        {{!-- Draws the article once the script in contents-list.hbs has run, however slowly the page arrives. Without this
+        the list could push down an image that is already on the screen. --}}
+        <link rel="expect" href="#contents_filled" blocking="render">
+    {{/if}}{{/is}}
     {{> "scheme-head"}}
     {{> "fonts"}}
     <link rel="stylesheet" href="{{asset "css/base.css"}}">

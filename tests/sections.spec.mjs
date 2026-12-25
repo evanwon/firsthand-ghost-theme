@@ -1,4 +1,5 @@
 // Headings that link to themselves, and the "In this article" list. `/sections/` has the headings that are hard to link to.
+import {createServer} from 'node:http';
 import {expect, test} from '@playwright/test';
 import {owner, preview, withArticle} from './helpers.mjs';
 import {card, h, h2, image, lexical, p} from './site/lexical.mjs';
@@ -418,6 +419,36 @@ test.describe('In this article', () => {
           expect(await page.evaluate(() => document.documentElement.scrollWidth), where).toBe(width);
         }
       });
+    }
+  });
+
+  test('moves nothing when the article arrives in parts', async ({page, baseURL}) => {
+    // The same site, but the page stops for a moment just before the script that fills the list.
+    const server = createServer(async (request, response) => {
+      const answer = await fetch(baseURL + request.url);
+      const body = Buffer.from(await answer.arrayBuffer());
+      response.writeHead(answer.status, {'content-type': answer.headers.get('content-type') ?? ''});
+      const pause = request.url.startsWith('/p/') ? body.indexOf('<div id="contents_filled"') : 0;
+      response.write(body.subarray(0, pause));
+      setTimeout(() => response.end(body.subarray(pause)), pause && 600);
+    });
+    await new Promise(done => server.listen(0, done));
+    try {
+      const src = await picture();
+      await withArticle({title: 'Soup', lexical: lexical([p(WORDS), image({src, width: 2400, height: 1350, cardWidth: 'full', caption: 'A caption.', alt: ''}), ...sections(...MANY)])}, async path => {
+        await page.setViewportSize(DESKTOP);
+        await page.goto(`http://localhost:${server.address().port}${path}`);
+        await expect(page.locator('.section-link').first()).toBeAttached();
+        const shift = await page.evaluate(() => new Promise(done => {
+          let sum = 0;
+          new PerformanceObserver(list => list.getEntries().forEach(({value}) => sum += value)).observe({type: 'layout-shift', buffered: true});
+          setTimeout(() => done(sum), 300);
+        }));
+        expect(shift).toBeLessThan(.05);
+      });
+    } finally {
+      server.closeAllConnections();
+      server.close();
     }
   });
 

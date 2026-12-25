@@ -1,6 +1,7 @@
-{{!-- Lists the sections in contents.hbs before the page is drawn, so that nothing moves when the list arrives. sections.js
+{{!-- Lists the sections in contents.hbs before the page is drawn, so that nothing moves when the list arrives. default.hbs
+holds the drawing until the end of the <div>, because a <script> itself counts as there before it has run. sections.js
 does the rest. --}}
-<script>{
+<div id="contents_filled" hidden><script>{
     const contents = document.querySelector('.opening .contents');
     // Folded on a phone, and always open in the margin of a desktop.
     contents.open = matchMedia('(min-width: 800px)').matches;
@@ -10,4 +11,4 @@ does the rest. --}}
         link.textContent = textContent;
         contents.querySelector('ul').appendChild(document.createElement('li')).append(link);
     }
-}</script>
+}</script></div>
