@@ -1,11 +1,13 @@
 // Galleries, and images opened full screen. `/images/` has pictures of every shape: a wide one, a tall one with a link in
 // its caption, a small one, a gallery of five, and one that is a link.
-import {expect, test} from '@playwright/test';
+import {expect} from '@playwright/test';
 import {writeFile} from 'node:fs/promises';
-import {owner, withArticle} from './helpers.mjs';
+import {fingers, owner, test, withArticle} from './helpers.mjs';
 import {card, image, lexical, p} from './site/lexical.mjs';
 
 test.describe.configure({mode: 'parallel'});
+// Safari's usual 2 would pick other sizes of the images.
+test.use({deviceScaleFactor: 1});
 
 const PHONE = {width: 390, height: 844};
 const SIDEWAYS = {width: 844, height: 390};
@@ -19,7 +21,8 @@ const viewer = page => page.getByRole('dialog', {name: 'Image', exact: true});
 const button = (scope, name) => scope.getByRole('button', {name, exact: true});
 const box = locator => locator.evaluate(element => {
   const {left, right, top, bottom, width, height} = element.getBoundingClientRect();
-  return {left, right, top, bottom, width, height};
+  // Firefox has it from a grid of its own.
+  return Object.fromEntries(Object.entries({left, right, top, bottom, width, height}).map(([name, value]) => [name, Math.round(value * 100) / 100]));
 });
 const scrolled = page => page.evaluate(() => scrollY);
 /** The picture in the middle of the full-screen view. */
@@ -182,30 +185,7 @@ test('arrow keys follow the direction a page is read in', async ({page}) => {
 test.describe('on a touch screen', () => {
   test.use({viewport: PHONE, isMobile: true, hasTouch: true, deviceScaleFactor: 2});
 
-  async function fingers(page) {
-    const browser = await page.context().newCDPSession(page);
-    /** Moves fingers in so many milliseconds. `at(1)` is where they end. */
-    const move = async (at, time = 100) => {
-      // Only the last answer is waited for: waiting for each would slow the finger down.
-      const touch = (type, touchPoints) => browser.send('Input.dispatchTouchEvent', {type, touchPoints});
-      touch('touchStart', at(0));
-      const start = Date.now();
-      for (let part = 0; part < 1;) {
-        await new Promise(done => setTimeout(done, 12));
-        part = Math.min(1, (Date.now() - start) / time);
-        touch('touchMove', at(part));
-      }
-      await touch('touchEnd', []);
-      // Until it has come to rest, and not on an image it only passes.
-      await page.waitForTimeout(900);
-    };
-    const swipe = (x, y = 0, time) => move(part => [{x: 195 - x / 2 + x * part, y: 380 + y * part}], time);
-    const pinch = (from, to) => move(part => [-1, 1].map((side, id) => ({id, x: 195 + side * (from + (to - from) * part), y: 380})), 300);
-    const scale = () => page.evaluate(() => visualViewport.scale);
-    return {swipe, pinch, scale};
-  }
-
-  test('a swipe moves through a gallery, and a pinch looks closer', async ({page}) => {
+  test('a swipe moves through a gallery, and a pinch looks closer', {tag: '@chromium'}, async ({page}) => {
     await page.goto('/images/');
     const picture = pictures(page).nth(GALLERY);
     await picture.scrollIntoViewIfNeeded();
@@ -253,7 +233,7 @@ test.describe('on a touch screen', () => {
     await expect.poll(scale).toBeGreaterThan(1.5);
   });
 
-  test('a swipe moves one image, however fast or slow the finger is', async ({page}) => {
+  test('a swipe moves one image, however fast or slow the finger is', {tag: '@chromium'}, async ({page}) => {
     await open(page, GALLERY);
     const {swipe} = await fingers(page);
     for (const [x, time] of [[-339, 200], [-310, 150], [-250, 150], [-250, 350], [339, 200], [310, 150], [-240, 900]]) {
@@ -474,7 +454,7 @@ test('the script leaves every image where it was', async ({page}) => {
   }
 });
 
-test('the browser’s own menu, saving and dragging are about the image, and nothing suggests more without scripts', async ({page, browser}) => {
+test('the browser’s own menu, saving and dragging are about the image, and nothing suggests more without scripts', async ({page, browser, browserName}) => {
   await page.goto('/images/');
   await pictures(page).first().scrollIntoViewIfNeeded();
   expect(await pictures(page).first().evaluate(element => {
@@ -483,10 +463,13 @@ test('the browser’s own menu, saving and dragging are about the image, and not
   })).toBe(true);
   await page.evaluate(() => addEventListener('dragstart', ({target}) => window.dragged = target.localName));
   await pictures(page).first().hover();
-  await page.mouse.down();
-  await page.mouse.move(900, 400, {steps: 5});
-  await page.mouse.up();
-  expect(await page.evaluate(() => window.dragged)).toBe('img');
+  // Playwright loses WebKit in the middle of a drag.
+  if (browserName !== 'webkit') {
+    await page.mouse.down();
+    await page.mouse.move(900, 400, {steps: 5});
+    await page.mouse.up();
+    expect(await page.evaluate(() => window.dragged)).toBe('img');
+  }
   await expect(viewer(page)).toBeHidden();
   const plain = await (await browser.newContext({javaScriptEnabled: false})).newPage();
   await plain.goto('/images/');

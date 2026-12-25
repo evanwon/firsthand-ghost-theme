@@ -1,5 +1,5 @@
-import {expect, test} from '@playwright/test';
-import {preview} from './helpers.mjs';
+import {expect} from '@playwright/test';
+import {preview, test} from './helpers.mjs';
 
 const PHONE = {width: 390, height: 844};
 const DESKTOP = {width: 1440, height: 900};

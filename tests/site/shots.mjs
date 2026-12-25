@@ -6,7 +6,7 @@ import {join, relative, resolve} from 'node:path';
 import {parseArgs} from 'node:util';
 import {playwright, removeAll, root, stopping} from './docker.mjs';
 import {connect} from './ghost.mjs';
-import {fixtureHash, runningSite, startSite} from './start.mjs';
+import {fixtureHash, runningSite, SITES, startSite} from './start.mjs';
 
 const USAGE = `npm run shots -- [options]
   --task <n>           save in shots/task-<n>/
@@ -19,7 +19,7 @@ const USAGE = `npm run shots -- [options]
                        When several things have the name, add #2 to choose the second, as in click:Sign in#2
   --full               the whole page, a long one cut into readable parts
   --member <email>     signed in as that member, such as free@example.com or paid@example.com
-  --site <url>         another running site (default: the writer site)
+  --site <name or url> another site, such as difficult, or one running anywhere (default: writer)
 It first removes earlier pictures of the same path, width, scheme and member from the folder.
 It fails, after saving the pictures, if a page has a script error, a failed request, a broken image or
 web font, or scrolls sideways. It takes none if the running site is older than the files here.`;
@@ -45,7 +45,7 @@ async function main() {
     do: {type: 'string', multiple: true, default: []},
     full: {type: 'boolean', default: false},
     member: {type: 'string'},
-    site: {type: 'string'},
+    site: {type: 'string', default: 'writer'},
     help: {type: 'boolean'}
   }});
   if (values.help) return console.log(USAGE), 0;
@@ -58,23 +58,23 @@ async function main() {
   const out = resolve(root, values.out ?? (values.task ? `shots/task-${values.task}` : 'shots'));
   mkdirSync(out, {recursive: true});
 
-  const running = await runningSite();
-  let url = values.site?.replace(/\/$/, '');
-  let credentials = running && (!url || url === running.url) ? running.credentials : null;
-  url ??= running?.url;
-  // Pictures of an out-of-date site would pass for pictures of the files here.
-  if (running && url === running.url && running.hash !== fixtureHash('writer')) {
-    throw new Error('The running site is older than the files here. Restart `npm run site`, then take the pictures again.');
-  }
-  if (!url) {
-    console.log('No site is running. Starting one for these pictures…');
-    ({url, credentials} = await startSite('writer', 2368));
+  let url = values.site.replace(/\/$/, '');
+  let credentials = null;
+  if (SITES[url]) {
+    const name = url;
+    const running = await runningSite(name);
+    // Pictures of an out-of-date site would pass for pictures of the files here.
+    if (running && running.hash !== fixtureHash(name)) {
+      throw new Error('The running site is older than the files here. Restart `npm run site`, then take the pictures again.');
+    }
+    if (!running) console.log('The site isn’t running. Starting it for these pictures…');
+    ({url, credentials} = running ?? await startSite(name));
   }
 
   // A sign-in address for each picture run: each gets a fresh browser.
   let signIns = null;
   if (values.member) {
-    if (!credentials) throw new Error('--member needs the writer site: only its owner can sign a member in.');
+    if (!credentials) throw new Error('--member needs a site by name: only its owner can sign a member in.');
     const admin = await connect(url, credentials);
     const {members} = await admin.request('GET', `members/?filter=${encodeURIComponent(`email:'${values.member}'`)}`);
     if (!members.length) throw new Error(`The site has no member ${values.member}`);

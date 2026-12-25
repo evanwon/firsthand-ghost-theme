@@ -1,11 +1,40 @@
-import {expect} from '@playwright/test';
+import {expect, test as base} from '@playwright/test';
+import {readFileSync} from 'node:fs';
+import {createRequire} from 'node:module';
 import {connect} from './site/ghost.mjs';
 
-export const siteUrl = process.env.SITE_URL || 'http://localhost:2368';
+export const AXE = readFileSync(createRequire(import.meta.url).resolve('axe-core/axe.min.js'), 'utf8');
 
-let signedIn;
+/** {url, email, password} of each site that tests/site/start.mjs has started. None while it only asks which tests there are. */
+export const sites = JSON.parse(process.env.SITES ?? '{}');
+
+/** Stand-ins for the two things Ghost itself has pages load from elsewhere: a Transistor card, and a new site's cover. */
+const ELSEWHERE = {
+  'partner.transistor.fm': {contentType: 'text/html', body: 'Podcasts'},
+  'static.ghost.org': {path: 'tests/site/fixtures/images/cover.jpg'}
+};
+
+/**
+ * Every test uses this one. The browsers can't reach the internet (playwright.config.mjs), and a test fails if a page tries.
+ * Tests of pages that have something of ELSEWHERE set `standIns`. The others don't, because it turns off the browser's cache.
+ */
+export const test = base.extend({
+  standIns: [false, {option: true}],
+  context: async ({context, standIns}, use) => {
+    const asked = [];
+    context.on('requestfailed', request => new URL(request.url()).hostname !== 'localhost' && asked.push(request.url()));
+    if (standIns) await context.route(({hostname}) => hostname in ELSEWHERE, route => route.fulfill(ELSEWHERE[new URL(route.request().url()).hostname]));
+    await use(context);
+    expect(asked, 'requests to the internet').toEqual([]);
+  }
+});
+
+/** The writer's site that this test runs on. Firefox and WebKit have their own when every test runs. */
+const writers = () => sites.browsers?.url === base.info().project.use.baseURL ? 'browsers' : 'writer';
+
+const signedIn = {};
 /** The Admin API, signed in as the site's owner, once for all tests that run in this process. */
-export const owner = () => signedIn ??= connect(siteUrl, {email: process.env.SITE_EMAIL, password: process.env.SITE_PASSWORD});
+export const owner = (site = writers()) => signedIn[site] ??= connect(sites[site].url, sites[site]);
 
 /**
  * Shows this page the site as if these settings were saved, the way Ghost Admin previews a change. Nothing
@@ -13,9 +42,9 @@ export const owner = () => signedIn ??= connect(siteUrl, {email: process.env.SIT
  * (`custom`) and `logo`, `icon`, `cover`, `c` (accent color), `d` (description), `hf` and `bf` (fonts).
  * With `custom`, the theme settings it leaves out are empty, not what the site has.
  */
-export async function preview(page, {custom, ...settings}) {
+export async function preview(page, {custom, ...settings}, site = writers()) {
   const header = new URLSearchParams({...settings, ...(custom && {custom: JSON.stringify(custom)})}).toString();
-  await page.route(`${siteUrl}/**`, (route, request) => (
+  await page.route(`${sites[site].url}/**`, (route, request) => (
     request.isNavigationRequest() ? route.continue({headers: {...request.headers(), 'x-ghost-preview': header}}) : route.fallback()
   ));
 }
@@ -39,6 +68,43 @@ export async function signIn(page, email) {
   const admin = await owner();
   const {members: [member]} = await admin.request('GET', `members/?filter=${encodeURIComponent(`email:'${email}'`)}`);
   await page.goto(await admin.signInUrl(member.id));
+}
+
+/** Lets this browser's pages copy, and remembers what they copied. Only Chromium has to be asked, and only there could a test read it back. */
+export async function withClipboard(context) {
+  if (context.browser().browserType().name() === 'chromium') await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  await context.addInitScript(() => {
+    const write = navigator.clipboard.writeText.bind(navigator.clipboard);
+    navigator.clipboard.writeText = async text => {
+      await write(text);
+      window.copied = text;
+    };
+  });
+}
+export const copied = page => page.evaluate(() => window.copied);
+
+/** Fingers on the screen of this page. Only Chromium can be sent touches one by one, so tests with them have @chromium. */
+export async function fingers(page) {
+  const browser = await page.context().newCDPSession(page);
+  /** Moves fingers in so many milliseconds. `at(1)` is where they end. */
+  const move = async (at, time = 100) => {
+    // Only the last answer is waited for: waiting for each would slow the finger down.
+    const touch = (type, touchPoints) => browser.send('Input.dispatchTouchEvent', {type, touchPoints});
+    touch('touchStart', at(0));
+    const start = Date.now();
+    for (let part = 0; part < 1;) {
+      await new Promise(done => setTimeout(done, 12));
+      part = Math.min(1, (Date.now() - start) / time);
+      touch('touchMove', at(part));
+    }
+    await touch('touchEnd', []);
+    // Until it has come to rest, and not on an image it only passes.
+    await page.waitForTimeout(900);
+  };
+  const swipe = (x, y = 0, time) => move(part => [{x: 195 - x / 2 + x * part, y: 380 + y * part}], time);
+  const pinch = (from, to) => move(part => [-1, 1].map((side, id) => ({id, x: 195 + side * (from + (to - from) * part), y: 380})), 300);
+  const scale = () => page.evaluate(() => visualViewport.scale);
+  return {swipe, pinch, scale};
 }
 
 /**

@@ -1,7 +1,7 @@
 // Headings that link to themselves, and the "In this article" list. `/sections/` has the headings that are hard to link to.
 import {createServer} from 'node:http';
-import {expect, test} from '@playwright/test';
-import {owner, preview, withArticle} from './helpers.mjs';
+import {expect} from '@playwright/test';
+import {copied, owner, preview, test, withArticle, withClipboard} from './helpers.mjs';
 import {card, h, h2, image, lexical, p} from './site/lexical.mjs';
 
 test.describe.configure({mode: 'parallel'});
@@ -16,11 +16,11 @@ const MANY = Array.from({length: 14}, (_, index) => `Part ${index + 1}, in which
 const heading = (page, name) => page.locator('.gh-content').getByRole('heading', {name, exact: true});
 const contents = page => page.locator('.opening .contents');
 const status = page => page.getByRole('main').getByRole('status');
-const copied = page => page.evaluate(() => navigator.clipboard.readText());
 const top = locator => locator.evaluate(element => element.getBoundingClientRect().top);
 const box = locator => locator.evaluate(element => {
   const {left, right, top, bottom, width, height} = element.getBoundingClientRect();
-  return {left, right, top, bottom, width, height};
+  // Firefox has it from a grid of its own.
+  return Object.fromEntries(Object.entries({left, right, top, bottom, width, height}).map(([name, value]) => [name, Math.round(value * 100) / 100]));
 });
 const sections = (...names) => names.flatMap(name => [h2(name), p(WORDS), p(WORDS), p(WORDS)]);
 const picture = async () => (await (await owner()).request('GET', 'posts/?filter=slug:ferry-timetable')).posts[0].feature_image;
@@ -41,7 +41,7 @@ const apart = (one, other) => one.right <= other.left || other.right <= one.left
 const noClipboard = page => page.addInitScript(() => navigator.clipboard.writeText = async () => { throw new DOMException('No', 'NotAllowedError'); });
 
 test.describe('a heading', () => {
-  test.beforeEach(({context}) => context.grantPermissions(['clipboard-read', 'clipboard-write']));
+  test.beforeEach(({context}) => withClipboard(context));
 
   test('copies its address when clicked', async ({page}) => {
     await page.goto('/sections/');
@@ -259,7 +259,7 @@ test.describe('on a touch screen', () => {
   }));
 
   test('a heading copies its link where there is no share sheet, and nothing moves', async ({page, context}) => {
-    await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+    await withClipboard(context);
     await page.addInitScript(() => Object.defineProperty(navigator, 'share', {value: undefined}));
     await page.goto('/sections/');
     const first = heading(page, 'What came out first');
@@ -513,10 +513,11 @@ test.describe('In this article', () => {
     for (const cardWidth of ['regular', 'wide', 'full']) {
       // Far enough down to be beside the list, not beside the author.
       await withArticle({title: 'Soup', lexical: lexical([p(WORDS), p(WORDS), p(WORDS), image({src, width: 2400, height: 1350, cardWidth, caption, alt: ''}), ...sections(...MANY)])}, async path => {
+        await page.setViewportSize(DESKTOP);
+        await page.goto(path);
+        await expect(contents(page).getByRole('link')).toHaveCount(14);
         for (const width of [800, 900, 1000, 1024, 1440, 2200]) {
           await page.setViewportSize({width, height: 900});
-          await page.goto(path);
-          await expect(contents(page).getByRole('link')).toHaveCount(14);
           const [list, photo, words, text] = await Promise.all([contents(page), page.locator('.kg-image-card img'), page.locator('.kg-image-card figcaption'), page.locator('.gh-content > p').first()].map(box));
           const where = `${cardWidth} at ${width}px`;
           expect([apart(list, photo), apart(list, words)], where).toEqual([true, true]);
@@ -528,7 +529,8 @@ test.describe('In this article', () => {
     }
   });
 
-  test('moves nothing when the article arrives in parts', async ({page, baseURL}) => {
+  test('moves nothing when the article arrives in parts', {tag: '@chromium'}, async ({page, baseURL}) => {
+    // Only Chromium measures shifts, and shows an article before all of it is there as soon as this.
     // The same site, but the page stops for a moment just before the script that fills the list.
     const server = createServer(async (request, response) => {
       const answer = await fetch(baseURL + request.url);
@@ -563,7 +565,7 @@ test.describe('In this article', () => {
     }
   });
 
-  test('moves nothing when its script is slow', async ({page}) => {
+  test('moves nothing when its script is slow', {tag: '@chromium'}, async ({page}) => {
     await page.route('**/sections.js*', async route => {
       await new Promise(done => setTimeout(done, 800));
       await route.continue();

@@ -1,7 +1,7 @@
 // Ordinary pages, topics, authors, addresses that don't exist, and what the homepage adds to its list of posts.
 import {readFile} from 'node:fs/promises';
-import {expect, test} from '@playwright/test';
-import {ends, owner, preview, tapEarly} from './helpers.mjs';
+import {expect} from '@playwright/test';
+import {ends, owner, preview, tapEarly, test} from './helpers.mjs';
 import {lexical, p, paywall} from './site/lexical.mjs';
 
 const PHONE = {width: 390, height: 844};

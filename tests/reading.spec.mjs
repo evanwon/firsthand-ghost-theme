@@ -1,7 +1,7 @@
 // Footnotes, the Copy button on code, and links to a quoted passage. `/footnotes/` has two Markdown cards with notes,
 // and `/code/` has code from Ghost's code card and from a Markdown card.
-import {expect, test} from '@playwright/test';
-import {owner, preview, withArticle} from './helpers.mjs';
+import {expect} from '@playwright/test';
+import {copied, owner, preview, test, withArticle, withClipboard} from './helpers.mjs';
 import {card, code, h2, lexical, p} from './site/lexical.mjs';
 
 test.describe.configure({mode: 'parallel'});
@@ -16,7 +16,6 @@ const numbers = page => page.locator('.gh-content .footnote-ref a');
 const notes = page => page.locator('.gh-content .footnote-item');
 const back = note => note.getByRole('link', {name: /^Back/});
 const status = page => page.getByRole('main').getByRole('status');
-const copied = page => page.evaluate(() => navigator.clipboard.readText());
 const top = locator => locator.evaluate(element => element.getBoundingClientRect().top);
 const width = page => page.evaluate(() => document.documentElement.scrollWidth);
 /** What a finger or the mouse finds this far from the middle of an element. */
@@ -248,7 +247,7 @@ test.describe('on a touch screen', () => {
 });
 
 test.describe('code', () => {
-  test.beforeEach(({context}) => context.grantPermissions(['clipboard-read', 'clipboard-write']));
+  test.beforeEach(({context}) => withClipboard(context));
 
   test('has a Copy button that copies exactly the code and says so for two seconds', async ({page}) => {
     const {posts: [{lexical: source}]} = await (await owner()).request('GET', 'posts/slug/code/?formats=lexical');

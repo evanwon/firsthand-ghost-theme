@@ -10,11 +10,7 @@ const picture = name => join(import.meta.dirname, 'images', `${name}.jpg`);
 const BIO = 'Marit writes essays about work, home, and paying closer attention to both.';
 
 export default async function seed(admin) {
-  // A new Ghost comes with a welcome post, a page and a tag.
-  for (const type of ['posts', 'pages', 'tags']) {
-    const {[type]: items} = await admin.request('GET', `${type}/?limit=all`);
-    for (const {id} of items) await admin.request('DELETE', `${type}/${id}/`);
-  }
+  await admin.empty();
 
   const [portrait, guest, cover, notebook, stack, shelf, stapled, harbor, stamp] = await Promise.all(
     ['portrait', 'guest', 'cover', 'notebook', 'stack', 'shelf', 'stapled', 'harbor', 'stamp'].map(name => admin.image(picture(name)))

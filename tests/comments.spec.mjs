@@ -1,5 +1,5 @@
-import {expect, test} from '@playwright/test';
-import {signIn} from './helpers.mjs';
+import {expect} from '@playwright/test';
+import {signIn, test} from './helpers.mjs';
 
 const frame = page => page.frameLocator('.comments-area iframe').first();
 const content = page => frame(page).getByTestId('content-box');
@@ -96,7 +96,8 @@ for (const member of [null, 'free@example.com']) {
           new PerformanceObserver(list => list.getEntries().forEach(({value}) => window.shift += value)).observe({type: 'layout-shift'});
           document.querySelector('.comments').scrollIntoView();
         });
-        await expect(content(page), path).toHaveAttribute('data-loaded', 'true');
+        // Ghost's comments can take a while on a busy computer. How long isn't what this is about.
+        await expect(content(page), path).toHaveAttribute('data-loaded', 'true', {timeout: 20_000});
         await page.waitForTimeout(500);
         expect(await page.evaluate(() => window.shift), path).toBeLessThan(.1);
         const [area, inside] = [await page.locator('.comments-area').boundingBox(), await content(page).boundingBox()];

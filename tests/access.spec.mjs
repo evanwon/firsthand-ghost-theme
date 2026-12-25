@@ -1,5 +1,5 @@
-import {expect, test} from '@playwright/test';
-import {signIn, tapEarly} from './helpers.mjs';
+import {expect} from '@playwright/test';
+import {signIn, tapEarly, test} from './helpers.mjs';
 
 const MEMBERS = {path: '/letters-i-didnt-send/', free: 'nineteen letters', rest: 'This part is for members.', heading: 'This post is for subscribers only'};
 const PAID = {path: '/bicycle-repaired-twice/', free: 'on the hill by the church', rest: 'This part is for paying members.', heading: 'This post is for paying subscribers only'};

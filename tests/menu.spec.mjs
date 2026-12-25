@@ -1,5 +1,5 @@
-import {expect, test} from '@playwright/test';
-import {siteUrl} from './helpers.mjs';
+import {expect} from '@playwright/test';
+import {test} from './helpers.mjs';
 
 const PHONE = {width: 390, height: 844};
 
@@ -71,6 +71,15 @@ test('Tab stays in the open menu', async ({page}) => {
   expect(visited.filter(name => name.startsWith('page'))).toEqual([]);
 });
 
+test('the page behind the menu can’t be reached from the moment it opens', async ({page}) => {
+  await page.goto('/');
+  // Without waiting: a quick reader presses Tab before the browser has said that the menu is open.
+  expect(await page.evaluate(() => {
+    document.getElementById('site_menu').showPopover();
+    return document.querySelector('header').inert;
+  })).toBe(true);
+});
+
 test('the page works again however the menu closes', async ({page}) => {
   const ways = {
     Close: () => page.getByRole('button', {name: 'Close'}).click(),
@@ -99,12 +108,12 @@ test('the page works again however the menu closes', async ({page}) => {
   }
 });
 
-test('a page brought back by Back works, and has the choice made since', async ({browserName, playwright}) => {
+test('a page brought back by Back works, and has the choice made since', async ({baseURL, browserName, playwright}) => {
   test.skip(browserName !== 'chromium', 'Playwright can only turn this on in Chromium');
   // The small Chromium that tests otherwise use never keeps pages.
   const browser = await playwright.chromium.launch({channel: 'chromium', ignoreDefaultArgs: ['--disable-back-forward-cache']});
   try {
-    const page = await (await browser.newContext({baseURL: siteUrl, viewport: PHONE, reducedMotion: 'reduce'})).newPage();
+    const page = await (await browser.newContext({baseURL, viewport: PHONE, reducedMotion: 'reduce'})).newPage();
     await page.goto('/');
     await page.evaluate(() => addEventListener('pageshow', ({persisted}) => window.broughtBack = persisted));
     await menuButton(page).click();
@@ -136,8 +145,9 @@ async function openWith(page, links, {text = '100%'} = {}) {
     }
   }, links);
   await menuButton(page).click();
-  // When menu.js has done its part.
-  await expect.poll(() => inert(page)).not.toEqual([]);
+  await expect(page.locator('#site_menu')).toBeVisible();
+  // When menu.js has made it fit, which is before it is painted.
+  await page.evaluate(() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done))));
 }
 
 const SHORT = [{width: 667, height: 375}, {width: 568, height: 320}];
@@ -227,11 +237,11 @@ test('nothing focused in the menu is hidden behind its bottom bar', async ({page
   }
 });
 
-test('opening the menu does not move the page where the scrollbar takes up room', async ({browserName, playwright}) => {
+test('opening the menu does not move the page where the scrollbar takes up room', async ({baseURL, browserName, playwright}) => {
   test.skip(browserName !== 'chromium', 'Playwright can only show scrollbars in Chromium');
   const browser = await playwright.chromium.launch({ignoreDefaultArgs: ['--hide-scrollbars']});
   try {
-    const page = await (await browser.newContext({baseURL: siteUrl, viewport: PHONE})).newPage();
+    const page = await (await browser.newContext({baseURL, viewport: PHONE})).newPage();
     for (const path of ['/', '/about/']) {
       await page.goto(path);
       const before = await menuButton(page).boundingBox();

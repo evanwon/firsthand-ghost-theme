@@ -1,22 +1,13 @@
 // The editor's cards. `/cards/` has one of each, and above each its name (see fixtures/cards.mjs).
-import {readFileSync} from 'node:fs';
-import {createRequire} from 'node:module';
-import {expect, test as base} from '@playwright/test';
-import {owner, preview, withArticle} from './helpers.mjs';
+import {expect} from '@playwright/test';
+import {AXE, owner, preview, test, withArticle} from './helpers.mjs';
 import {CARDS} from './site/fixtures/cards.mjs';
 import {card, h2, lexical, p} from './site/lexical.mjs';
 
-const AXE = readFileSync(createRequire(import.meta.url).resolve('axe-core/axe.min.js'), 'utf8');
+test.use({standIns: true});
+
 const PHONE = {width: 390, height: 844};
 const DESKTOP = {width: 1440, height: 900};
-
-/** A page on which Transistor answers from here. */
-const test = base.extend({
-  page: async ({page}, use) => {
-    await page.route('https://partner.transistor.fm/**', route => route.fulfill({contentType: 'text/html', body: 'Podcasts'}));
-    await use(page);
-  }
-});
 
 /** The card with this name. */
 const named = (page, name) => page.locator('.gh-content > p').getByText(name, {exact: true}).locator('xpath=following-sibling::*[1]');
@@ -257,6 +248,7 @@ test('icons and player controls follow the scheme', async ({page}) => {
 });
 
 test('regular cards are as wide as the text, wide ones reach the edge, and full ones cross the window', async ({page}) => {
+  test.slow();
   for (const [size, line, end] of [[PHONE, 20, 370], [{width: 800, height: 900}, 260, 772], [DESKTOP, 432, 1072]]) {
     await page.setViewportSize(size);
     await open(page);

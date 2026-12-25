@@ -1,8 +1,11 @@
 // Starts a real Ghost with this theme and a fixture's content.
-//   npm run site              keeps the writer site running until Ctrl+C
-//   npm test -- <args>        runs Playwright against that site, or against a new one
+//   npm run site              keeps the writer's site running until Ctrl+C
+//   npm run site -- <names>   keeps others from SITES, such as `difficult new`
+//   npm test                  runs every test, against sites of its own
+//   npm test -- <args>        runs these tests, against the sites they need that are running already, or else new ones
+import {spawnSync} from 'node:child_process';
 import {createHash, randomBytes} from 'node:crypto';
-import {mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync} from 'node:fs';
+import {existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync} from 'node:fs';
 import {createServer} from 'node:http';
 import {createServer as createSocket} from 'node:net';
 import {join, relative} from 'node:path';
@@ -10,8 +13,23 @@ import {docker, ensureImage, exited, hostPath, playwright, remove, removeAll, ro
 import {connect} from './ghost.mjs';
 
 const GHOST_IMAGE = process.env.GHOST_IMAGE || 'ghost:6.85.0-bookworm';
-// Where `npm run site` says it is running, so that other commands can find it. It holds no password.
-const STATE = join(root, 'node_modules/.cache/firsthand-site.json');
+const CACHE = join(root, 'node_modules/.cache');
+
+export const SITES = {
+  // Marit Osei, a fictional writer with some of everything.
+  writer: {port: 2368},
+  // Ghost as it is after setup.
+  new: {port: 2369},
+  // In Arabic, with everything too long and nothing to look at.
+  difficult: {port: 2370},
+  // The writer's site at an address that isn't the root.
+  subfolder: {port: 2371, path: '/blog', fixture: 'writer'},
+  // The writer's site again, for Firefox and WebKit: one Ghost can't keep up with every test at once.
+  browsers: {port: 2372, fixture: 'writer'}
+};
+
+// Where `npm run site` says a site is running, so that other commands can find it. It holds no password.
+const stateFile = name => join(CACHE, `firsthand-${name}.json`);
 
 // What the container runs instead of Ghost's own entrypoint.
 // - Ghost's entrypoint, started as root, takes ownership of everything under content/, which fails on the
@@ -19,20 +37,28 @@ const STATE = join(root, 'node_modules/.cache/firsthand-site.json');
 // - A watcher stops Ghost when this process's end of stdin closes, which removes the container even if
 //   Node is killed and never gets to clean up.
 const ENTRYPOINT = [
-  'chown node "$GHOST_CONTENT" "$GHOST_CONTENT/themes"',
+  'chown node "$GHOST_CONTENT" "$GHOST_CONTENT/themes" "$GHOST_CONTENT/files"',
   'exec 3<&0',
   'gosu node docker-entrypoint.sh node current/index.js 3<&- & app=$!',
   '(cat <&3 >/dev/null; kill $app) &',
   'wait $app'
 ].join('\n');
 
-export async function startSite(name, port, {container = `firsthand-${name}`} = {}) {
-  const url = `http://localhost:${port}`;
-  if (await answers(url)) throw new Error(`Something is already serving ${url}. Stop it first.`);
-  await ensureImage(GHOST_IMAGE);
+/**
+ * Starts a site from SITES on its own port or, if that is taken and `anyPort` is set, on another one. When it is `fast`, Ghost
+ * keeps templates in memory, as on a real site, and doesn't notice when one changes. It then answers twice as fast.
+ */
+export async function startSite(name, {anyPort = false, fast = false} = {}) {
+  const {port: usual, path = '', fixture = name} = SITES[name];
+  const taken = await answers(`http://localhost:${usual}`);
+  if (taken && !anyPort) throw new Error(`Something is already serving http://localhost:${usual}. Stop it first.`);
+  const port = taken ? await freePort() : usual;
+  const container = `firsthand-${name}${taken ? `-${port}` : ''}`;
+  const url = `http://localhost:${port}${path}`;
+  const apps = await ghostApps();
 
   const env = {
-    NODE_ENV: 'development',
+    NODE_ENV: fast ? 'production' : 'development',
     url,
     database__client: 'sqlite3',
     database__connection__filename: '/var/lib/ghost/content/data/test.db',
@@ -46,12 +72,14 @@ export async function startSite(name, port, {container = `firsthand-${name}`} = 
     spam__member_login__freeRetries: '1000',
     // Nothing about a test site needs to ask other services.
     privacy__useGravatar: 'false',
-    privacy__useUpdateCheck: 'false'
+    privacy__useUpdateCheck: 'false',
+    ...Object.fromEntries(apps.files.map(({setting, file}) => [setting, `${url}/content/files/apps/${file}`]))
   };
   const child = docker([
     'run', '--rm', '-i', '--name', container, '-p', `127.0.0.1:${port}:2368`,
     ...Object.entries(env).flatMap(([key, value]) => ['-e', `${key}=${value}`]),
     '-v', `${hostPath(join(root, 'theme'))}:/var/lib/ghost/content/themes/firsthand:ro`,
+    '-v', `${hostPath(apps.dir)}:/var/lib/ghost/content/files/apps:ro`,
     '--entrypoint', 'sh', GHOST_IMAGE, '-c', ENTRYPOINT
   ], {stdio: ['pipe', 'pipe', 'pipe']});
   track(container);
@@ -67,13 +95,46 @@ export async function startSite(name, port, {container = `firsthand-${name}`} = 
     await ready(url, child, () => log);
     const credentials = {email: 'owner@example.com', password: randomBytes(24).toString('base64url')};
     const admin = await connect(url, credentials);
-    const {default: seed} = await import(`./fixtures/${name}.mjs`);
+    const {default: seed} = await import(`./fixtures/${fixture}.mjs`);
     await seed(admin);
     return {name, url, admin, credentials, child, stop: () => remove(container)};
   } catch (error) {
     if (child.exitCode !== 125) await remove(container);
     throw error;
   }
+}
+
+let apps;
+/**
+ * Ghost's windows, search, comments and announcement bar, which every Ghost site loads from a CDN. The test sites serve
+ * copies of them, so that no page needs the internet. Returns the folder, and which setting each file is for.
+ */
+function ghostApps() {
+  return apps ??= (async () => {
+    await ensureImage(GHOST_IMAGE);
+    const dir = join(CACHE, `apps-${GHOST_IMAGE.replace(/\W+/g, '-')}`);
+    const list = join(dir, 'files.json');
+    if (!existsSync(list)) {
+      const child = docker(['run', '--rm', '--entrypoint', 'cat', GHOST_IMAGE, 'current/core/shared/config/defaults.json'], {stdio: ['ignore', 'pipe', 'inherit']});
+      const settings = JSON.parse((await child.stdout.setEncoding('utf8').toArray()).join(''));
+      const files = [];
+      const unfinished = `${dir}-${process.pid}`;
+      mkdirSync(unfinished, {recursive: true});
+      for (const app of ['portal', 'sodoSearch', 'comments', 'announcementBar']) {
+        for (const key of ['url', 'styles'].filter(key => settings[app][key])) {
+          const address = settings[app][key].replace('{version}', settings[app].version);
+          const response = await fetch(address);
+          if (!response.ok) throw new Error(`${address} answered ${response.status}`);
+          const file = `${app}${key === 'url' ? '.js' : '.css'}`;
+          writeFileSync(join(unfinished, file), Buffer.from(await response.arrayBuffer()));
+          files.push({setting: `${app}__${key}`, file});
+        }
+      }
+      writeFileSync(join(unfinished, 'files.json'), JSON.stringify(files));
+      renameSync(unfinished, dir);
+    }
+    return {dir, files: JSON.parse(readFileSync(list, 'utf8'))};
+  })();
 }
 
 async function ready(url, child, log) {
@@ -106,7 +167,7 @@ export function fixtureHash(name) {
     .filter(entry => entry.isFile())
     .map(entry => relative(root, join(entry.parentPath, entry.name)).replaceAll('\\', '/'))
     .sort();
-  for (const file of [`tests/site/fixtures/${name}.mjs`, 'tests/site/fixtures/cards.mjs', ...files('tests/site/fixtures/images'), 'tests/site/ghost.mjs', 'tests/site/lexical.mjs', 'theme/package.json', ...files('theme/locales')]) {
+  for (const file of [`tests/site/fixtures/${SITES[name].fixture ?? name}.mjs`, 'tests/site/fixtures/cards.mjs', ...files('tests/site/fixtures/images'), 'tests/site/ghost.mjs', 'tests/site/lexical.mjs', 'theme/package.json', ...files('theme/locales')]) {
     hash.update(file).update(readFileSync(join(root, file)));
   }
   // Ghost notices a new or removed template only when the theme is activated.
@@ -114,10 +175,10 @@ export function fixtureHash(name) {
   return hash.digest('hex');
 }
 
-/** The site `npm run site` is keeping, with its owner's password asked for over this computer only, or null. */
-export async function runningSite() {
+/** The site of that name that `npm run site` is keeping, with its owner's password asked for over this computer only, or null. */
+export async function runningSite(name = 'writer') {
   try {
-    const state = JSON.parse(readFileSync(STATE, 'utf8'));
+    const state = JSON.parse(readFileSync(stateFile(name), 'utf8'));
     const response = await fetch(state.control, {signal: AbortSignal.timeout(2000)});
     const {id, credentials} = await response.json();
     // Another program may have taken the port since.
@@ -127,7 +188,7 @@ export async function runningSite() {
   }
 }
 
-async function offer(site, hash) {
+async function offer(site) {
   const id = randomBytes(8).toString('hex');
   const server = createServer((request, response) => {
     // A web page can't use another name to reach this.
@@ -135,10 +196,9 @@ async function offer(site, hash) {
     response.end(JSON.stringify({id, credentials: site.credentials}));
   });
   await new Promise(done => server.listen(0, '127.0.0.1', done));
-  mkdirSync(join(STATE, '..'), {recursive: true});
-  writeFileSync(STATE, JSON.stringify({id, url: site.url, hash, control: `http://127.0.0.1:${server.address().port}`}));
-  process.on('exit', () => rmSync(STATE, {force: true}));
-  return server;
+  mkdirSync(CACHE, {recursive: true});
+  writeFileSync(stateFile(site.name), JSON.stringify({id, url: site.url, hash: fixtureHash(site.name), control: `http://127.0.0.1:${server.address().port}`}));
+  process.on('exit', () => rmSync(stateFile(site.name), {force: true}));
 }
 
 function freePort() {
@@ -150,42 +210,55 @@ function freePort() {
   });
 }
 
-async function keepSite() {
-  if (await runningSite()) throw new Error('The writer site is already running.');
+async function keepSites(names) {
+  for (const name of names) {
+    if (!SITES[name]) throw new Error(`There is no site called ${name}. Choose from ${Object.keys(SITES).join(', ')}.`);
+    if (await runningSite(name)) throw new Error(`The ${name} site is already running.`);
+  }
   console.log('Starting Ghost…');
-  const site = await startSite('writer', 2368);
-  const server = await offer(site, fixtureHash('writer'));
-  console.log(`\nThe writer site is at ${site.url} (Ghost Admin at ${site.url}/ghost/).`);
-  console.log('Edits to templates and CSS show on reload. Press Ctrl+C to stop.');
-  const code = await exited(site.child);
-  server.close();
+  const sites = await Promise.all(names.map(name => startSite(name)));
+  for (const site of sites) {
+    await offer(site);
+    console.log(`\nThe ${site.name} site is at ${site.url}/ (Ghost Admin at ${site.url}/ghost/).`);
+  }
+  console.log('\nEdits to templates and CSS show on reload. Press Ctrl+C to stop.');
+  const code = await Promise.race(sites.map(({child}) => exited(child)));
   throw new Error(`Ghost stopped (exit ${code}).`);
 }
 
+const PLAYWRIGHT = 'node_modules/@playwright/test/cli.js';
+
+/** The sites the chosen tests need: the writer's, and those they have as a tag, such as `@difficult`. */
+function sitesFor(args) {
+  const {stdout} = spawnSync(process.execPath, [PLAYWRIGHT, 'test', ...args, '--list', '--reporter=json'], {cwd: root, encoding: 'utf8', maxBuffer: 1e9});
+  // Playwright says what is wrong with the arguments when it runs.
+  const {suites = []} = stdout.startsWith('{') ? JSON.parse(stdout) : {};
+  const tags = ({specs = [], suites = []}) => [...specs.flatMap(({tags}) => tags), ...suites.flatMap(tags)];
+  const wanted = new Set(['writer', ...suites.flatMap(tags), ...args.length ? [] : ['browsers']]);
+  return Object.keys(SITES).filter(name => wanted.has(name));
+}
+
 async function test(args) {
-  const found = await runningSite();
-  let site = found?.hash === fixtureHash('writer') ? found : null;
-  if (!site) {
-    // Leave a running site alone, even one that is out of date: take another port and container name.
-    const port = found ? await freePort() : 2368;
-    console.log(found ? 'The running site is out of date. Starting another one…' : 'Starting Ghost…');
-    site = await startSite('writer', port, found ? {container: `firsthand-writer-${port}`} : {});
-  }
-  return playwright(['node', 'node_modules/@playwright/test/cli.js', 'test', ...args], {env: {
-    SITE_URL: site.url,
-    SITE_EMAIL: site.credentials.email,
-    SITE_PASSWORD: site.credentials.password,
-    ...(process.env.CI && {CI: process.env.CI})
-  }});
+  const sites = Object.fromEntries(await Promise.all(sitesFor(args).map(async name => {
+    const running = args.length ? await runningSite(name) : null;
+    let site = running?.hash === fixtureHash(name) ? running : null;
+    if (!site) {
+      // Leave a running site alone, even one that is out of date.
+      console.log(running ? `The running ${name} site is out of date. Starting another one…` : `Starting the ${name} site…`);
+      site = await startSite(name, {anyPort: true, fast: true});
+    }
+    return [name, {url: site.url, ...site.credentials}];
+  })));
+  return playwright(['node', PLAYWRIGHT, 'test', ...args], {env: {SITES: JSON.stringify(sites), ...(process.env.CI && {CI: process.env.CI})}});
 }
 
 if (import.meta.main) {
   const [command, ...args] = process.argv.slice(2);
   let code = 1;
   try {
-    if (command === 'site') await keepSite();
+    if (command === 'site') await keepSites(args.length ? args : ['writer']);
     else if (command === 'test') code = await test(args);
-    else throw new Error('Use: node tests/site/start.mjs site | test [Playwright arguments]');
+    else throw new Error('Use: node tests/site/start.mjs site [names] | test [Playwright arguments]');
   } catch (error) {
     if (!stopping) console.error(error.message);
   } finally {

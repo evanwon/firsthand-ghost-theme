@@ -16,7 +16,7 @@ export async function connect(url, {email, password, name = 'Marit Osei'}) {
     const response = await fetch(`${url}/ghost/api/admin/${path}`, {
       method,
       // Ghost refuses a signed-in request that doesn't say which page it came from.
-      headers: {Origin: url, Cookie: cookie, ...(body && !upload && {'Content-Type': 'application/json'})},
+      headers: {Origin: new URL(url).origin, Cookie: cookie, ...(body && !upload && {'Content-Type': 'application/json'})},
       body: upload ? body : body && JSON.stringify(body),
       signal: AbortSignal.timeout(60_000)
     });
@@ -44,6 +44,14 @@ export async function connect(url, {email, password, name = 'Marit Osei'}) {
 
   return {
     request,
+
+    /** Takes away the welcome post, page and topic that a new Ghost comes with. */
+    async empty() {
+      for (const type of ['posts', 'pages', 'tags']) {
+        const {[type]: items} = await request('GET', `${type}/?limit=all`);
+        for (const {id} of items) await request('DELETE', `${type}/${id}/`);
+      }
+    },
 
     /** Site settings by key, such as {title, accent_color, navigation}. */
     async settings(values) {

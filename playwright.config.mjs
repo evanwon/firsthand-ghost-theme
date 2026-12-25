@@ -1,15 +1,25 @@
 import {defineConfig, devices} from '@playwright/test';
+import {sites} from './tests/helpers.mjs';
+
+// Tests of what differs most between browsers' engines. The rest run in Chromium only.
+const everyBrowser = /(smoke|shell|article|sections|images)\.spec\.mjs$/;
+
+const others = {baseURL: (sites.browsers ?? sites.writer)?.url};
 
 export default defineConfig({
   testDir: 'tests',
   testIgnore: 'site/**',
   outputDir: 'test-results',
   forbidOnly: !!process.env.CI,
+  // Most of a test is waiting, so there can be nearly as many as this computer has processors.
+  workers: '80%',
   reporter: 'list',
-  // tests/site/start.mjs sets SITE_URL when the writer site is not on its usual port.
-  use: {...devices['Desktop Chrome'], baseURL: process.env.SITE_URL || 'http://localhost:2368'},
+  // Nobody answers at this proxy, so only sites on this computer can be reached.
+  use: {...devices['Desktop Chrome'], baseURL: sites.writer?.url, proxy: {server: 'http://localhost:9', bypass: 'localhost,127.0.0.1'}},
   projects: [
-    {name: 'writer', testIgnore: ['site/**', 'settings.spec.mjs']},
-    {name: 'settings', testMatch: 'settings.spec.mjs', dependencies: ['writer'], workers: 1}
+    {name: 'chromium', testIgnore: ['site/**', 'settings.spec.mjs']},
+    {name: 'firefox', testMatch: everyBrowser, grepInvert: /@chromium/, use: {...devices['Desktop Firefox'], ...others}},
+    {name: 'webkit', testMatch: everyBrowser, grepInvert: /@chromium/, use: {...devices['Desktop Safari'], ...others}},
+    {name: 'settings', testMatch: 'settings.spec.mjs', dependencies: ['chromium', 'firefox', 'webkit'], workers: 1}
   ]
 });

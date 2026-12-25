@@ -1,14 +1,14 @@
-import {expect, test} from '@playwright/test';
-import {preview, signIn, siteUrl, tapEarly} from './helpers.mjs';
+import {expect} from '@playwright/test';
+import {preview, signIn, tapEarly, test} from './helpers.mjs';
 
 const PHONE = {width: 390, height: 844};
 const DESKTOP = {width: 1440, height: 900};
 
-test('the header has the site name, navigation, search and Sign in', async ({page}) => {
+test('the header has the site name, navigation, search and Sign in', async ({page, baseURL}) => {
   await page.setViewportSize(DESKTOP);
   await page.goto('/keep-a-notebook/');
   const header = page.getByRole('banner');
-  await expect(header.getByRole('link', {name: 'Marit Osei'})).toHaveAttribute('href', siteUrl);
+  await expect(header.getByRole('link', {name: 'Marit Osei'})).toHaveAttribute('href', baseURL);
   await expect(header.getByRole('link', {name: 'Essays'})).toBeVisible();
   await expect(header.getByRole('button', {name: 'Search this site'})).toBeVisible();
   await expect(header.getByRole('link', {name: 'Sign in'})).toBeVisible();
@@ -126,7 +126,8 @@ test('without scripts there is nothing that needs them', async ({browser}) => {
   await expect(page.locator('#site_menu').getByRole('link', {name: 'Sign in'})).toBeHidden();
 });
 
-test('headings take the same room before and after their font arrives', async ({browser}) => {
+// Unlike Safari, WebKit on Linux doesn't find a bold font by its name.
+test('headings take the same room before and after their font arrives', {tag: '@chromium'}, async ({browser}) => {
   // This runs where Arial's stand-in is installed and Georgia isn't, so it can only measure the headings.
   const sizes = [];
   for (const blocked of [false, true]) {
@@ -156,9 +157,9 @@ test('button text is readable on any accent color', async ({page}) => {
   // Green looks the brightest for its lightness, so it is the hardest one on a white page.
   for (const accent of ['#00ff00', '#ffe600', '#0a0a0a', '#808080', '#f5f5f5']) {
     await preview(page, {c: accent});
+    await page.goto('/');
     for (const colorScheme of ['light', 'dark']) {
       await page.emulateMedia({colorScheme});
-      await page.goto('/');
       const contrast = await page.locator('.foot .button').evaluate(button => {
         const canvas = document.createElement('canvas').getContext('2d');
         const luminance = color => {

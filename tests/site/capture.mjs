@@ -41,7 +41,6 @@ async function photograph(path, width, scheme, signIn) {
   const phone = width < 800;
   const where = `${path} at ${width}px, ${scheme}`;
   const context = await browser.newContext({
-    baseURL: job.url,
     viewport: {width, height: phone ? (width < 360 ? 640 : 844) : 900},
     colorScheme: scheme,
     ...(phone && {isMobile: true, hasTouch: true, deviceScaleFactor: 2, userAgent: devices['Pixel 7'].userAgent})
@@ -83,7 +82,7 @@ async function photograph(path, width, scheme, signIn) {
       await page.goto(signIn);
       if (!(await context.cookies()).some(cookie => cookie.name === 'ghost-members-ssr')) throw new Error('signing in the member did not work');
     }
-    const response = await page.goto(path);
+    const response = await page.goto(job.url + path);
     if (response.status() >= 400) console.log(`${where}: the page answered ${response.status()}`);
     const picture = async state => {
       await settleWhereItEnds(page, navigation, fail);

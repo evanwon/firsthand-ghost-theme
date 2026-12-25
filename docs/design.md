@@ -82,7 +82,7 @@ The site matches the reader's device until they choose otherwise. The choice is 
 - Headings and interface: Schibsted Grotesk.
 - Reading text: Literata, which was made for reading books on screens. It was chosen for comfort over a long article: open, even letters that don't call attention to themselves.
 
-Both have open licenses (SIL OFL) and are served from the theme, so no reader's browser contacts a font company. Font files are cut down to Latin and Latin Extended character sets and committed with the script that produced them. An English article that uses italics downloads at most 230 KB of fonts; Latin Extended files load only on pages that need them. Other alphabets use the system fonts.
+Both have open licenses (SIL OFL) and are served from the theme, so no reader's browser contacts a font company. Font files are cut down to Latin and Latin Extended character sets and committed with the script that produced them. An English article that uses italics downloads at most 230 KB of fonts; Latin Extended files load only on pages that need them. Other alphabets use the system fonts. Until the fonts arrive, a font of the device stands in, scaled so that lines break at the same words: Arial and Georgia on Windows, macOS and iOS, Roboto and Noto Serif on Android, Liberation on Linux.
 
 If the owner picks fonts in Ghost's own font settings, those replace both (`--gh-font-heading`, `--gh-font-body`).
 
@@ -230,7 +230,8 @@ Seven, so an owner can understand all of them in one visit. Ghost allows 20.
 - **Weight:** the theme's own CSS is at most 20 KB and its JavaScript at most 10 KB, both compressed. Ghost's own scripts are not counted.
 - **Stability:** layout shift under 0.1 on every page, including when the contents list is added. Ghost's announcement bar is not counted, because the theme can't know it is coming.
 - **Images:** responsive sizes from Ghost. Images in the article reserve their space. Ghost gives themes no dimensions for a feature image, but usually publishes them in the page's social sharing tags, so the theme can reserve the space from there. The introduction photo loads first; images further down load as needed.
-- **Printing:** an article prints as clean text with its images and footnotes.
+- **Printing:** an article prints as clean text with its images and footnotes, dark on white whatever the color scheme. Addresses of links aren't printed: Ghost adds to them, and they would be longer than the sentences they are in.
+- **Direction:** on a site in a language read from right to left, everything is mirrored except code. Words in another direction than the site's keep their own, and still start at the line.
 
 ## Testing
 

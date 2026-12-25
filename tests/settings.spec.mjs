@@ -1,11 +1,12 @@
 // Tests that save site settings, which every other test would notice: they run last, one at a time.
-import {expect, test} from '@playwright/test';
-import {ends, owner, preview, signIn, tapEarly} from './helpers.mjs';
+import {expect} from '@playwright/test';
+import {ends, owner, preview, signIn, sites, tapEarly, test, withClipboard} from './helpers.mjs';
 import {h2, lexical, p, paywall} from './site/lexical.mjs';
+import {crowded, cutOff} from './site/look.mjs';
 
 /** Saves settings for one test, and puts back what was there however the test ends. */
-async function withSettings(values, run) {
-  const admin = await owner();
+async function withSettings(values, run, site = 'writer') {
+  const admin = await owner(site);
   const {settings} = await admin.request('GET', 'settings/');
   const before = Object.fromEntries(settings.filter(({key}) => key in values).map(({key, value}) => [key, value]));
   try {
@@ -164,6 +165,53 @@ test('a site without posts says so', async ({page}) => {
   }
 });
 
+// Only what a new Ghost has, and less: no menu, description or cover, and no posts, whoever may sign up.
+test('a site with nothing on it is whole', {tag: '@new'}, async ({page}) => {
+  test.slow();
+  const admin = await owner('new');
+  const {posts: [post]} = await admin.request('GET', 'posts/');
+  const save = async status => {
+    const {posts: [{updated_at}]} = await admin.request('GET', `posts/${post.id}/`);
+    await admin.request('PUT', `posts/${post.id}/`, {posts: [{status, updated_at}]});
+  };
+  const pages = {'/': 'No posts yet.', '/about/': 'About', '/no-such-page/': 'This page doesn’t exist'};
+  await save('draft');
+  try {
+    for (const members_signup_access of ['all', 'invite', 'paid', 'none']) {
+      await withSettings({members_signup_access, navigation: [], secondary_navigation: [], description: '', cover_image: null}, async () => {
+        for (const [path, words] of Object.entries(pages)) {
+          await page.goto(sites.new.url + path);
+          await expect(page.locator('main')).toContainText(words);
+          await expect(page.getByRole('heading', {level: 1})).toHaveCount(1);
+          for (const width of [390, 1440]) {
+            await page.setViewportSize({width, height: 844});
+            const where = `${path} at ${width}px, sign-up: ${members_signup_access}`;
+            expect([...await page.evaluate(cutOff), ...await page.evaluate(crowded)], where).toEqual([]);
+            // Boxes with nothing in them, which would leave a gap.
+            expect(await page.locator('main, main *, footer *, header *').evaluateAll(all => all
+              .filter(element => element.checkVisibility() && !element.textContent.trim() && !element.closest('svg, .vh') && !element.matches('img, input, button, hr, br, [aria-label]') && !element.querySelector('img, input, svg') && element.offsetHeight)
+              .map(element => `${element.localName}.${element.className}`)), where).toEqual([]);
+          }
+        }
+      }, 'new');
+    }
+  } finally {
+    await save('published');
+  }
+});
+
+test('only a site in a language read from right to left is mirrored', {tag: '@new'}, async ({request}) => {
+  const direction = async locale => {
+    let found;
+    await withSettings({locale}, async () => {
+      found = (await (await request.get(`${sites.new.url}/`)).text()).match(/<html[^>]*>/)[0].match(/ dir="(.*?)"/)?.[1];
+    }, 'new');
+    return found;
+  };
+  for (const locale of ['ar', 'ar-EG', 'fa', 'fa-AF', 'he', 'he-IL', 'ur', 'ur-PK']) expect(await direction(locale), locale).toBe('rtl');
+  for (const locale of ['en', 'en-GB', 'de', 'zh', 'arn', 'fr', 'hu']) expect(await direction(locale), locale).toBeUndefined();
+});
+
 test('comments follow who may write them', ({page}) => withSettings({comments_enabled: 'paid'}, async () => {
   const comments = page.frameLocator('.comments-area iframe').first();
   await page.goto('/keep-a-notebook/');
@@ -179,7 +227,7 @@ test('without comments there is no heading for them', ({page}) => withSettings({
 }));
 
 test('Share works when Ghost has no window for it', ({page, context}) => withSettings({members_signup_access: 'none', donations_enabled: false, recommendations_enabled: false}, async () => {
-  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  await withClipboard(context);
   await page.addInitScript(() => Object.defineProperty(navigator, 'share', {value: undefined}));
   await page.goto('/keep-a-notebook/');
   await expect(page.locator('script[data-ghost]')).toHaveCount(0);

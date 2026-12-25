@@ -1,5 +1,5 @@
-import {expect, test} from '@playwright/test';
-import {ends, owner, preview, signIn} from './helpers.mjs';
+import {expect} from '@playwright/test';
+import {ends, owner, preview, signIn, test} from './helpers.mjs';
 import {aside, card, image, lexical, link, p, paywall, quote} from './site/lexical.mjs';
 
 const PHONE = {width: 390, height: 844};
@@ -99,10 +99,10 @@ test('without a page to show, the site’s description and cover introduce it', 
   try {
     for (const introPage of ['', '/intro/', 'no such page', 'it’s', "it's", '{{oops', draft.slug]) {
       await preview(page, {custom: {intro_page: introPage}});
+      expect((await page.goto('/')).status(), introPage).toBe(200);
       for (const size of [PHONE, DESKTOP]) {
         await page.setViewportSize(size);
         const where = `“${introPage}” at ${size.width}px`;
-        expect((await page.goto('/')).status(), where).toBe(200);
         await expect(headline(page), where).toHaveText(DESCRIPTION);
         await expect(photo(page), where).toHaveAttribute('src', /cover/);
         const {left, right, width, height} = await box(photo(page));
