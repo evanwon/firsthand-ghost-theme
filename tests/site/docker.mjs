@@ -42,7 +42,11 @@ export function exited(child) {
  * which is another one once `docker pull` has brought a newer image of the same name.
  */
 export async function ensureImage(image) {
-  const id = async () => (await docker(['image', 'inspect', '--format', '{{.Id}}', image], {stdio: ['ignore', 'pipe', 'ignore']}).stdout.setEncoding('utf8').toArray()).join('').trim();
+  const id = async () => {
+    const child = docker(['image', 'inspect', '--format', '{{.Id}}', image], {stdio: ['ignore', 'pipe', 'ignore']});
+    const [output] = await Promise.all([child.stdout.setEncoding('utf8').toArray(), exited(child)]);
+    return output.join('').trim();
+  };
   const here = await id();
   if (here) return here;
   if (await exited(docker(['pull', image], {stdio: 'inherit'})) !== 0) throw new Error(`Could not download ${image}`);
