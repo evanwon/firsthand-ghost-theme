@@ -73,7 +73,7 @@
 /* Words read in their own direction but still start at the line, on a site in either. Chrome knows only the prefixed value. */
 h1, h2, h3, h4, h5, h6, p, li, blockquote, td, th, figcaption, .nearby a { unicode-bidi: var(--bidi, plaintext); text-align: -webkit-match-parent; text-align: match-parent; }
 [dir=auto] { direction: inherit; }
-/* The first letter decides, except in Arabic or Hebrew on a site in it (partials/letters.hbs). */
+/* The first letter decides, except in Arabic or Hebrew on a site in it (partials/rtl.hbs). */
 :dir(rtl) [data-rtl] { --bidi: normal; direction: rtl; }
 /* Letters that join or fill a square can't be as close together. The first letter of a title (dir="auto") decides for its text too. */
 :is(:dir(rtl), :dir(rtl) [data-rtl], :lang(zh, ja, ko), :has(h1:dir(rtl)) > :is(.gh-content, .intro-content) *) {

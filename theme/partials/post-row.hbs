@@ -11,11 +11,11 @@
             <span>{{t "Paid members only"}}</span>
         {{/match}}
     </p>
-    <{{heading}} dir="auto"{{> "letters" text=title}}><a href="{{url}}">{{title}}</a></{{heading}}>
+    <{{heading}} dir="auto"{{> "rtl" text=title}}><a href="{{url}}">{{title}}</a></{{heading}}>
     {{!-- The writer's own summary in full, or else the first lines of the text. `dir` puts the “…” at the end of the words. --}}
     {{#if custom_excerpt}}
-        <p class="summary"{{> "letters" text=custom_excerpt}}>{{custom_excerpt}}</p>
+        <p class="summary"{{> "rtl" text=custom_excerpt}}>{{custom_excerpt}}</p>
     {{else if this.excerpt}}
-        <p class="summary start" dir="auto"{{> "letters" text=this.excerpt}}>{{excerpt}}</p>
+        <p class="summary start" dir="auto"{{> "rtl" text=this.excerpt}}>{{excerpt}}</p>
     {{/if}}
 </article>

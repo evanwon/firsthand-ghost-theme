@@ -5,14 +5,14 @@
             {{!-- On a desktop the writer and the contents are in the margin, beside the title. On a phone they follow it. --}}
             <header class="opening">
                 <div class="title">
-                    <h1 dir="auto"{{> "letters" text=title}}>{{title}}</h1>
-                    {{#if custom_excerpt}}<p class="summary"{{> "letters" text=custom_excerpt}}>{{custom_excerpt}}</p>{{/if}}
+                    <h1 dir="auto"{{> "rtl" text=title}}>{{title}}</h1>
+                    {{#if custom_excerpt}}<p class="summary"{{> "rtl" text=custom_excerpt}}>{{custom_excerpt}}</p>{{/if}}
                 </div>
                 {{> "writer"}}
                 {{#if @custom.show_contents}}{{> "contents"}}{{/if}}
             </header>
             {{#if feature_image}}{{> "feature-image"}}{{/if}}
-            <section class="gh-content"{{> "letters" text=title}}>
+            <section class="gh-content"{{> "rtl" text=title}}>
                 {{> "article-text"}}
             </section>
             {{#if @custom.show_contents}}{{> "contents-list"}}{{/if}}
@@ -34,8 +34,8 @@
             </section>
         {{/if}}
         <nav class="nearby" aria-label="{{t "More posts"}}">
-            {{#next_post}}<a href="{{url}}" rel="next" dir="auto"{{> "letters" text=title}}><span>{{t "Next post"}}</span> {{title}}</a>{{/next_post}}
-            {{#prev_post}}<a href="{{url}}" rel="prev" dir="auto"{{> "letters" text=title}}><span>{{t "Previous post"}}</span> {{title}}</a>{{/prev_post}}
+            {{#next_post}}<a href="{{url}}" rel="next" dir="auto"{{> "rtl" text=title}}><span>{{t "Next post"}}</span> {{title}}</a>{{/next_post}}
+            {{#prev_post}}<a href="{{url}}" rel="prev" dir="auto"{{> "rtl" text=title}}><span>{{t "Previous post"}}</span> {{title}}</a>{{/prev_post}}
         </nav>
     {{/post}}
 </main>
