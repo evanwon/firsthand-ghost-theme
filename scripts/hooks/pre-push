@@ -3,7 +3,8 @@
 // again (.github/workflows/check.yml). `npm ci` and the start of a Claude Code session turn this hook on.
 //
 // It checks the commit that is pushed, in a folder of its own, whatever is in the working folder and in the sites that
-// `npm run site` keeps. It doesn't check tags, deletions, or files that passed before or are on the remote already.
+// `npm run site` keeps. It doesn't check tags, deletions, or files that passed here before. What is on the remote may never have
+// been checked: Dependabot and GitHub's editor put it there without this hook.
 import {execFileSync, spawn} from 'node:child_process';
 import {createHash} from 'node:crypto';
 import {once} from 'node:events';
@@ -21,33 +22,34 @@ for (const name of git('rev-parse', '--local-env-vars').split('\n')) delete proc
 const [command, ...rest] = process.argv.slice(2);
 if (command === '--clean-later') cleanLater(...rest);
 else if (command === '--clean') await clean(...rest);
-else await main(command);
+else await main();
 
-async function main(remote) {
+async function main() {
   const passedFile = join(git('rev-parse', '--path-format=absolute', '--git-common-dir'), 'firsthand-passed');
-  const done = new Set([
-    ...existsSync(passedFile) ? readFileSync(passedFile, 'utf8').split('\n') : [],
-    ...git('for-each-ref', '--format=%(objectname)', `refs/remotes/${remote}/`).split('\n').filter(Boolean).map(contents)
-  ]);
+  const passed = new Set(existsSync(passedFile) ? readFileSync(passedFile, 'utf8').split('\n') : []);
 
   // A line for each thing that is pushed: its name here, its commit, its name there, and the commit there now.
   const lines = (await process.stdin.setEncoding('utf8').toArray()).join('').split('\n').filter(Boolean);
+  const approved = [];
   for (const [name, id, there] of lines.map(line => line.split(' '))) {
     if (/^0+$/.test(id) || !there.startsWith('refs/heads/')) continue;
     const commit = git('rev-parse', `${id}^{commit}`);
     const checked = contents(commit);
-    if (done.has(checked)) {
-      say(`nothing to check in ${commit.slice(0, 7)}: apart from docs, its files passed before or are on the remote already.`);
-      continue;
+    if (passed.has(checked)) {
+      say(`nothing to check in ${commit.slice(0, 7)}: apart from docs, its files passed here before.`);
+    } else {
+      if (!await check(commit)) return process.exitCode = 1;
+      appendFileSync(passedFile, `${checked}\n`);
+      passed.add(checked);
     }
-    if (!await check(commit)) return process.exitCode = 1;
-    appendFileSync(passedFile, `${checked}\n`);
-    done.add(checked);
-    // Over HTTPS, git looks the name up again when it sends, so a commit made meanwhile would go along unchecked.
-    if (git('rev-parse', `${name}^{commit}`) !== commit) {
-      say(`${name} has changed since. Push again to check that, too.`);
-      return process.exitCode = 1;
-    }
+    approved.push([name, commit]);
+  }
+
+  // Over HTTPS, git looks each name up again when it sends, so a commit made since would go along unchecked.
+  for (const [name, commit] of approved) {
+    if (git('rev-parse', `${name}^{commit}`) === commit) continue;
+    say(`${name} has changed since. Push again to check that, too.`);
+    process.exitCode = 1;
   }
 }
 
@@ -128,7 +130,10 @@ async function clean(folder, hook) {
       ended = true;
     }
   }
+  // Only this one. Pruning would also drop another worktree whose drive is unplugged. Twice, for one that is half made.
+  try {
+    git('worktree', 'remove', '--force', '--force', folder);
+  } catch {}
   // What was still running in the folder needs a moment to end.
   rmSync(folder, {recursive: true, force: true, maxRetries: 20, retryDelay: 250});
-  git('worktree', 'prune');
 }
