@@ -2,7 +2,8 @@
 <article class="row {{post_class}}">
     <p class="meta">
         <time datetime="{{date format="YYYY-MM-DD"}}">{{date format="D MMM YYYY"}}</time>
-        {{#if primary_tag}}<span>{{primary_tag.name}}</span>{{/if}}
+        {{!-- The first tag that isn't internal. `primary_tag` is empty when an internal one comes first. --}}
+        {{#foreach tags limit="1"}}<span>{{name}}</span>{{/foreach}}
         {{#match visibility "members"}}
             <span>{{t "Members only"}}</span>
         {{else match visibility "!=" "public"}}
@@ -10,10 +11,10 @@
         {{/match}}
     </p>
     <{{heading}}><a href="{{url}}">{{title}}</a></{{heading}}>
-    {{!-- The writer's own summary in full, or else the first lines of the text. --}}
+    {{!-- The writer's own summary in full, or else the first lines of the text. `dir` puts the “…” at the end of the words. --}}
     {{#if custom_excerpt}}
         <p class="summary">{{custom_excerpt}}</p>
     {{else if this.excerpt}}
-        <p class="summary start">{{excerpt}}</p>
+        <p class="summary start" dir="auto">{{excerpt}}</p>
     {{/if}}
 </article>

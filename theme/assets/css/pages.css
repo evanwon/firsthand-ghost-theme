@@ -1,5 +1,9 @@
 /* Firsthand: the introduction on the homepage, and lists of posts. */
 
+/* Words read in their own direction, so an Arabic title ends with its period on the left even on an English site.
+   They still start at the line, as `text-align: start` alone wouldn't. Chrome knows only the prefixed value. */
+.intro h1, .intro-content :is(p, h2, h3, h4, li, blockquote), .row :is(h2, h3), .summary { unicode-bidi: plaintext; text-align: -webkit-match-parent; text-align: match-parent; }
+
 /* Introduction ----------------------------------------------------------------------------------------- */
 
 .intro { display: grid; grid-template-columns: var(--cols); }
@@ -24,6 +28,9 @@
 /* What the owner writes on the intro page. Any card fits, because the column is as wide as text gets. */
 .intro-content { max-width: 40rem; margin-top: 14px; font: 400 1.1875rem/1.5 var(--serif); }
 .intro-content > * + * { margin-top: .9em; }
+/* The same distance in the larger type of a quote. */
+.intro-content > * + blockquote { margin-top: .7em; }
+.intro-content > * + .kg-blockquote-alt { margin-top: .56em; }
 .intro-content :is(h2, h3, h4) { font-family: var(--sans); line-height: 1.2; font-weight: 600; letter-spacing: -.018em; }
 .intro-content :is(ul, ol) { margin-bottom: 0; padding-inline-start: 1.2em; }
 .intro-content iframe { max-width: 100%; }
@@ -51,8 +58,8 @@
 .row { position: relative; display: grid; grid-template-columns: subgrid; }
 .row > * { grid-column: axis; }
 .row :is(h2, h3) { margin-top: 4px; font-size: 1.625rem; line-height: 1.16; font-weight: 600; letter-spacing: -.018em; }
-/* The margins keep the date and the summary in view when the keyboard reaches the title. */
-.row a { scroll-margin-block: 48px 96px; text-decoration: none; }
+/* The margins keep the date, the summary and the ring in view when the keyboard reaches the title. */
+.row a { scroll-margin-block: 5rem 10rem; text-decoration: none; }
 /* The link covers the row, and so does the ring that shows it has the keyboard's focus. */
 .row a::after { content: ""; position: absolute; inset-block: -12px; inset-inline: calc(var(--edge) - 12px) -12px; border-radius: 4px; }
 .row a:focus-visible { outline: 0; }
@@ -61,7 +68,7 @@
 .summary { margin-top: 8px; color: var(--soft); font: 400 1.0625rem/1.55 var(--serif); }
 .summary.start { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
 .more { display: flex; flex-wrap: wrap; gap: 0 24px; }
-.more a { padding-block: 12px; color: var(--accent); font-weight: 600; text-decoration: none; }
+.more a { scroll-margin-block: 24px; padding-block: 12px; color: var(--accent); font-weight: 600; text-decoration: none; }
 @media (hover: hover) {
   :is(.row, .more) a:hover { text-decoration: underline 1px; text-underline-offset: .18em; }
 }

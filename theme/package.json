@@ -41,14 +41,14 @@
       },
       "intro_page": {
         "type": "text",
-        "description": "The slug of the page that introduces you on the homepage",
+        "description": "The last part of your intro page's address, in lowercase and without slashes, such as intro",
         "group": "homepage"
       },
       "intro_image": {
         "type": "select",
         "options": ["Portrait", "Wide", "None"],
         "default": "Portrait",
-        "description": "How to show the intro page's feature image",
+        "description": "Show the intro page's image as a portrait, wide (for landscape pictures), or not at all",
         "group": "homepage"
       },
       "show_featured_posts": {

@@ -11,6 +11,8 @@ export const link = (value, url) => element('link', [text(value)], {url, rel: nu
 export const p = (...parts) => element('paragraph', inline(parts));
 export const h2 = value => element('extended-heading', [text(value)], {tag: 'h2'});
 export const quote = (...parts) => element('quote', inline(parts));
+/** Ghost's second style of quote. */
+export const aside = (...parts) => element('aside', inline(parts));
 export const ul = (...items) => element('list', items.map((item, index) => element('listitem', inline([item]), {value: index + 1})), {listType: 'bullet', tag: 'ul', start: 1});
 
 export const card = (type, fields) => ({type, version: 1, ...fields});

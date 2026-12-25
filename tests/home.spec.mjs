@@ -1,6 +1,6 @@
 import {expect, test} from '@playwright/test';
-import {owner, preview, signIn} from './helpers.mjs';
-import {card, image, lexical, link, p, paywall} from './site/lexical.mjs';
+import {ends, owner, preview, signIn} from './helpers.mjs';
+import {aside, card, image, lexical, link, p, paywall, quote} from './site/lexical.mjs';
 
 const PHONE = {width: 390, height: 844};
 const DESKTOP = {width: 1440, height: 900};
@@ -85,6 +85,13 @@ test('the photo comes first, in the size the screen needs', async ({page}) => {
   await page.setViewportSize(DESKTOP);
   await page.reload();
   expect(await photo(page).evaluate(image => image.decode().then(() => image.currentSrc))).toContain('/size/w640/');
+});
+
+test('on a sharp desktop screen the photo is large enough for a landscape picture', async ({browser}) => {
+  // The column is 392px wide, so 784 on this screen, but a 3:2 picture is enlarged to 1470 to fill its height.
+  const page = await (await browser.newContext({viewport: DESKTOP, deviceScaleFactor: 2})).newPage();
+  await page.goto('/');
+  expect(await photo(page).evaluate(image => image.decode().then(() => image.currentSrc))).toContain('/size/w1280/');
 });
 
 test('without a page to show, the site’s description and cover introduce it', async ({page}) => {
@@ -203,6 +210,64 @@ test('links and cards in the introduction work and stay in the text column', asy
   });
 });
 
+test('a wide table or a long line of code scrolls by itself, and the page doesn’t', async ({page}) => withPage({
+  title: 'Hello',
+  lexical: lexical([
+    card('html', {html: `<table><tr>${'<td>Departures</td>'.repeat(12)}</tr></table>`}),
+    card('codeblock', {code: 'departure '.repeat(40), language: 'js'})
+  ])
+}, async slug => {
+  await preview(page, {custom: {intro_page: slug}});
+  await page.setViewportSize({width: 320, height: 640});
+  await page.goto('/');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+  for (const name of ['table', 'pre']) {
+    const wide = page.locator(`.intro ${name}`);
+    expect(await wide.evaluate(element => (element.scrollLeft = 50, element.scrollLeft)), name).toBe(50);
+  }
+}));
+
+test('a quote doesn’t look like the writer’s own words, in the introduction or in an article', async ({page}) => {
+  const words = 'You have used the word “quiet” eleven times.';
+  const body = lexical([p('A friend read my first draft and wrote back:'), quote(words), aside(words)]);
+  await withPage({title: 'Hello', lexical: body}, async slug => {
+    await preview(page, {custom: {intro_page: slug}});
+    for (const path of ['/', `/${slug}/`]) {
+      for (const size of [PHONE, DESKTOP]) {
+        await page.setViewportSize(size);
+        await page.goto(path);
+        const text = page.locator('.intro-content, .gh-content');
+        const look = locator => locator.evaluate(element => {
+          const {fontStyle, fontSize, textAlign, paddingInlineStart} = getComputedStyle(element);
+          return {fontStyle, fontSize: parseFloat(fontSize), textAlign, paddingInlineStart, left: Math.round(element.getBoundingClientRect().left)};
+        });
+        const own = await look(text.locator('p'));
+        const quoted = await look(text.locator('blockquote').first());
+        const large = await look(text.locator('blockquote.kg-blockquote-alt'));
+        const where = `${path} at ${size.width}px`;
+        expect(own.fontStyle, where).toBe('normal');
+        for (const {fontStyle, textAlign, paddingInlineStart, left} of [quoted, large]) {
+          expect({fontStyle, textAlign, paddingInlineStart, left}, where).toEqual({fontStyle: 'italic', textAlign: own.textAlign, paddingInlineStart: '0px', left: own.left});
+        }
+        expect(quoted.fontSize / own.fontSize, where).toBeCloseTo(1.28, 1);
+        expect(large.fontSize, where).toBeGreaterThan(quoted.fontSize * 1.1);
+      }
+    }
+  });
+});
+
+test('words that read from right to left end on the left, and still start at the line', async ({page}) => withPage({
+  title: 'مرحبا، أنا ماريت.',
+  lexical: lexical([p('أكتب عن العمل والبيت.')])
+}, async slug => {
+  await preview(page, {custom: {intro_page: slug}});
+  for (const size of [PHONE, DESKTOP]) {
+    await page.setViewportSize(size);
+    await page.goto('/');
+    for (const part of [headline(page), page.locator('.intro-content p')]) expect(await ends(part)).toEqual({period: 'left', at: size === PHONE ? 20 : 432});
+  }
+}));
+
 test('the whole row opens the post', async ({page}) => {
   for (const size of [PHONE, DESKTOP]) {
     await page.setViewportSize(size);
@@ -238,6 +303,36 @@ test('the ring around a focused row surrounds all of it', async ({page}) => {
       expect(ring.right - right).toBeGreaterThanOrEqual(8);
       expect(top - ring.top).toBeGreaterThanOrEqual(8);
       expect(ring.bottom - bottom).toBeGreaterThanOrEqual(8);
+    }
+  }
+});
+
+test('the keyboard brings all of a row, or of the link after the rows, into view with its ring', async ({page}) => {
+  for (const [width, height] of [[320, 640], [390, 664], [1440, 900]]) {
+    await page.setViewportSize({width, height});
+    await page.goto('/');
+    const links = page.locator('main article a, main nav a');
+    await expect(links).toHaveCount(11);
+    const check = async () => {
+      const {name, top, bottom} = await page.evaluate(() => {
+        const link = document.activeElement;
+        const {top, bottom} = (link.closest('article') ?? link).getBoundingClientRect();
+        return {name: link.textContent, top, bottom};
+      });
+      // The ring is 12px outside a row and 5px outside a link.
+      const around = await page.evaluate(() => document.activeElement.closest('article') ? 14 : 5);
+      expect(top - around, `${name} at ${width}px`).toBeGreaterThanOrEqual(0);
+      expect(bottom + around, `${name} at ${width}px`).toBeLessThanOrEqual(height);
+    };
+    await links.first().focus();
+    for (let i = 1; i < 11; i++) {
+      await page.keyboard.press('Tab');
+      await check();
+    }
+    await expect(page.getByRole('link', {name: 'Older posts'})).toBeFocused();
+    for (let i = 1; i < 11; i++) {
+      await page.keyboard.press('Shift+Tab');
+      await check();
     }
   }
 });

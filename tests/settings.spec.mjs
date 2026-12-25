@@ -1,6 +1,6 @@
 // Tests that save site settings, which every other test would notice: they run last, one at a time.
 import {expect, test} from '@playwright/test';
-import {owner} from './helpers.mjs';
+import {ends, owner} from './helpers.mjs';
 import {lexical, p} from './site/lexical.mjs';
 
 /** Saves settings for one test, and puts back what was there however the test ends. */
@@ -109,6 +109,31 @@ test('the summary in a list is the writer’s own, or the first two lines of a p
       }));
       // Cut where the browser adds “…”, not where Ghost stops after 50 words.
       expect({lines: Math.round(lines), more}, `${width}px`).toEqual({lines: 2, more: true});
+    }
+  } finally {
+    for (const {id} of made) await admin.request('DELETE', `posts/${id}/`);
+  }
+});
+
+test('a row shows the first topic that readers may see, and reads from right to left where its words do', async ({page}) => {
+  const admin = await owner();
+  const made = [];
+  const post = async (title, tags, data) => made.push(await admin.post({title, status: 'published', tags: tags.map(name => ({name})), lexical: lexical([p('Words.')]), ...data}));
+  try {
+    await post('Internal first', ['#import', 'Reading', 'Life']);
+    await post('Only internal', ['#import']);
+    await post('الصبر والخبز.', [], {custom_excerpt: 'عن الخبز والعمل والبيت.'});
+    const row = title => page.locator('main article').filter({has: page.getByRole('link', {name: title})});
+    for (const [width, line] of [[390, 20], [1440, 432]]) {
+      await page.setViewportSize({width, height: 900});
+      await page.goto('/');
+      await expect(row('Internal first').locator('.meta span')).toHaveText(['Reading']);
+      await expect(row('Only internal').locator('.meta span')).toHaveCount(0);
+      const arabic = row('الصبر والخبز.');
+      for (const part of [arabic.locator('h2'), arabic.locator('.summary')]) expect(await ends(part)).toEqual({period: 'left', at: line});
+      // The tap area is as wide as in other rows, on the same sides.
+      const area = link => link.evaluate(element => getComputedStyle(element, '::after').left);
+      expect(await area(arabic.getByRole('link'))).toBe(await area(row('Internal first').getByRole('link')));
     }
   } finally {
     for (const {id} of made) await admin.request('DELETE', `posts/${id}/`);
