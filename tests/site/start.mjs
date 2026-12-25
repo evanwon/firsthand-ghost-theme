@@ -45,15 +45,15 @@ const ENTRYPOINT = [
 ].join('\n');
 
 /**
- * Starts a site from SITES on its own port or, if that is taken and `anyPort` is set, on another one. When it is `fast`, Ghost
- * keeps templates in memory, as on a real site, and doesn't notice when one changes. It then answers twice as fast.
+ * Starts a site from SITES on its own port or, when it is `own`, on a free one and under a name with this process's number, so
+ * that it can't get in the way of another. When it is `fast`, Ghost keeps templates in memory, as on a real site, and doesn't
+ * notice when one changes. It then answers twice as fast.
  */
-export async function startSite(name, {anyPort = false, fast = false} = {}) {
+export async function startSite(name, {own = false, fast = false} = {}) {
   const {port: usual, path = '', fixture = name} = SITES[name];
-  const taken = await answers(`http://localhost:${usual}`);
-  if (taken && !anyPort) throw new Error(`Something is already serving http://localhost:${usual}. Stop it first.`);
-  const port = taken ? await freePort() : usual;
-  const container = `firsthand-${name}${taken ? `-${port}` : ''}`;
+  if (!own && await answers(`http://localhost:${usual}`)) throw new Error(`Something is already serving http://localhost:${usual}. Stop it first.`);
+  const port = own ? await freePort() : usual;
+  const container = `firsthand-${name}${own ? `-${process.pid}` : ''}`;
   const url = `http://localhost:${port}${path}`;
   const apps = await ghostApps();
 
@@ -245,7 +245,7 @@ async function test(args) {
     if (!site) {
       // Leave a running site alone, even one that is out of date.
       console.log(running ? `The running ${name} site is out of date. Starting another one…` : `Starting the ${name} site…`);
-      site = await startSite(name, {anyPort: true, fast: true});
+      site = await startSite(name, {own: true, fast: true});
     }
     return [name, {url: site.url, ...site.credentials}];
   })));

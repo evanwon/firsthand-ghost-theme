@@ -418,15 +418,15 @@ test.describe('In this article', () => {
     await page.goto('/keep-a-notebook/');
     for (const size of [DESKTOP, {width: 800, height: 900}, PHONE]) {
       await page.setViewportSize(size);
+      // sections.js folds it when it hears of the new width, a moment after the page has it.
+      await expect(contents(page).getByRole('link').first()).toBeVisible({visible: size !== PHONE});
       const [list, writer, title, text] = await Promise.all([contents(page), page.locator('.writer'), page.locator('h1'), page.locator('.gh-content > p').first()].map(box));
       expect(list.top).toBeGreaterThanOrEqual(writer.bottom);
       expect(Math.round(list.left)).toBe(Math.round(writer.left));
       if (size === PHONE) {
         expect(list.bottom).toBeLessThan(text.top);
-        await expect(contents(page).getByRole('link').first()).toBeHidden();
       } else {
         expect(list.right).toBeLessThanOrEqual(title.left - 40);
-        await expect(contents(page).getByRole('link').first()).toBeVisible();
       }
     }
   });

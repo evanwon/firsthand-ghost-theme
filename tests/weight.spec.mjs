@@ -4,6 +4,8 @@ import {sites, test} from './helpers.mjs';
 import {PAGES} from './pages.mjs';
 
 test.use({standIns: true});
+// One after another, these would take longer than all the other tests.
+test.describe.configure({mode: 'parallel'});
 
 const KB = 1024;
 
@@ -52,8 +54,21 @@ const late = async route => {
   await route.fallback();
 };
 
+/** Goes through the page as a reader does, for what loads only near the window, and then until a second has passed without anything moving. */
+const toTheEnd = page => page.evaluate(async () => {
+  const wait = time => new Promise(done => setTimeout(done, time));
+  while (scrollY + innerHeight < document.documentElement.scrollHeight - 1) {
+    scrollBy({top: innerHeight * .8, behavior: 'instant'});
+    await wait(50);
+  }
+  const end = performance.now();
+  while (performance.now() - Math.max(window.last, end) < 1000) await wait(100);
+});
+
 for (const {name, site, path} of PAGES) {
   test(`little moves when fonts and images are late on ${name}`, {tag: `@${site}`}, async ({page}) => {
+    // Two visits for each device, to the end of the page.
+    test.slow();
     await page.route(/\.woff2|\/content\/images\//, late);
     // Ghost's bar pushes the page down, and the theme can't know that it is coming.
     await page.route('**/announcementBar.js', route => route.fulfill({contentType: 'text/javascript', body: ''}));
@@ -66,10 +81,14 @@ for (const {name, site, path} of PAGES) {
     });
     await page.addInitScript(() => {
       window.shift = 0;
-      new PerformanceObserver(list => list.getEntries().forEach(({value}) => window.shift += value)).observe({type: 'layout-shift', buffered: true});
+      window.last = 0;
+      new PerformanceObserver(list => list.getEntries().forEach(({value}) => {
+        window.shift += value;
+        window.last = performance.now();
+      })).observe({type: 'layout-shift', buffered: true});
     });
-    // A word of sixty letters is cut at another letter in another font.
-    const most = path === '/one-word/' ? .1 : .05;
+    // The design's limit is .1. Arabic with Latin words in it, and a word of sixty letters, can need another line in another font.
+    const most = site === 'difficult' ? .1 : .05;
     // Other than on the writer's site, the difference isn't the fonts.
     for (const device of site === 'writer' ? Object.keys(DEVICES) : ['Linux']) {
       fonts = DEVICES[device];
@@ -77,7 +96,7 @@ for (const {name, site, path} of PAGES) {
         await page.setViewportSize({width, height: 900});
         await page.goto(sites[site].url + path, {waitUntil: 'load'});
         await page.evaluate(() => document.fonts.ready);
-        await page.waitForTimeout(100);
+        await toTheEnd(page);
         expect.soft(await page.evaluate(() => window.shift), `${device}, ${width}px`).toBeLessThan(most);
       }
     }
