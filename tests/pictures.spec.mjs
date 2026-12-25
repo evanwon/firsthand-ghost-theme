@@ -23,20 +23,20 @@ const PAGES = {
 };
 
 const PHONE = {viewport: {width: 390, height: 844}, hasTouch: true};
-// The whole page once. Its first two screens show what is different in dark and on a desktop, except for the cards, which come later.
+// Every page is whole on a phone in light. In the other looks only these are, and of the rest the first two screens.
+const WHOLE = ['article', 'cards'];
 const LOOKS = {
-  '390-light': {whole: true, use: {...PHONE, colorScheme: 'light'}},
+  '390-light': {all: true, use: {...PHONE, colorScheme: 'light'}},
   '390-dark': {use: {...PHONE, colorScheme: 'dark'}},
   '1440-light': {use: {viewport: {width: 1440, height: 900}, colorScheme: 'light'}}
 };
 // Chromium draws the rest of a longer picture (over 16384px) a little differently each time.
 const LONGEST = 8000;
 
-for (const [look, {whole, use}] of Object.entries(LOOKS)) {
+for (const [look, {all, use}] of Object.entries(LOOKS)) {
   test.describe(look, () => {
     test.use(use);
     for (const [name, [site, path]] of Object.entries(PAGES)) {
-      if (name === 'cards' && !whole) continue;
       test(name, {tag: `@${site}`}, async ({page}) => {
         await page.goto(sites[site].url + path);
         await page.addStyleTag({content: `
@@ -62,11 +62,12 @@ for (const [look, {whole, use}] of Object.entries(LOOKS)) {
           return Math.floor(document.documentElement.getBoundingClientRect().height);
         });
         const {width, height: screen} = use.viewport;
-        const end = whole ? height : Math.min(height, 2 * screen);
+        const end = all || WHOLE.includes(name) ? height : Math.min(height, 2 * screen);
         for (let y = 0, part = 1; y < end; y += LONGEST, part++) {
           const file = `${name}-${look}${part > 1 ? `-${part}` : ''}.png`;
           await expect.soft(page, `The page no longer looks like tests/pictures/${file}. The pictures named below show the difference. If it is meant, run \`npm run pictures\` and commit what changed there.`)
-            // Edges of images can come out a few shades (of 255) lighter or darker from one time to the next.
+            // Edges of images can come out a few shades lighter or darker from one time to the next. So a color that changes by
+            // 5 shades of 255 or fewer isn't noticed, even across a whole page.
             .toHaveScreenshot(file, {fullPage: true, clip: {x: 0, y, width, height: Math.min(LONGEST, end - y)}, threshold: .02});
         }
       });
