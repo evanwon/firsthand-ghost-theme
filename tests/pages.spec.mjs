@@ -239,7 +239,7 @@ test.describe('an author', () => {
     expect((await lines(main(page))).slice(0, 2)).toEqual(['Marit Osei', 'Older posts']);
     await expect(headline(page)).toHaveText('Marit Osei');
     await expect(main(page).locator('img, .facts, .intro')).toHaveCount(0);
-    await expect(page.locator('.row')).toHaveCount(2);
+    await expect(page.locator('.row')).toHaveCount(4);
     await page.getByRole('link', {name: 'Newer posts'}).click();
     await expect(page).toHaveURL(/\/author\/marit\/$/);
   });

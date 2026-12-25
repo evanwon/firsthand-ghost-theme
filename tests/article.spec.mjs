@@ -323,8 +323,8 @@ test('the next and previous posts', async ({page}) => {
   await page.locator('.nearby a').click();
   await expect(page).toHaveURL(/\/ferry-timetable\/$/);
   await expect(page.locator('.nearby a')).toHaveText([/Next post\s*Keep a notebook/, /Previous post\s*Soup/]);
-  await page.goto('/sections/');
-  await expect(page.locator('.nearby a')).toHaveText([/Next post\s*I moved my desk/]);
+  await page.goto('/code/');
+  await expect(page.locator('.nearby a')).toHaveText([/Next post\s*Tea, with corrections/]);
 });
 
 test.describe('Share', () => {

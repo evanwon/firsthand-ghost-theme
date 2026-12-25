@@ -1,9 +1,9 @@
-// The demo writer, Marit Osei, who is fictional: an introduction, thirteen posts (which fill two pages), a free member,
+// The demo writer, Marit Osei, who is fictional: an introduction, fifteen posts (which fill two pages), a free member,
 // a member with paid access, and comments. Two posts have a guest: one is by two people, and one by somebody without a
 // photo. Two posts are featured, two topics have a description, one of them an image, and there are seven recommendations.
 // Dates are fixed so that pictures of the site don't change from day to day.
 import {join} from 'node:path';
-import {card, h2, image, italic, lexical, link, p, paywall, quote, ul} from '../lexical.mjs';
+import {card, code, h2, image, italic, lexical, link, p, paywall, quote, ul} from '../lexical.mjs';
 
 const picture = name => join(import.meta.dirname, 'images', `${name}.jpg`);
 const BIO = 'Marit writes essays about work, home, and paying closer attention to both.';
@@ -277,9 +277,75 @@ function posts({notebook, stack, shelf, stapled, cover, marit, ines, jonas}) {
         p('A week later there was already something new in the drawer: a second index, in my sister’s hand, of what I had missed.'),
         card('markdown', {markdown: '## Notes\n\nHers are better. She found the lamp.'})
       ]
+    },
+    {
+      // Two Markdown cards with notes, which Ghost numbers from 1 in each. One note is cited twice, one is long, and
+      // one cites another.
+      slug: 'footnotes',
+      title: 'Tea, with corrections',
+      custom_excerpt: 'My family has opinions about this one, so I have put them at the bottom.',
+      date: '2026-06-25',
+      tags: ['Life'],
+      body: [
+        p('Everyone in my family makes tea the same way, and everyone is sure that the others don’t.'),
+        card('markdown', {markdown: TEA}),
+        h2('My sister replies'),
+        p('She read a draft of this, and sent it back with more ink on it than there was to begin with.'),
+        card('markdown', {markdown: REPLY}),
+        p('I have left all of it in. It was easier than winning.')
+      ]
+    },
+    {
+      // Code in Ghost's code card, with a caption and without, and in a Markdown card.
+      slug: 'code',
+      title: 'A very small program that waters the plants',
+      custom_excerpt: 'It is eleven lines long, and four of them are wrong.',
+      date: '2026-06-11',
+      tags: ['Making'],
+      body: [
+        p('The plants on the landing die every August, because I am away and they are ', code('null'), ' and void. So I wrote this.'),
+        card('codeblock', {code: WATER, language: 'js', caption: 'The whole of it. The pump is a real pump.'}),
+        p('It runs once a day, from one line:'),
+        card('codeblock', {code: 'node water.js', language: 'sh'}),
+        card('markdown', {markdown: 'This is what it wrote while I was away:\n\n```\nMonday     basil, fern\nTuesday    fern\nWednesday  fern, fern, fern\n```\n\nI have asked the fern about it.'})
+      ]
     }
   ];
 }
+
+const TEA = `The pot is warmed first.[^pot] Then the leaves, one spoon for each person and one for the pot,[^spoon] and then water that has only just stopped boiling. Nobody touches it for four minutes. My grandmother timed this with a song, and [the song](https://example.com/song) is four minutes and ten seconds long, which explains a good deal about her tea.[^spoon]
+
+Milk goes in last, and I won’t be taking questions.[^milk][^cups]
+
+[^pot]: With water from the kettle, which you then throw away. This is the step people skip.
+
+[^spoon]: The pot does not drink tea. I have raised this.
+
+[^milk]: There are two schools, and I was brought up in both.
+
+    The first says that milk protects the cup from the heat. My aunt has [a book](https://example.com/book) that proves it, and has offered to lend it to me since 1998.
+
+    The second says that you can’t know how much milk you want until you have seen the tea.
+
+[^cups]: Mugs, in practice.`;
+
+const REPLY = `It was never four minutes.[^1] The song has a second verse, and she always sang it.[^2]
+
+[^1]: It was six, and you could stand the spoon up in it. My brother agrees.[^2]
+
+[^2]: Badly.`;
+
+const WATER = `import {pump} from './pump.js';
+
+const plants = [
+  {name: 'basil', days: 1},
+  {name: 'fern', days: 1, note: 'the fern says every day, and the fern has been known to exaggerate'},
+  {name: 'cactus', days: 30}
+];
+
+for (const {name, days} of plants) {
+  if (new Date().getDate() % days === 0) await pump(name);
+}`;
 
 function notebookEssay({notebook, stack, stapled}) {
   return [
