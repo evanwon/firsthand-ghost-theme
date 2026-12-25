@@ -13,8 +13,7 @@ import {docker, ensureImage, exited, hostPath, playwright, remove, removeAll, ro
 import {connect} from './ghost.mjs';
 
 const GHOST_IMAGE = process.env.GHOST_IMAGE || 'ghost:6.85.0-bookworm';
-// The pre-push hook, which works in a folder of its own, shares the one of the folder it was started from.
-const CACHE = process.env.FIRSTHAND_CACHE || join(root, 'node_modules/.cache');
+const CACHE = join(root, 'node_modules/.cache');
 
 export const SITES = {
   // Marit Osei, a fictional writer with some of everything.

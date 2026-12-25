@@ -1,139 +1,25 @@
-#!/usr/bin/env node
-// Runs before every push, and refuses it when Ghost's theme validator or a test fails. GitHub Actions doesn't check a push
-// again (.github/workflows/check.yml). `npm ci` and the start of a Claude Code session turn this hook on.
-//
-// It checks the commit that is pushed, in a folder of its own, whatever is in the working folder and in the sites that
-// `npm run site` keeps. It doesn't check tags, deletions, or files that passed here before. What is on the remote may never have
-// been checked: Dependabot and GitHub's editor put it there without this hook.
-import {execFileSync, spawn} from 'node:child_process';
-import {createHash} from 'node:crypto';
-import {once} from 'node:events';
-import {appendFileSync, cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync} from 'node:fs';
-import {tmpdir} from 'node:os';
-import {join} from 'node:path';
-import {setTimeout} from 'node:timers/promises';
+#!/usr/bin/env bash
+# Runs before every push, and refuses it when Ghost's theme validator finds something in the theme that is pushed. It takes
+# seconds. GitHub runs every test on the pull request (.github/workflows/check.yml). `npm ci` and the start of a Claude Code
+# session turn this hook on.
+set -euo pipefail
 
-const git = (...args) => execFileSync('git', args, {encoding: 'utf8', maxBuffer: 1e9, windowsHide: true}).trim();
-const say = text => console.error(`pre-push: ${text}`);
+folder=$(mktemp -d)
+trap 'rm -rf "$folder"' EXIT
 
-// Git tells a hook which repository it is in, which the commands here would take for the one in the folder of its own.
-for (const name of git('rev-parse', '--local-env-vars').split('\n')) delete process.env[name];
-
-const [command, ...rest] = process.argv.slice(2);
-if (command === '--clean-later') cleanLater(...rest);
-else if (command === '--clean') await clean(...rest);
-else await main();
-
-async function main() {
-  const passedFile = join(git('rev-parse', '--path-format=absolute', '--git-common-dir'), 'firsthand-passed');
-  const passed = new Set(existsSync(passedFile) ? readFileSync(passedFile, 'utf8').split('\n') : []);
-
-  // A line for each thing that is pushed: its name here, its commit, its name there, and the commit there now.
-  const lines = (await process.stdin.setEncoding('utf8').toArray()).join('').split('\n').filter(Boolean);
-  const approved = [];
-  for (const [name, id, there] of lines.map(line => line.split(' '))) {
-    if (/^0+$/.test(id) || !there.startsWith('refs/heads/')) continue;
-    const commit = git('rev-parse', `${id}^{commit}`);
-    const checked = contents(commit);
-    if (passed.has(checked)) {
-      say(`nothing to check in ${commit.slice(0, 7)}: apart from docs, its files passed here before.`);
-    } else {
-      if (!await check(commit)) return process.exitCode = 1;
-      appendFileSync(passedFile, `${checked}\n`);
-      passed.add(checked);
-    }
-    approved.push([name, commit]);
-  }
-
-  // Over HTTPS, git looks each name up again when it sends, so a commit made since would go along unchecked.
-  for (const [name, commit] of approved) {
-    if (git('rev-parse', `${name}^{commit}`) === commit) continue;
-    say(`${name} has changed since. Push again to check that, too.`);
-    process.exitCode = 1;
-  }
-}
-
-/** Stands for all files of a commit but those that only people read. */
-function contents(commit) {
-  const files = git('ls-tree', '-r', '--full-tree', commit).split('\n').filter(line => !/\t(docs\/.*\.md|README\.md)$/.test(line));
-  return createHash('sha256').update(files.join('\n')).digest('hex');
-}
-
-async function check(commit) {
-  const start = Date.now();
-  const time = () => {
-    const seconds = Math.round((Date.now() - start) / 1000);
-    return `${Math.floor(seconds / 60)} min ${seconds % 60} s`;
-  };
-  say(`checking ${commit.slice(0, 7)} with Ghost's validator and every test, which takes about 4 minutes…`);
-
-  const folder = mkdtempSync(join(tmpdir(), 'firsthand-push-'));
-  // Another process removes the folder when this one ends, so that Ctrl+C or a kill leaves nothing behind either.
-  execFileSync(process.execPath, [import.meta.filename, '--clean-later', folder, String(process.pid)], {windowsHide: true});
-
-  git('worktree', 'add', '--quiet', '--detach', folder, commit);
-  const failure =
-    await failed(folder, 'npm ci --prefer-offline --no-audit --no-fund', [], {shell: true}) ??
-    await failed(folder, process.execPath, ['scripts/lint-theme.mjs']) ??
-    await failed(folder, process.execPath, ['tests/site/start.mjs', 'test']);
-  if (failure === null) {
-    say(`passed in ${time()}.`);
-    return true;
-  }
-
-  // As `npm test` does, this replaces what an earlier run left there.
-  rmSync('test-results', {recursive: true, force: true});
-  mkdirSync('test-results');
-  if (existsSync(join(folder, 'test-results'))) cpSync(join(folder, 'test-results'), 'test-results', {recursive: true});
-  writeFileSync('test-results/pre-push.log', failure);
-  console.error(gist(failure));
-  say(`refused after ${time()}: ${commit.slice(0, 7)} fails. The whole output is test-results/pre-push.log here, beside the files it names.`);
-  return false;
-}
-
-/** Runs a command in the folder. Returns null if it succeeded, and otherwise what it said. */
-async function failed(folder, command, args, options) {
-  const child = spawn(command, args, {
-    cwd: folder,
-    // With CI set, a forgotten `test.only` fails. GHOST_IMAGE would test another Ghost.
-    env: {...process.env, CI: 'true', GHOST_IMAGE: undefined, FIRSTHAND_CACHE: join(process.cwd(), 'node_modules/.cache')},
-    stdio: ['ignore', 'pipe', 'pipe'],
-    ...options
-  });
-  let output = '';
-  for (const stream of [child.stdout, child.stderr]) stream.setEncoding('utf8').on('data', text => output += text);
-  const [code] = await once(child, 'close');
-  return code === 0 ? null : output || `${command} ended with ${code}`;
-}
-
-/** What matters most: the first of the tests that failed and a list of all, or else the last lines. */
-function gist(output) {
-  const lines = output.split('\n');
-  const first = lines.findIndex(line => /^ +1\) \[/.test(line));
-  const list = lines.findIndex(line => /^ +\d+ failed$/.test(line));
-  if (first < 0) return lines.slice(-40).join('\n');
-  return (list < first + 80 ? lines.slice(first) : [...lines.slice(first, first + 80), '…', ...lines.slice(list)]).join('\n');
-}
-
-/** Leaves the cleaning to a process whose parent is gone, so that whoever kills the hook and all under it doesn't find it. */
-function cleanLater(folder, hook) {
-  spawn(process.execPath, [import.meta.filename, '--clean', folder, hook], {detached: true, stdio: 'ignore'}).unref();
-}
-
-/** Waits for the hook to end, and then removes its folder. */
-async function clean(folder, hook) {
-  for (let ended = false; !ended;) {
-    await setTimeout(250);
-    try {
-      process.kill(hook, 0);
-    } catch {
-      ended = true;
-    }
-  }
-  // Only this one. Pruning would also drop another worktree whose drive is unplugged. Twice, for one that is half made.
-  try {
-    git('worktree', 'remove', '--force', '--force', folder);
-  } catch {}
-  // What was still running in the folder needs a moment to end.
-  rmSync(folder, {recursive: true, force: true, maxRetries: 20, retryDelay: 250});
-}
+# A line for each thing that is pushed: its name here, its commit, its name there, and the commit there now.
+while read -r _ commit there _; do
+  # Not deletions, nor tags.
+  if [[ $commit =~ ^0+$ || $there != refs/heads/* ]]; then continue; fi
+  if [ ! -d node_modules/gscan ]; then
+    echo "pre-push: Ghost's validator isn't installed in this folder. Run npm ci, and push again." >&2
+    exit 1
+  fi
+  # The commit, whatever is in the working folder.
+  mkdir "$folder/$commit" 2>/dev/null || continue
+  git archive "$commit" theme | tar -x -C "$folder/$commit"
+  if ! node scripts/lint-theme.mjs "$folder/$commit/theme" < /dev/null >&2; then
+    echo "pre-push: refused, because the theme in ${commit:0:7} fails Ghost's validator." >&2
+    exit 1
+  fi
+done

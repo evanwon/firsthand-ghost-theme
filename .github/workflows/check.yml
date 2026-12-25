@@ -1,7 +1,7 @@
 # Checks every pull request, which can't be merged until this passes, and every Monday whether the theme still works on the
 # newest Ghost and passes the newest gscan. That run says nothing when it passes, and writes an issue when it fails. Started
-# by hand, it is the Monday run, on any Ghost image. The owner's pushes to main were checked by the pre-push hook
-# (scripts/hooks/pre-push), and aren't checked again.
+# by hand, it is the Monday run, on any Ghost image. Everything reaches main through a pull request, so main isn't checked
+# again after a merge.
 #
 # A pull request can come from anyone, and this runs its code. So the event has to stay `pull_request`, which gives a fork
 # no secrets and a token that can only read. `pull_request_target` would give it both.
@@ -37,16 +37,30 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          # A pull request is checked as main will be after the merge. The step below compares that with main as it is.
+          fetch-depth: 2
+      # The check is required, so it has to run and pass for these too.
+      - name: See if only docs change, which no test reads
+        id: changes
+        if: github.event_name == 'pull_request'
+        run: |
+          changed=$(git diff --name-only --no-renames HEAD^1 HEAD)
+          echo "$changed"
+          grep -qvE '^(docs/.*|[^/]+)\.md$' <<< "$changed" || echo "only-docs=true" >> "$GITHUB_OUTPUT"
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        if: steps.changes.outputs.only-docs != 'true'
         with:
           node-version: 24
       - run: npm ci
+        if: steps.changes.outputs.only-docs != 'true'
       - name: Take the newest gscan that is a week old
         if: github.event_name != 'pull_request'
         run: npm install --no-save --min-release-age=7 gscan@latest
       - run: npm run lint:theme
+        if: steps.changes.outputs.only-docs != 'true'
       # Less than the job has, so that the pictures of what failed are kept when the tests hang.
       - run: npm test
+        if: steps.changes.outputs.only-docs != 'true'
         timeout-minutes: 45
       - name: Keep the pictures of what failed
         if: failure()
