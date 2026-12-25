@@ -12,7 +12,7 @@
                 {{#if @custom.show_contents}}{{> "contents"}}{{/if}}
             </header>
             {{#if feature_image}}{{> "feature-image"}}{{/if}}
-            <section class="gh-content"{{> "letters" text=html}}>
+            <section class="gh-content"{{> "letters" text=title}}>
                 {{> "article-text"}}
             </section>
             {{#if @custom.show_contents}}{{> "contents-list"}}{{/if}}

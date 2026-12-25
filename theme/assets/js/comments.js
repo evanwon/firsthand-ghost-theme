@@ -7,7 +7,7 @@ function makeRoom() {
   if (heading.querySelector('script')) return;
   const comments = Number(heading.querySelector('.count')?.textContent ?? 0);
   // The box to write in, and a windowful of comments.
-  area.style.setProperty('--room', `${230 + 160 * Math.min(comments, 5)}px`);
+  area.style.setProperty('--room', `${260 + 160 * Math.min(comments, 5)}px`);
 }
 new MutationObserver(makeRoom).observe(heading, {childList: true});
 makeRoom();

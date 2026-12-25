@@ -3,7 +3,7 @@
 
 /* Fonts */
 
-/* Stand-ins on the device until the fonts load, scaled so that lines break at the same words. scripts/fonts.py --fallback prints values to start from, by the widths of letters alone. Every Windows, macOS and iOS has Arial and Georgia, Android has Roboto and Noto Serif, and most of Linux has Liberation. Hebrew and Arabic (from U+590) are for system-ui. */
+/* Stand-ins on the device until the fonts load, scaled so that lines break at the same words. scripts/fonts.py --fallback prints values to start from. Windows, macOS and iOS have Arial and Georgia, Android Roboto and Noto Serif, Linux Liberation. Hebrew and Arabic (from U+590) are for system-ui. */
 @font-face { font-family: "Sans fallback"; font-weight: 400 500; src: local("Arial"), local("ArialMT"), local("Liberation Sans"); size-adjust: 104.6%; ascent-override: 93.4%; descent-override: 24.6%; line-gap-override: 0%; unicode-range: U+0-58F, U+2000-2BFF; }
 @font-face { font-family: "Sans fallback"; font-weight: 600 800; src: local("Arial Bold"), local("Arial-BoldMT"), local("Liberation Sans Bold"); size-adjust: 99.8%; ascent-override: 97.8%; descent-override: 25.8%; line-gap-override: 0%; unicode-range: U+0-58F, U+2000-2BFF; }
 @font-face { font-family: "Sans fallback Android"; font-weight: 400 500; src: local("Roboto"); size-adjust: 104.9%; ascent-override: 93.1%; descent-override: 24.6%; line-gap-override: 0%; }
@@ -72,12 +72,11 @@
 
 /* Words read in their own direction but still start at the line, on a site in either. Chrome knows only the prefixed value. */
 h1, h2, h3, h4, h5, h6, p, li, blockquote, td, th, figcaption, .nearby a { unicode-bidi: var(--bidi, plaintext); text-align: -webkit-match-parent; text-align: match-parent; }
-/* The box itself stays as it is. */
 [dir=auto] { direction: inherit; }
 /* The first letter decides, except in Arabic or Hebrew on a site in it (partials/letters.hbs). */
 :dir(rtl) [data-rtl] { --bidi: normal; direction: rtl; }
-/* Letters that join or fill a square can't be as close together. Titles have dir="auto", for one that isn't in the site's language. */
-:is(:dir(rtl), :dir(rtl) [data-rtl], :lang(zh, ja, ko)) {
+/* Letters that join or fill a square can't be as close together. The first letter of a title (dir="auto") decides for its text too. */
+:is(:dir(rtl), :dir(rtl) [data-rtl], :lang(zh, ja, ko), :has(h1:dir(rtl)) > :is(.gh-content, .intro-content) *) {
   letter-spacing: 0 !important;
   &:is(h1, h2, h3, h4, h5, h6, .picks a, .nearby a) { line-height: 1.35 !important; }
 }

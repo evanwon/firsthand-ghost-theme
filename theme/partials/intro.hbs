@@ -12,7 +12,7 @@ text. Ghost runs the first `else` when no published page has that slug, and the 
             {{/if}}
             <div class="intro-text">
                 <h1 dir="auto"{{> "letters" text=title}}>{{title}}</h1>
-                {{#if access}}{{#if html}}<div class="intro-content"{{> "letters" text=html}}>{{content}}</div>{{/if}}{{/if}}
+                {{#if access}}{{#if html}}<div class="intro-content"{{> "letters" text=title}}>{{content}}</div>{{/if}}{{/if}}
                 {{> "subscribe" id="intro-email"}}
             </div>
         </section>

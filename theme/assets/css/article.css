@@ -13,8 +13,8 @@
   :is(ul, ol):not([class]) { padding-inline-start: 1.2em; }
   li + li, li > :is(ul, ol) { margin-top: .35em; }
   li > p + p, li > :is(pre, .code) { margin-top: .6em; }
-  /* These scripts have no italics. */
-  blockquote:is(:dir(rtl), :lang(zh, ja, ko)) { font-style: normal !important; }
+  /* These scripts have no italics. Under a title in one, neither has the text. */
+  blockquote:is(:dir(rtl), :lang(zh, ja, ko), :has(h1:dir(rtl)) > * > *) { font-style: normal !important; }
   :is(code, pre) { font-family: ui-monospace, Menlo, Consolas, monospace; direction: ltr; unicode-bidi: isolate; text-align: left; }
   :not(pre) > code { padding: .15em .35em; border-radius: 3px; background: var(--fill); font-size: .875em; }
   pre { padding: 18px; border-radius: 4px; background: var(--fill); font-size: .9375rem; line-height: 1.55; font-style: normal; }
@@ -100,23 +100,22 @@ main > :is(article, .opening) { display: flow-root; padding-top: 28px; }
 
 /* Links to sections */
 
-/* Roughly where a heading's first baseline is. The words in the margin stand on it. */
+/* About where a heading's first baseline is, for the words in the margin. */
 @property --baseline { syntax: "<length>"; inherits: true; initial-value: 0px; }
 
 .gh-content > :is(h1, h2, h3, h4, h5, h6) { --baseline: calc(.5lh + .35em); position: relative; scroll-margin-top: 28px; }
 .gh-content .section-link { text-decoration: none; }
-/* As high as a finger. */
 .section-link { padding-block: calc((45px - 1lh) / 2); }
 .section-link:not(:empty) { display: block; unicode-bidi: inherit; margin-block: calc((1lh - 45px) / 2); }
-/* The invisible character keeps the icon on the last word's line. The drawing has room around it because Safari paints what the mask doesn't cover. */
+/* The invisible character keeps the icon on the last word's line. The drawing has room around it, for Safari. */
 .section-link::after { content: "\2060" / ""; padding-inline-start: 1.44em; background: var(--soft); mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-12 -10 48 40' fill='none' stroke='%23000' stroke-width='2.25' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10 13.5a4.5 4.5 0 0 0 6.6.4l3-3a4.5 4.5 0 0 0-6.4-6.4l-1.5 1.5M14 10.5a4.5 4.5 0 0 0-6.6-.4l-3 3a4.5 4.5 0 0 0 6.4 6.4l1.5-1.5'/%3E%3C/svg%3E") 0 0 / 100% 100%; }
 .arrived .section-link::after { background: var(--accent); }
-/* "Link copied", above the heading. Right under another heading it is at the other end, past that one's words. */
+/* "Link copied", above the heading. Right under another, it is at the other end. */
 .section-link::before { position: absolute; inset-block-end: calc(100% + 4px); inset-inline-start: 0; background: var(--bg); color: var(--accent); font-size: .9375rem; line-height: 1.3; font-weight: 400; letter-spacing: 0; }
 .section-link[data-said]::before { content: attr(data-hint) / ""; }
 :is(h1, h2, h3, h4, h5, h6) + * > .section-link::before { inset-inline: auto 0; }
 
-/* With a mouse, "Copy link" in the margin. The clear border joins it to the heading for the mouse, and is narrower beside the contents (9.5rem). The words for a failed copy are too long for the margin. */
+/* With a mouse, "Copy link" in the margin. A clear border joins it to the heading, narrower beside the contents (9.5rem). The words for a failed copy are too long for the margin. */
 @media (min-width: 800px) and (hover: hover) {
   .section-link { padding-block: 0; }
   .section-link:not(:empty) { margin-block: 0; }
@@ -163,9 +162,8 @@ main > :is(article, .opening) { display: flow-root; padding-top: 28px; }
 .footnote-item.arrived::before { inset-inline-start: calc(-1.75em - 6px); }
 /* Not every accent is readable on the highlight. */
 .arrived::marker, .gh-content .footnote-ref a.arrived, .gh-content .arrived :is(.footnote-ref a, .footnote-backref) { color: var(--ink); }
-/* Room for a word in place of Ghost's arrow, and for a finger. */
+/* In place of Ghost's arrow. */
 .footnote-backref { display: inline-block; min-width: 2.25em; padding-block: 10px; margin-block: -10px; color: var(--accent); font-weight: 600; text-decoration: none; }
-/* Under a note that ends with a list or code. */
 .footnote-item > .footnote-backref { margin-top: 0; }
 @media (hover: hover) {
   :is(.gh-content, .intro-content) :is(.footnote-ref a, .footnote-backref):hover { text-decoration: underline 1px; text-underline-offset: .18em; }
@@ -173,11 +171,10 @@ main > :is(article, .opening) { display: flow-root; padding-top: 28px; }
 
 /* Code */
 
-/* The button is above the code on a phone, beside it on a desktop. A clear border keeps its room until code.js adds it. */
+/* The button is above the code on a phone, beside it on a desktop, never over it. A clear border keeps its room. */
 @media (scripting: enabled) {
   .gh-content pre:has(> code) { padding-top: 8px; border: solid transparent; border-width: 44px 0 0; }
 }
-/* Side by side, so the button never covers the code. */
 .code { direction: ltr; display: flex; flex-direction: column-reverse; border-radius: 4px; background: var(--fill); font-size: .9375rem; }
 .gh-content .code > pre { flex: 1; min-width: 0; border: 0; }
 .code button { flex: none; align-self: flex-end; min-height: 44px; padding: 0 18px; border: 0; background: none; color: var(--soft); font: 400 .9375rem/1.4 var(--sans); white-space: nowrap; }
@@ -214,13 +211,12 @@ main > :is(article, .opening) { display: flow-root; padding-top: 28px; }
   & > a { width: auto; }
   /* Its own width, so that its room is there before it is. */
   & img { width: revert-layer; }
-  /* Ghost makes up a size for a drawing without one, so it is as wide as other images. */
+  /* Ghost makes up a size for a drawing without one. */
   & img[src*=".svg"] { width: auto; }
   & > a:has([src*=".svg"]) { width: 100%; }
   figcaption { flex: 1 0 100%; }
 }
 
-/* The room above the text is enough. */
 .gh-content > .kg-card:first-child { margin-top: 0; }
 
 /* Ghost's script sets the widths in a row. Without it they are equal. */
@@ -230,7 +226,7 @@ main > :is(article, .opening) { display: flow-root; padding-top: 28px; }
 
 /* Images full screen */
 
-/* images.js puts a button over each image, for the keyboard and screen readers. The mouse and fingers go through it. The ring is inside, where a phone has room, and has two colors, to show on any image. */
+/* images.js puts a button over each image, for the keyboard and screen readers. The mouse and fingers go through it. The ring is inside, for phones, in two colors, to show on any image. */
 :has(> .zoom) { position: relative; anchor-scope: --image; }
 :has(> .zoom) img { anchor-name: --image; cursor: zoom-in; -webkit-tap-highlight-color: transparent; }
 .zoom { position: absolute; position-anchor: --image; inset: anchor(top) anchor(right) anchor(bottom) anchor(left); padding: 0; border: 0; background: none; pointer-events: none; }
@@ -264,9 +260,9 @@ main > :is(article, .opening) { display: flow-root; padding-top: 28px; }
 /* After the text */
 
 .gh-content > .gate { margin-top: 2.2em; margin-inline: 0; padding: 36px var(--edge); background: var(--fill); font: 400 1rem/1.5 var(--sans); }
-/* Where the title would start, on a page without one. */
+/* On a page without a title. */
 .vh + .gh-content > .gate:first-child { margin-top: 0; }
-.gate h2 { margin-bottom: 18px; font-size: 1.625rem; line-height: 1.18; font-weight: 600; letter-spacing: -.018em; }
+:is(.gate, .comments) h2 { margin-bottom: 18px; font-size: 1.625rem; line-height: 1.18; font-weight: 600; letter-spacing: -.018em; }
 .gate p { margin-top: 10px; color: var(--soft); }
 .gate p a { display: inline-block; padding-block: 10px; color: var(--ink); text-decoration: underline 2px var(--accent); text-underline-offset: .18em; }
 
@@ -275,16 +271,19 @@ main > :is(article, .opening) { display: flow-root; padding-top: 28px; }
 .author { margin-top: 40px; }
 :is(.tags, .author) + .author { margin-top: 20px; }
 .author h2 { font-size: 1.25rem; line-height: 1.3; font-weight: 600; letter-spacing: -.01em; }
-/* Tall enough for a finger. */
 .author a { display: inline-block; padding-block: calc((44px - 1lh) / 2); margin-block: calc((1lh - 44px) / 2); text-decoration: none; }
 .author p { margin-top: 4px; color: var(--soft); font: 400 1.0625rem/1.55 var(--serif); }
 
 .comments { margin-top: 64px; }
-.comments h2 { margin-bottom: 18px; font-size: 1.625rem; line-height: 1.18; font-weight: 600; letter-spacing: -.018em; }
 .count { color: var(--soft); font-weight: 400; }
 /* comments.js sets about the room that the comments will need. */
 .comments-area:not(.there) { min-height: var(--room, 400px); }
-/* Browsers put white behind a frame with another scheme than the page. The comments draw their own dark. */
+/* What follows would move in view of readers who come straight here. It waits for the number of comments, which takes the place of a script, or three seconds. */
+@media (scripting: enabled) {
+  body:has(.comments h2 script) :is(.nearby, .foot) { animation: wait 3s step-end; }
+}
+@keyframes wait { from { visibility: hidden; } }
+/* Browsers put white behind a frame with another scheme than the page. */
 .comments iframe { display: block; color-scheme: light; }
 
 .nearby { margin-top: 48px; }
@@ -348,7 +347,7 @@ main > :is(article, .opening) { display: flow-root; padding-top: 28px; }
   .gh-content > .kg-width-full:where(.kg-image-card, .kg-video-card, .kg-signup-card, .kg-header-card) { clear: both; margin-inline-start: 0; }
   .gh-content > .kg-width-full figcaption { margin-inline: var(--axis) var(--end); }
 
-  /* The caption is in the margin, level with the bottom of its image. Beside the author there is no room, and it wraps. `--image` is a little under the image's width, which grows to fill. */
+  /* The caption is in the margin, level with the bottom of its image. Beside the author it wraps. `--image` is a little under the image's width, which grows to fill. */
   .feature, .kg-width-wide { --image: calc(100vw - var(--axis) - 60px); }
   :is(.kg-image-card, .kg-video-card):not(.kg-width-wide) { --image: calc(min(40rem, 100vw - var(--axis) - var(--edge)) - 60px); }
   .feature:has(figcaption), .gh-content > .kg-gallery-card:has(figcaption), .gh-content > :is(.kg-image-card, .kg-video-card):is(.kg-width-wide, .kg-video-card, :has([srcset])):not(.kg-width-full):has(figcaption) {
@@ -375,9 +374,9 @@ main > :is(article, .opening) { display: flow-root; padding-top: 28px; }
 
 /* Print */
 
-/* The words, images, captions and notes, dark on white. The addresses of links are left out: Ghost makes them long. */
+/* Dark on white. The addresses of links are left out: Ghost makes them long. */
 @media print {
-  /* Browsers leave backgrounds out to save ink, and white words on one would be lost. */
+  /* Browsers leave backgrounds out, and white words on one would be lost. */
   :root { --edge: 0px; color-scheme: light !important; font-size: 10pt; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   body { display: block; }
   body > :not(main), .share, .opening .contents, .signup, .button, .gate p, .more, .tags, .author, .comments, .nearby, .recs, .viewer, .zoom, .code button, .footnote-backref, .gh-content iframe { display: none !important; }
@@ -385,7 +384,17 @@ main > :is(article, .opening) { display: flow-root; padding-top: 28px; }
   main > :is(article, .opening), .intro { padding-top: 0; }
   p, li { orphans: 3; widows: 3; }
   h1, h2, h3, h4, h5, h6 { break-after: avoid; }
-  figure, .kg-gallery-row, .writer, .footnote-item, blockquote, tr { break-inside: avoid; }
+  figure, .kg-gallery-row, .writer, .footnote-item, .row, blockquote, tr { break-inside: avoid; }
+  :is(.gh-content, .intro-content) {
+    /* Marks would be off the paper. */
+    :is(ul, ol):not([class]) { padding-inline-start: 1.8em; }
+    /* No wider than the paper. While all columns fit, a least width keeps short words whole beside a long text. */
+    table { display: table; }
+    :is(td, th) { min-width: 6.5em; overflow-wrap: anywhere; }
+    table:has(td:nth-child(7)) :is(td, th) { padding-inline-end: 8px; font-size: .75rem; }
+    table:has(td:nth-child(11)) :is(td, th) { min-width: 0; }
+  }
+  .gh-content > .gate { padding: 20px; }
   :is(.gh-content > .kg-image-card, .feature, .kg-nft-card) img { width: auto; max-height: 13cm; }
   :is(.gh-content, .intro-content) pre { overflow: visible; padding-block: 12px; border: 0; white-space: pre-wrap; }
 }

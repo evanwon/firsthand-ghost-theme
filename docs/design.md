@@ -231,7 +231,7 @@ Seven, so an owner can understand all of them in one visit. Ghost allows 20.
 - **Stability:** layout shift under 0.1 on every page, including when the contents list is added. Ghost's announcement bar is not counted, because the theme can't know it is coming.
 - **Images:** responsive sizes from Ghost. Images in the article reserve their space. Ghost gives themes no dimensions for a feature image, but usually publishes them in the page's social sharing tags, so the theme can reserve the space from there. The introduction photo loads first; images further down load as needed.
 - **Printing:** an article prints as clean text with its images and footnotes, dark on white whatever the color scheme. Addresses of links aren't printed: Ghost adds to them, and they would be longer than the sentences they are in.
-- **Direction:** on a site in a language read from right to left, everything is mirrored except code. Words in another direction than the site's keep their own, and still start at the line.
+- **Direction:** on a site in a language read from right to left, everything is mirrored except code. Words in another direction than the site's keep their own, and still start at the line. An article's title decides which direction its text has.
 
 ## Testing
 

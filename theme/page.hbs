@@ -10,9 +10,9 @@
                 {{#if feature_image}}{{> "feature-image"}}{{/if}}
             {{else}}
                 {{!-- Hidden by the page's own setting. The page still needs a name for screen readers. --}}
-                <h1 class="vh">{{title}}</h1>
+                <h1 class="vh" dir="auto">{{title}}</h1>
             {{/match}}
-            <section class="gh-content"{{> "letters" text=html}}>
+            <section class="gh-content"{{> "letters" text=title}}>
                 {{> "article-text"}}
             </section>
             {{> "status"}}

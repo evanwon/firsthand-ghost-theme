@@ -108,3 +108,7 @@ main > .intro-photo { margin-top: 32px; }
   .picks a { font-size: 1.3125rem; }
   .picks ul, .recommendation:first-child { margin-top: 0; }
 }
+
+@media print {
+  .intro-photo { width: auto !important; max-height: 6cm !important; }
+}

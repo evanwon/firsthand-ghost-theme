@@ -320,6 +320,19 @@ test('an article in Arabic ends its lines on the left, and still starts at the l
   }
 }));
 
+test('Arabic and Hebrew have no slanted quotes or tightened headings, and English with a word of either keeps them', async ({page}) => {
+  const looks = {};
+  for (const [language, title, words] of [
+    ['English', 'The Arabic word سلام', 'It means peace'], ['Arabic', 'الصبر والخبز', 'الخبز لا ينتظر أحدا'], ['Hebrew', 'לחם ושלום', 'הלחם לא מחכה']
+  ]) {
+    await withArticle({title, lexical: lexical([p(words), h2(words), quote(words)])}, async path => {
+      await page.goto(path);
+      looks[language] = await page.locator('.gh-content > :is(h2, blockquote)').evaluateAll(all => all.map(element => getComputedStyle(element)).map(({letterSpacing, fontStyle}) => [parseFloat(letterSpacing) < 0, fontStyle]));
+    });
+  }
+  expect(looks).toEqual({English: [[true, 'normal'], [false, 'italic']], Arabic: [[false, 'normal'], [false, 'normal']], Hebrew: [[false, 'normal'], [false, 'normal']]});
+});
+
 test.describe(() => {
   // /cards/ has a Transistor card.
   test.use({standIns: true});

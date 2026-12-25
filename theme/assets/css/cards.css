@@ -6,12 +6,10 @@
 
   /* What cards share */
 
-  /* A box, its title, its details, and a button. */
   &:is(.kg-audio-card, .kg-toggle-card), a:is(.kg-bookmark-container, .kg-file-card-container, .kg-nft-card-container), .kg-product-card-container, .kg-transistor-placeholder { max-width: none; border: 0; border-radius: 4px; background: var(--fill); color: var(--ink); box-shadow: none; font: 400 .9375rem/1.45 var(--sans); }
   &:is(.kg-callout-card, .kg-cta-card), .kg-audio-thumbnail, .kg-cta-image-container img { border-radius: 4px; }
   :is(.kg-bookmark-title, .kg-file-card-title, .kg-audio-title, .kg-toggle-heading-text, .kg-nft-title, .kg-product-card-title, .kg-transistor-title) { margin: 0; color: inherit; font: 600 1.0625rem/1.3 var(--sans); }
   :is(.kg-bookmark-description, .kg-bookmark-metadata > span, .kg-file-card-caption, .kg-file-card-filename, .kg-file-card-filesize, .kg-audio-current-time, .kg-audio-time, .kg-video-current-time, .kg-video-time, .kg-nft-creator, .kg-nft-description, .kg-transistor-description, .kg-cta-sponsor-label, .kg-cta-sponsor-label > *, .kg-product-card-description :is(p, ul, ol)) { color: var(--soft); font: 400 .9375rem/1.45 var(--sans); opacity: 1; }
-  /* In their own direction, as base.css has it for other text. */
   :is(.kg-callout-text, .kg-toggle-heading-text, [class$=-title], [class$=-description], .kg-file-card-caption, .kg-file-card-filename, .kg-file-card-filesize) { unicode-bidi: var(--bidi, plaintext); text-align: -webkit-match-parent; text-align: match-parent; }
   a:is(.kg-btn, .kg-cta-button, .kg-product-card-button, .kg-header-card-button), button.kg-signup-card-button { height: auto; min-height: 44px; max-width: 100%; padding: 8px 20px; border-radius: 4px; font: 600 1rem/1.2 var(--sans); letter-spacing: 0; white-space: normal; }
   /* Ghost's white can't be read on a light accent. The second class wins over Ghost's header. */
@@ -22,7 +20,6 @@
 
   &.kg-callout-card { padding: 18px; font: 400 1rem/1.5 var(--sans); }
   &:is(.kg-callout-card-grey, .kg-cta-bg-grey) { background: var(--fill); }
-  /* White means no box. */
   &.kg-callout-card-white { padding: 0; }
   &.kg-callout-card-accent a { color: inherit; text-decoration-color: currentColor; }
   .kg-callout-emoji { padding-inline: 0 12px; font-size: 1.125rem; line-height: 1.5rem; }
@@ -78,7 +75,6 @@
     & button { bottom: 0; justify-content: center; min-width: 44px; min-height: 44px; padding: 0; color: inherit; font: 600 .9375rem/1 var(--sans); }
     & button svg { fill: currentColor; }
     & button:focus-visible { outline-offset: -6px; }
-    /* The drawing lines up with the title above it. */
     & :is(.kg-audio-play-icon, .kg-audio-pause-icon, .kg-video-play-icon, .kg-video-pause-icon) { margin-inline-start: -15px; }
     & :is(span, div) { width: auto; min-width: 0; padding-inline: 4px 0; font-variant-numeric: tabular-nums; }
     & input { height: 44px; }
@@ -97,7 +93,6 @@
   .kg-video-container { height: auto; padding: 0 !important; }
   .kg-video-container video { position: static; height: auto; }
   .kg-video-player-container:has(:focus-visible) { opacity: 1 !important; }
-  /* Its button is gone for the keyboard too. */
   .kg-video-overlay.kg-video-hide-animated { visibility: hidden; transition-property: opacity, visibility; }
   @media (pointer: coarse) {
     /* A phone has buttons for these. */
@@ -106,7 +101,6 @@
 
   /* From other sites */
 
-  /* Only in old posts. */
   &.kg-nft-card { align-items: stretch; }
   .kg-nft-image { border-radius: 4px 4px 0 0; }
   .kg-nft-creator span { color: inherit; font-weight: inherit; }
@@ -114,7 +108,6 @@
   /* Drawn for a white page, on Ghost's server. */
   .kg-nft-opensea-logo { display: none; }
 
-  /* Ghost's editor shows this in place of the podcasts. */
   .kg-transistor-icon { border-radius: 4px; background: var(--accent); color: var(--on-accent); }
 
   /* Call to action */
@@ -188,7 +181,6 @@
   .kg-signup-card-success { height: auto; min-height: 52px; font-size: 1.125rem; }
   .kg-signup-card-error { position: static; width: 100%; margin-top: 12px; }
   .kg-signup-card-disclaimer { font-size: .9375rem; line-height: 1.45; }
-  /* From old posts. */
   &.kg-header-card:not(.kg-v2) { padding-inline: var(--edge); }
   &.kg-style-image::before { background: rgb(0 0 0 / .4); }
 
@@ -206,7 +198,7 @@
 
 @media print {
   .kg-card.kg-card.kg-card {
-    break-inside: avoid;
+    &:not(.kg-toggle-card) { break-inside: avoid; }
     .kg-header-card-text { padding-inline: 20px !important; }
     .kg-product-card-image { justify-self: start; width: 5cm; }
     &:is(.kg-signup-card, .kg-button-card), a:is(.kg-cta-button, .kg-product-card-button, .kg-header-card-button), .kg-audio-player, .kg-video-player, .kg-video-overlay, .kg-toggle-card-icon, .kg-file-card-icon { display: none !important; }

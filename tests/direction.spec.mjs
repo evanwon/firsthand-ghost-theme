@@ -1,7 +1,8 @@
 // A site in Arabic, mirrored, with words and a whole article in English on it. How single Arabic words and articles look on
 // a site in English is with the pages they are on; the settings tests have which languages are mirrored.
 import {expect} from '@playwright/test';
-import {ends, fingers, sites, test} from './helpers.mjs';
+import {ends, fingers, sites, test, withArticle} from './helpers.mjs';
+import {h2, lexical, link, p, ul} from './site/lexical.mjs';
 
 const PHONE = {width: 390, height: 844};
 const DESKTOP = {width: 1440, height: 900};
@@ -52,6 +53,44 @@ test('code reads from the left, and an article in English does too but keeps to 
     expect((await ends(page.locator('.gh-content > p').filter({hasText: 'Plain words'}))).period).toBe('right');
   }
 });
+
+// The title decides for the text under it.
+const MIXED = [
+  ['An article in English with a word in Arabic', 'What we call bread', 'right', [
+    p('I bake on Fridays.'), p('The Arabic word سلام means peace.'), h2('What خبز is.'), ul('First item.', 'The word خبز again.'), p('It ends with ', link('a link', 'https://example.com'), ' and a period.')
+  ]],
+  ...[['', 'الخبز في بيتنا'], [', and its title', 'Sourdough، أو الخبز في بيتنا'], [', and none of the commonest letters in its title', 'خبز']].map(([more, title]) => [
+    `An article in Arabic with paragraphs that start with a Latin name${more}`, title, 'left', [
+      p('أخبز يوم الجمعة.'), p('Sourdough كلمة تعلمتها متأخرة.'), h2('Walking إلى الفرن.'), ul('الأول.', 'Tartine كتاب عن الخبز.')
+    ]
+  ])
+];
+for (const [name, title, side, content] of MIXED) {
+  test(name, {tag: '@difficult'}, async ({page}) => withArticle({title, lexical: lexical(content)}, async path => {
+    for (const size of [PHONE, DESKTOP]) {
+      await page.setViewportSize(size);
+      await page.goto(path);
+      for (const block of await page.locator('.gh-content > :is(p, h2), .gh-content li').all()) {
+        // The final period can be in a later part of the paragraph than its first letter.
+        const {words, period, right} = await block.evaluate(element => {
+          const all = [];
+          const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
+          while (walker.nextNode()) for (let at = 0; at < walker.currentNode.length; at++) all.push([walker.currentNode, at]);
+          const place = ([text, at]) => {
+            const range = document.createRange();
+            range.setStart(text, at);
+            range.setEnd(text, at + 1);
+            return range.getBoundingClientRect();
+          };
+          return {words: element.textContent, period: place(all.at(-1)).left < place(all[0]).left ? 'left' : 'right', right: Math.max(...all.map(letter => place(letter).right))};
+        });
+        expect(period, words).toBe(side);
+        // Still at the line, or as far from it as a list's marks and the icon after a heading take.
+        expect(LINE[size.width] - right, words).toBeLessThan(40);
+      }
+    }
+  }, 'difficult'));
+}
 
 test('the header is mirrored, and the menu opens with its rows on the right', {tag: '@difficult'}, async ({page}) => {
   await page.setViewportSize(PHONE);

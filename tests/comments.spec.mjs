@@ -106,3 +106,32 @@ for (const member of [null, 'free@example.com']) {
     });
   }
 }
+
+test('little moves for a reader who comes straight to the comments, and what follows them shows without their number too', async ({page}) => {
+  await page.addInitScript(() => {
+    window.shift = 0;
+    new PerformanceObserver(list => list.getEntries().forEach(({value}) => window.shift += value)).observe({type: 'layout-shift', buffered: true});
+  });
+  const slow = async route => {
+    await new Promise(done => setTimeout(done, 1500));
+    await route.continue();
+  };
+  await page.route('**/members/api/comments/**', slow);
+  for (const size of [{width: 390, height: 844}, {width: 1440, height: 900}]) {
+    await page.setViewportSize(size);
+    // Three comments, and none. Ghost's emails link to this address.
+    for (const path of ['/keep-a-notebook/', '/soup/']) {
+      await page.goto('about:blank');
+      await page.goto(`${path}#ghost-comments-root`);
+      await expect(page.locator('.comments-area')).toHaveClass(/there/, {timeout: 20_000});
+      await page.waitForTimeout(500);
+      expect(await page.evaluate(() => window.shift), `${path} at ${size.width}px`).toBeLessThan(.1);
+      await expect(page.locator('.foot')).toBeVisible();
+    }
+  }
+  await page.unroute('**/members/api/comments/**', slow);
+  await page.route('**/members/api/comments/**', route => route.abort());
+  await page.goto('/keep-a-notebook/');
+  await expect(page.locator('.foot')).toBeVisible();
+  await expect(page.locator('.nearby')).toBeVisible();
+});

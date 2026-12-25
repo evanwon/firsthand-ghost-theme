@@ -53,8 +53,8 @@ export async function preview(page, {custom, ...settings}, site = writers()) {
  * Makes an article for one test, and gives `run` its address. It is a draft, which readers see only at that address,
  * so lists and "previous post" links that other tests look at don't change.
  */
-export async function withArticle(data, run) {
-  const admin = await owner();
+export async function withArticle(data, run, site) {
+  const admin = await owner(site);
   const {id, url} = await admin.post({title: 'An article', published_at: '2020-01-01T12:00:00.000Z', ...data, status: 'draft'});
   try {
     await run(new URL(url).pathname);
