@@ -10,7 +10,7 @@
 
 **Spec:** `docs/design.md` in the new repository (copied in Task 1 from `docs/superpowers/specs/2026-12-24-firsthand-theme-design.md` in Solo). The spec holds every color, size and behavior; tasks below name the section to follow rather than repeat it.
 
-**Mockup:** `docs/mockup/` in the new repository (a copy of the approved online mockup, without Evan's own photo and text). It is the visual reference and a source of working CSS. Its `[data-take]`, `[data-font]`, `[data-open]`, `[data-accent]`, `.sample` and `.yours` rules only drive the preview: carry over the rules for take `large`, font `literata`, and drop the selectors. Task 13 deletes the folder.
+**Mockup:** Task 13 deleted `docs/mockup/`, which the tasks before it refer to. From Task 14 on, the visual reference is the running theme and `tests/pictures/`.
 
 ## Global Constraints
 
@@ -34,7 +34,7 @@ Evan's requirement, and part of every task that changes what a reader sees. Pass
 1. **Run the real thing.** Start the theme in Ghost with representative content: the writer fixture, plus the hardest content the task touches (long titles, no photo, no image, many items). Never judge from the code, the mockup or a static page.
 2. **Use it.** Do what a reader would do: open the menu, tap the heading, switch to dark, submit the form, go back. Capture the state after each action as well as before.
 3. **Look at the pictures.** Capture 390px and 1440px in light and dark, plus 320px and 800px where layout changes, and open every picture with the Read tool at a size where text is readable. A contact sheet too small to read doesn't count.
-4. **Compare with intent.** Put each picture beside the mockup and the spec section, and write down what differs. Check alignment to the line, spacing, wrapping, cropping, contrast, and anything that looks unplanned. Fix it or explain why it is right.
+4. **Compare with intent.** Put each picture beside the one in `tests/pictures/` and the spec section, and write down what differs. Check alignment to the line, spacing, wrapping, cropping, contrast, and anything that looks unplanned. Fix it or explain why it is right.
 5. **Show the evidence.** Save pictures to the git-ignored `shots/task-N/` and list in the report each picture, what it shows, and what was found and fixed.
 
 The task's reviewer repeats steps 1 to 4 with pictures they take themselves, and rejects a task whose report has none. The session running the plan looks at the pictures too before starting the next task.
@@ -76,7 +76,7 @@ tests/
   pictures/                  committed reference pictures
 scripts/                     fonts.py, hooks/pre-push, session-brief.sh
 .github/                     workflows, dependabot.yml
-docs/design.md  docs/plan.md  docs/mockup/
+docs/design.md  docs/plan.md
 ```
 
 ---

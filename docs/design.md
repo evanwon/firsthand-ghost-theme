@@ -2,7 +2,7 @@
 
 Status: approved by Evan.
 
-Working mockup: https://claude.ai/artifact/58ExGiBRjjuFvrB2h1d7Gi. Where the mockup and this document differ, this document wins. Searches of the web, Ghost's theme directory, GitHub and WordPress.org found no other theme called Firsthand. The name should be final before the first upload, because Ghost stores a theme's settings under its name and a rename loses them.
+Searches of the web, Ghost's theme directory, GitHub and WordPress.org found no other theme called Firsthand. The name should be final before the first upload, because Ghost stores a theme's settings under its name and a rename loses them.
 
 ## What this is and why
 
@@ -239,7 +239,7 @@ Tests run against a real local Ghost at the version the theme supports, loaded w
 
 **Fixture sites**
 
-- The fictional writer from the mockup, with portrait.
+- A fictional writer, Marit Osei, with a portrait.
 - An empty new Ghost site with no theme settings changed.
 - A difficult site: long name, nine navigation items, no images, yellow accent, very long titles, right-to-left text.
 - One article containing every editor card, one with many footnotes and headings, one for each access level.
@@ -289,4 +289,4 @@ The job that holds the Ghost key runs no npm packages. Keeping the key where onl
 
 - How the margin avoids overlaps, how layout shift is avoided, and how files are organized.
 - How the local Ghost is run. Docker is available inside WSL on this computer.
-- Exact styling of what the mockup doesn't show, within the rules above: image zoom, code copy buttons, the video, header, NFT and Transistor cards, the server error page, the upgrade message for paid posts, and right-to-left pages. Evan sees renders of these before the first release. Comments are drawn by Ghost, so the mockup only approximates them.
+- Exact styling, within the rules above, of image zoom, code copy buttons, the video, header, NFT and Transistor cards, the server error page, the upgrade message for paid posts, and right-to-left pages. Evan sees renders of these before the first release. Ghost draws the comments itself.
