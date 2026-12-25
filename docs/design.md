@@ -271,15 +271,15 @@ The riskiest parts come first, in a real local Ghost, so a wrong assumption show
 - **Every push:** the repository's pre-push hook runs all the checks locally and turns itself on when the project is installed.
 - **Weekly in GitHub Actions:** the same checks, except the pictures, run against the newest Ghost and newest gscan. This is what catches Ghost changing underneath the theme. A failure opens a GitHub issue; a pass is silent.
 - **Dependencies:** Dependabot updates test tools and Actions, 7 days after a release at the earliest. The existing auto-merge workflow merges the npm packages; Actions wait for a person. Neither is ever part of the live theme.
-- **Releases:** merging a change to the theme's files into `main` puts it live a few minutes later. The pull request shows before and after pictures of what changed, so merging is the approval. The release validates the theme once more, uploads only the theme files, activates them and tags the version. Changes outside the theme's files, such as test tools, release nothing.
-- **Going back:** the release workflow can be run by hand for any earlier version.
+- **Releases:** merging a change to the theme's files into `main` puts it live a few minutes later. The pull request shows before and after pictures of what changed, so merging is the approval. The release validates the theme once more, uploads only the theme files and tags the version. Ghost puts the upload live at once when Firsthand is the active theme, and otherwise only installs it. Changes outside the theme's files, such as test tools, release nothing.
+- **Going back:** the release workflow can be run by hand for any earlier version, which goes live again under the number it had.
 - **Before launch:** automatic releases stay off until the first release, which is started by hand.
 
 ## Moving evanw.com to Firsthand
 
 1. Test the theme locally against an export of the site's content, which Evan makes in Ghost Admin, plus a copy of the site's images, which that export leaves out. Both stay on this computer and out of the repository.
-2. Turn off the Deploy workflow in the Solo repository first. It activates the Solo theme on every change to `main`, so a later push there would replace Firsthand on the live site.
-3. Write the introduction page in Ghost, then run the first Firsthand release, which uploads and activates it. Evan approves this step when it happens.
+2. Turn off the Deploy workflow in the Solo repository, so that the Solo theme that stays installed for step 5 doesn't change. While Firsthand is active, a later push there can't replace it, because Ghost doesn't activate an upload of another theme.
+3. Write the introduction page in Ghost, then run the first Firsthand release, which installs it, and activate it in Ghost Admin. Evan approves this step when it happens.
 4. Turn on automatic releases, then check the live site: home, an article with old section links, subscribe, sign-in, search and comments.
 5. If anything is wrong, activate the Solo theme again in Ghost Admin. It stays installed.
 

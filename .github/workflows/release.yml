@@ -1,0 +1,95 @@
+# Puts a version of the theme on the owner's Ghost site. A change to theme/ on main releases itself while the repository
+# variable AUTO_RELEASE is `on`. Started by hand, it releases main or an earlier version, whatever AUTO_RELEASE is.
+#
+# - Versions: main becomes 1.0.<run number>, with the tag v1.0.<run number>. Ghost Admin shows the number.
+# - Going back: start it by hand with the tag of an earlier version. That theme goes live again under the number it had, and
+#   its tag stays where it is. The next change to theme/ on main releases main again, unless AUTO_RELEASE is off.
+# - Activating: Ghost puts an upload live at once if Firsthand is the active theme. If it isn't, as before the first release,
+#   the upload is only installed, and a person activates it in Ghost Admin.
+name: release
+on:
+  push:
+    branches: [main]
+    paths: ["theme/**"]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: main, or the tag of an earlier release, such as v1.0.12
+        default: main
+        required: true
+permissions: {}
+# One at a time, and none is stopped halfway. Of those that wait, GitHub keeps only the newest.
+concurrency: release
+jobs:
+  check:
+    if: github.event_name == 'workflow_dispatch' || vars.AUTO_RELEASE == 'on'
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    outputs:
+      version: ${{ steps.prepare.outputs.version }}
+      commit: ${{ steps.prepare.outputs.commit }}
+      new: ${{ steps.prepare.outputs.new }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          # The script needs the tags, and which commits have been on main.
+          fetch-depth: 0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - id: prepare
+        run: node scripts/prepare-release.mjs
+        env:
+          VERSION: ${{ github.event_name == 'push' && 'main' || inputs.version }}
+      # Before any npm package runs, so that none can change what goes live.
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: theme
+          path: theme/
+          retention-days: 7
+          if-no-files-found: error
+      - run: npm ci
+      # The pre-push hook ran every check on main. This one is about what Ghost refuses, and not about warnings, which a newer
+      # gscan can have about an earlier version.
+      - run: npx gscan --fatal --verbose theme
+
+  # Has the key to the site, so it runs no npm package and nothing from this repository. The secrets are in the environment
+  # `production`, which only main can use.
+  release:
+    needs: check
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    environment: production
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: theme
+      # Ghost's own check of its files accepts no others.
+      - run: find . -type f -exec chmod 644 {} +
+      - uses: TryGhost/action-deploy-theme@57d2c493d3fc90d624bb9b906d29066c61bbbfe1 # v2.0.2
+        with:
+          api-url: ${{ secrets.GHOST_ADMIN_API_URL }}
+          api-key: ${{ secrets.GHOST_ADMIN_API_KEY }}
+          # Ghost keeps the theme's settings under this name.
+          theme-name: firsthand
+
+  # If only this job fails, the version is live without a tag. Choose "Re-run failed jobs" on the run's page, or push the tag:
+  # `git push origin <commit>:refs/tags/v<version>`, with the two that the step "prepare" shows.
+  tag:
+    needs: [check, release]
+    if: needs.check.outputs.new == 'true'
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      # Fails if the tag exists, and never moves it.
+      - run: gh api "repos/$GH_REPO/git/refs" -f ref="refs/tags/v$VERSION" -f sha="$COMMIT"
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          VERSION: ${{ needs.check.outputs.version }}
+          COMMIT: ${{ needs.check.outputs.commit }}
