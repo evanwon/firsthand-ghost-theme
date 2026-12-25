@@ -87,7 +87,7 @@ h1, h2, h3, h4, h5, h6, p, li, blockquote, td, th, figcaption, .nearby a { unico
 /* Basics */
 
 *, ::before, ::after { box-sizing: border-box; }
-html { -webkit-text-size-adjust: none; text-size-adjust: none; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 /* main takes the room to spare, so a short page still ends with the footer. */
 body {
   display: flex;
