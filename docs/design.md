@@ -32,7 +32,7 @@ It is designed for any writer, not around one site's content. The demo content i
 
 ## Approach
 
-**A theme written from scratch, in its own private GitHub repository, with no build step.** Ghost serves the CSS, JavaScript and font files as written. Current browsers handle everything the design needs from plain CSS and JavaScript, so a build tool would add dependencies to keep patched and give readers nothing. npm is used only for test tools, and none of its packages reach the live site.
+**A theme written from scratch, in its own GitHub repository, with no build step.** Ghost serves the CSS, JavaScript and font files as written. Current browsers handle everything the design needs from plain CSS and JavaScript, so a build tool would add dependencies to keep patched and give readers nothing. npm is used only for test tools, and none of its packages reach the live site.
 
 The alternatives were:
 
@@ -273,4 +273,4 @@ Tests run against a real local Ghost at the version the theme supports, loaded w
 4. Turn on automatic releases, then check the live site: home, an article with old section links, subscribe, sign-in, search and comments.
 5. If anything is wrong, activate the Solo theme again in Ghost Admin. It stays installed.
 
-The job that holds the Ghost key runs no npm packages. Keeping the key where only `main` can use it, as Solo does, needs the repository to be public or on a paid GitHub plan. Evan chooses before the first release; until then the repository is private and holds no key.
+The job that holds the Ghost key runs no npm packages. The key belongs in an environment that only `main` can use, as in Solo. GitHub's free plan offers those to public repositories only, which is one reason why this one is public.
