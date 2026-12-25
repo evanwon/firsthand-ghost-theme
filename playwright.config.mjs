@@ -14,6 +14,7 @@ export default defineConfig({
   // Most of a test is waiting, so there can be nearly as many as this computer has processors.
   workers: '80%',
   reporter: 'list',
+  snapshotPathTemplate: '{testDir}/pictures/{arg}{ext}',
   // Nobody answers at this proxy, so only sites on this computer can be reached.
   use: {...devices['Desktop Chrome'], baseURL: sites.writer?.url, proxy: {server: 'http://localhost:9', bypass: 'localhost,127.0.0.1'}},
   projects: [

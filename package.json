@@ -7,9 +7,11 @@
     "node": ">=24.2"
   },
   "scripts": {
+    "prepare": "node scripts/turn-on-hooks.mjs",
     "site": "node tests/site/start.mjs site",
     "test": "node tests/site/start.mjs test",
-    "lint:theme": "gscan --fatal --verbose theme",
+    "pictures": "node tests/site/start.mjs test pictures --update-snapshots",
+    "lint:theme": "node scripts/lint-theme.mjs",
     "shots": "node tests/site/shots.mjs"
   },
   "devDependencies": {
