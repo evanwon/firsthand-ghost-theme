@@ -6,16 +6,16 @@ A [Ghost](https://ghost.org/) theme for one person who writes. The homepage open
 
 ## Installing the theme
 
-Firsthand needs Ghost 6.85 or later.
+Firsthand needs Ghost 6.85 or later. On Ghost(Pro), the [Starter plan](https://ghost.org/pricing/) can't use uploaded themes; the other plans can.
 
 1. On this repository's page on GitHub, choose **Code**, then **Download ZIP**, and unpack the file.
 2. Find the folder `theme` in it and rename it to `firsthand`.
-3. Compress that folder to a file called `firsthand.zip`. On Windows, right-click it and choose **Compress to**, then **ZIP File**. On a Mac, right-click it and choose **Compress “firsthand”**.
+3. Compress that folder to a file called `firsthand.zip`. On Windows 11, right-click it and choose **Compress to**, then **ZIP File**; on Windows 10, **Send to**, then **Compressed (zipped) folder**. On a Mac, right-click it and choose **Compress “firsthand”**.
 4. In Ghost Admin, go to **Settings → Theme → Change theme → Upload theme**, choose `firsthand.zip`, then **Activate theme**.
 
 To update the theme, upload a newer `firsthand.zip` and let Ghost overwrite the one it has. Your settings stay.
 
-Don't change the name `firsthand`. Ghost names a theme after its zip file and stores the theme's settings under that name, so under another name they start out empty.
+Don't change the name `firsthand`. Ghost names a theme after its zip file and stores the theme's settings under that name, so under another name they start out empty. Check the file's name before you upload it: with an older `firsthand.zip` in the same folder, your computer may call the new file `firsthand (2).zip`, which Ghost installs as a separate theme.
 
 ## Writing your introduction
 
@@ -81,7 +81,7 @@ document.addEventListener('click', event => {
 
 **Sound and film.** On phones, audio and video cards have a play and pause button but no slider to skip ahead, as in Ghost's own themes.
 
-**Code.** Blocks of code have a Copy button. They are in one color, and you can add a highlighter with Ghost's code injection. This example uses [Prism](https://prismjs.com/), which your readers' browsers load from jsDelivr, a public file server. It colors code blocks that have a language set in the editor. Under **Settings → Code injection**, add this to **Site header**:
+**Code.** Blocks of code have a Copy button. The code is in one color, and you can add a highlighter with Ghost's code injection. This example uses [Prism](https://prismjs.com/), which your readers' browsers load from jsDelivr, a public file server. It colors code blocks that have a language set in the editor. Under **Settings → Code injection**, add this to **Site header**:
 
 ```html
 <style>
@@ -99,7 +99,7 @@ And this to **Site footer**:
 <script src="https://cdn.jsdelivr.net/npm/prismjs@1.30.0/plugins/autoloader/prism-autoloader.min.js"></script>
 ```
 
-**Without scripts.** Section links, the contents list, full-screen pictures, Copy buttons and the additions to footnotes need scripts from your site's own address. Where a strict content security policy or a very old browser stops them, articles stay readable without them.
+**Without scripts.** The theme's scripts are files at your site's address and a few lines in the pages themselves. If your site has a content security policy, its `script-src` needs `'self'` and `'unsafe-inline'` for these, beside what Ghost itself needs. Where a policy or a very old browser stops the scripts, articles stay readable, without section links, the contents list, full-screen pictures or Copy buttons.
 
 ## Subscribing
 
@@ -109,7 +109,7 @@ Ghost's floating subscribe button repeats these forms and covers part of the tex
 
 ## Languages
 
-Choose your site's language under **Settings → Publication language**. Firsthand comes with Ghost's own translations for Chinese (simplified and traditional), Dutch, French, German, Irish, Italian, Portuguese (Brazil), Scottish Gaelic, Swedish, Swiss German, Turkish, Ukrainian and Vietnamese. For Irish, choose **Other…** and enter `ga`. Words that Ghost hasn't translated, and every other language, appear in English.
+Choose your site's language under **Settings → Publication language**. Firsthand comes with Ghost's own translations for Chinese (simplified and traditional), Dutch, French, German, Irish, Italian, Portuguese (Brazil), Scottish Gaelic, Swedish, Swiss German, Turkish, Ukrainian and Vietnamese. For Irish, choose **Other...** and enter `ga`. Words that Ghost hasn't translated, and every other language, appear in English.
 
 You can improve these translations for all of Ghost's themes in [Ghost's shared translations](https://github.com/TryGhost/Themes/tree/main/packages/theme-translations).
 
@@ -134,4 +134,4 @@ npm run lint:theme  # run Ghost's theme validator
 npm run locales     # copy Ghost's shared translations into the theme
 ```
 
-[CLAUDE.md](CLAUDE.md) describes the commands and the tests in full, and [docs/design.md](docs/design.md) describes what the theme does and why. The licenses of the fonts are in `theme/assets/fonts/`.
+[CLAUDE.md](CLAUDE.md) describes the commands and the tests in full, and [docs/design.md](docs/design.md) describes what the theme does and why. The licenses of the fonts are in `theme/assets/fonts/`, and the license of Ghost's translations is in `theme/locales/`.
