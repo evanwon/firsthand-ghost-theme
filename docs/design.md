@@ -106,7 +106,7 @@ The owner can pick others in Ghost's own font settings, as in Ghost's Source the
 
 ### On every page
 
-**Phone header:** site name or logo, search, Menu. Menu opens a sheet from the bottom of the screen with the main navigation in large type, then the light and dark choice, then Sign in or Account, and Close. **Desktop header:** site name or logo in the margin, navigation starting at the line, search and Sign in or Account at the right. The header scrolls away with the page. Navigation that doesn't fit wraps to a second line rather than hiding.
+**Phone header:** site name or logo, search, Menu. Menu opens a sheet from the bottom of the screen with the main navigation in large type, then the light and dark choice, then Sign in or Account, and Close. A menu longer than the screen scrolls, with that last row always in view. **Desktop header:** site name or logo in the margin, navigation starting at the line, search and Sign in or Account at the right. The header scrolls away with the page. Navigation that doesn't fit wraps to a second line rather than hiding.
 
 **Footer:** a "New posts by email" form, the secondary navigation, the owner's social accounts, the copyright line with "Published with Ghost", and on desktop the light and dark choice. **Subscribe forms**, here and on the homepage, follow Ghost's access setting: the email form when anyone can sign up, a Subscribe button that opens Ghost's plans window when the site is paid-only, and nothing when it is invite-only or subscriptions are off. Signed-in members don't see them.
 

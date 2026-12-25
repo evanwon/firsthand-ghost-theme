@@ -190,10 +190,6 @@ button { cursor: pointer; }
 .sheet-end { position: sticky; bottom: 0; display: flex; justify-content: space-between; padding-block: var(--end-top) var(--end-bottom); background: var(--bg); }
 .sheet-end > * { display: flex; align-items: center; min-height: 44px; padding: 0; border: 0; background: none; }
 .sheet-end button { margin-inline-start: auto; }
-/* menu.js adds this when it makes everything fit. */
-.tight { padding-top: 8px; }
-.tight nav a { padding-block: calc((44px - 1lh) / 2); }
-.tight .scheme { margin-top: 0; }
 /* A phone on its side. */
 @media (max-height: 500px) {
   .sheet { --end-top: 4px; --end-bottom: calc(8px + env(safe-area-inset-bottom)); padding-top: 8px; }

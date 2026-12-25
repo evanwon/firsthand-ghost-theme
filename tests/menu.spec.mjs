@@ -146,8 +146,6 @@ async function openWith(page, links, {text = '100%'} = {}) {
   }, links);
   await menuButton(page).click();
   await expect(page.locator('#site_menu')).toBeVisible();
-  // When menu.js has made it fit, which is before it is painted.
-  await page.evaluate(() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done))));
 }
 
 const SHORT = [{width: 667, height: 375}, {width: 568, height: 320}];
@@ -165,48 +163,19 @@ test('an ordinary menu fits in a short window', async ({page}) => {
   }
 });
 
-/** What the menu's bottom bar covers: nothing at all, or these rows through the middle of their letters. */
-const fold = page => page.locator('.sheet').evaluate(sheet => {
-  const top = sheet.querySelector('.sheet-end').getBoundingClientRect().top;
-  const lines = row => {
-    const range = document.createRange();
-    range.selectNodeContents(row);
-    return [...range.getClientRects()];
-  };
-  const cut = ({top: start, height}) => top > start + height * .35 && top < start + height * .65;
-  return {
-    scrolls: sheet.scrollHeight > sheet.clientHeight,
-    cut: [...sheet.querySelectorAll('nav a, .scheme span')].filter(row => lines(row).some(cut)).map(row => row.textContent),
-    wholeLinks: [...sheet.querySelectorAll('nav a')].every(link => lines(link).every(({bottom}) => bottom <= top))
-  };
-});
-
-test('a menu that has to scroll shows part of a row', async ({page}) => {
-  for (const size of [...SHORT, {width: 320, height: 640}, {width: 390, height: 600}, {width: 390, height: 620}]) {
+test('a menu too long for the screen scrolls to its last link, and Close stays in view', async ({page}) => {
+  for (const size of [...SHORT, {width: 320, height: 640}]) {
     await page.setViewportSize(size);
     await openWith(page, 14);
-    const {scrolls, cut} = await fold(page);
-    expect(scrolls && cut.length > 0, `${size.width}x${size.height}`).toBe(true);
-  }
-});
-
-test('a menu whose links fit shows them whole, and any words below them cut or whole', async ({page}) => {
-  for (const [links, text] of [[4, '200%'], [10, '100%']]) {
-    await page.setViewportSize({width: 390, height: 1400});
-    await openWith(page, links, {text});
-    // The lowest window with room for the bar above the sheet, every link and the row at the bottom.
-    const lowest = await page.locator('.sheet').evaluate(sheet => {
-      const range = document.createRange();
-      range.selectNodeContents(sheet.querySelector('nav li:last-child a'));
-      return Math.ceil(44 + range.getBoundingClientRect().bottom - sheet.getBoundingClientRect().top + sheet.querySelector('.sheet-end').offsetHeight);
-    });
-    for (const height of [600, ...[3, 12, 24, 36, 48, 60, 80].map(more => lowest + more)]) {
-      if (height < lowest) continue;
-      await page.setViewportSize({width: 390, height});
-      await openWith(page, links, {text});
-      const {scrolls, cut, wholeLinks} = await fold(page);
-      expect({wholeLinks, showsMore: !scrolls || cut.length > 0}, `${links} links, ${height}px, ${text}`).toEqual({wholeLinks: true, showsMore: true});
-    }
+    const where = `${size.width}x${size.height}`;
+    const close = page.getByRole('button', {name: 'Close'});
+    const last = page.locator('#site_menu nav a').last();
+    await expect(close, where).toBeInViewport({ratio: 1});
+    await page.mouse.move(size.width / 2, size.height * .7);
+    await page.mouse.wheel(0, 2000);
+    await expect(last, where).toBeInViewport({ratio: 1});
+    expect((await last.boundingBox()).y + (await last.boundingBox()).height, where).toBeLessThanOrEqual((await close.boundingBox()).y);
+    await expect(close, where).toBeInViewport({ratio: 1});
   }
 });
 
