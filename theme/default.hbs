@@ -8,9 +8,12 @@
     {{> "fonts"}}
     <link rel="stylesheet" href="{{asset "css/base.css"}}">
     <link rel="stylesheet" href="{{asset "css/pages.css"}}">
+    <link rel="stylesheet" href="{{asset "css/article.css"}}">
+    <link rel="stylesheet" href="{{asset "css/cards.css"}}">
     <style>:root { --accent-contrast: {{contrast_text_color @site.accent_color}}; }</style>
     <script type="module" src="{{asset "js/menu.js"}}"></script>
     <script type="module" src="{{asset "js/subscribe.js"}}"></script>
+    {{#is "post"}}<script type="module" src="{{asset "js/share.js"}}"></script>{{/is}}
     {{ghost_head}}
 </head>
 {{!-- The settings on <body> are placeholders until the templates use them. --}}

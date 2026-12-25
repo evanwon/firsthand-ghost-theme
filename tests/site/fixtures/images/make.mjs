@@ -8,10 +8,12 @@ import {chromium} from '@playwright/test';
 
 const PICTURES = [
   ['portrait', 'portrait', 1600, 2000],
+  ['guest', 'guest', 1600, 2000],
   ['cover', 'cover', 2400, 1350],
   ['notebook', 'notebook', 2000, 1250],
   ['stack', 'stack', 1800, 1200],
-  ['shelf', 'shelf', 1200, 1800]
+  ['shelf', 'shelf', 1200, 1800],
+  ['stapled', 'stapled', 1200, 1200]
 ];
 
 const browser = await chromium.launch();

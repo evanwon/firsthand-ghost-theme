@@ -1,0 +1,9 @@
+{{!-- After the article: what each author says about themselves. An author without a bio is already named at the top. --}}
+{{#foreach authors}}
+    {{#if bio}}
+        <section class="author">
+            <h2><a href="{{url}}">{{name}}</a></h2>
+            <p>{{bio}}</p>
+        </section>
+    {{/if}}
+{{/foreach}}

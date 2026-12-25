@@ -50,3 +50,11 @@ addEventListener('pageshow', ({persisted}) => {
 });
 
 markCurrent();
+
+// Ghost's comments take their colors from the text color around them, and look again when a class there changes.
+const comments = document.querySelector('.comments-area');
+if (comments) {
+  const lookAgain = () => comments.classList.toggle('looked-again');
+  document.addEventListener('firsthand:scheme', lookAgain);
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', lookAgain);
+}

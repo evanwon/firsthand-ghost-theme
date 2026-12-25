@@ -68,7 +68,7 @@ test('a long name and ten links wrap instead of overlapping or hiding', ({page})
 test('what the owner injects in the footer shows below it', ({page}) => withSettings({
   codeinjection_foot: '<p id="injected">Hosted on a small computer. <a href="/a/">One</a> <a href="/b/">Two</a></p>'
 }, async () => {
-  for (const [width, height] of [[390, 844], [1440, 900], [390, 1400], [1440, 1400]]) {
+  for (const [width, height] of [[390, 844], [1440, 900], [390, 2000], [1440, 2000]]) {
     await page.setViewportSize({width, height});
     for (const path of ['/', '/about/']) {
       const where = `${path} at ${width}x${height}`;
@@ -157,3 +157,31 @@ test('a site without posts says so', async ({page}) => {
     for (const post of posts) await save(post, 'published');
   }
 });
+
+test('comments follow who may write them', ({page}) => withSettings({comments_enabled: 'paid'}, async () => {
+  const comments = page.frameLocator('.comments-area iframe').first();
+  await page.goto('/keep-a-notebook/');
+  await page.locator('.comments').scrollIntoViewIfNeeded();
+  await expect(comments.getByText(/become a paid member/i)).toBeVisible();
+  await expect(comments.getByText('I have the same shelf')).toBeVisible();
+}));
+
+test('without comments there is no heading for them', ({page}) => withSettings({comments_enabled: 'off'}, async () => {
+  await page.goto('/keep-a-notebook/');
+  await expect(page.locator('.nearby')).toBeVisible();
+  await expect(page.getByText('Comments')).toHaveCount(0);
+}));
+
+test('Share works when Ghost has no window for it', ({page, context}) => withSettings({members_signup_access: 'none', donations_enabled: false, recommendations_enabled: false}, async () => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  await page.addInitScript(() => Object.defineProperty(navigator, 'share', {value: undefined}));
+  await page.goto('/keep-a-notebook/');
+  await expect(page.locator('script[data-ghost]')).toHaveCount(0);
+  await page.locator('.share').click();
+  await expect(page.locator('.share')).toHaveText('Link copied');
+}));
+
+test('the members-only message offers only what the site allows', ({page}) => withSettings({members_signup_access: 'invite'}, async () => {
+  await page.goto('/letters-i-didnt-send/');
+  await expect(page.locator('.gate').getByRole('link')).toHaveText(['Sign in']);
+}));

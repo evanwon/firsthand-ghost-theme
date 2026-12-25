@@ -39,7 +39,9 @@ export async function startSite(name, port, {container = `firsthand-${name}`} = 
     security__staffDeviceVerification: 'false',
     // Ghost makes each email and then drops it: nobody hears from a test site, and a signup form succeeds.
     mail__transport: 'stub',
-    // Otherwise the site refuses signups for ten minutes after five from one address, or nine in all.
+    // Otherwise the site refuses signups for ten minutes after five from one address, or nine in all, and the owner
+    // for an hour after a hundred sign-ins.
+    spam__global_block__freeRetries: '1000',
     spam__user_login__freeRetries: '1000',
     spam__member_login__freeRetries: '1000',
     // Nothing about a test site needs to ask other services.

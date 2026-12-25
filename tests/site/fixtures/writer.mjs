@@ -1,5 +1,6 @@
-// The demo writer, Marit Osei, who is fictional: an introduction, twelve posts (which fill two pages), a free member
-// and a member with paid access.
+// The demo writer, Marit Osei, who is fictional: an introduction, twelve posts (which fill two pages), a free member,
+// a member with paid access, and comments. Two posts have a guest: one is by two people, and one by somebody without a
+// photo.
 // Dates are fixed so that pictures of the site don't change from day to day.
 import {join} from 'node:path';
 import {card, h2, image, italic, lexical, link, p, paywall, quote, ul} from '../lexical.mjs';
@@ -14,8 +15,8 @@ export default async function seed(admin) {
     for (const {id} of items) await admin.request('DELETE', `${type}/${id}/`);
   }
 
-  const [portrait, cover, notebook, stack, shelf] = await Promise.all(
-    ['portrait', 'cover', 'notebook', 'stack', 'shelf'].map(name => admin.image(picture(name)))
+  const [portrait, guest, cover, notebook, stack, shelf, stapled] = await Promise.all(
+    ['portrait', 'guest', 'cover', 'notebook', 'stack', 'shelf', 'stapled'].map(name => admin.image(picture(name)))
   );
 
   await admin.owner({name: 'Marit Osei', bio: BIO, profile_image: portrait});
@@ -40,8 +41,12 @@ export default async function seed(admin) {
     facebook: null,
     twitter: null,
     bluesky: 'maritosei.example.com',
-    mastodon: '@marit@example.social'
+    mastodon: '@marit@example.social',
+    comments_enabled: 'all'
   });
+  const {users: [marit]} = await admin.request('GET', 'users/me/');
+  const ines = await admin.author({name: 'Ines Halloran', slug: 'ines', bio: 'Ines repairs books, and reads the ones that come in.', profile_image: guest});
+  const jonas = await admin.author({name: 'Jonas Field', slug: 'jonas', bio: 'Jonas keeps the horse on Marit’s path.'});
 
   for (const [slug, title, body] of [
     ['about', 'About', 'I’m Marit Osei. I write essays about work, home, and paying closer attention to both.'],
@@ -62,15 +67,22 @@ export default async function seed(admin) {
   });
   await admin.themeSettings({intro_page: intro.slug});
 
-  for (const {date, tags, body, ...post} of posts({notebook, stack, shelf, cover})) {
-    await admin.post({status: 'published', published_at: `${date}T12:00:00.000Z`, tags: tags.map(name => ({name})), lexical: lexical(body), ...post});
+  const made = {};
+  for (const {date, tags, body, ...post} of posts({notebook, stack, shelf, stapled, cover, marit, ines, jonas})) {
+    made[post.slug] = await admin.post({status: 'published', published_at: `${date}T12:00:00.000Z`, tags: tags.map(name => ({name})), lexical: lexical(body), ...post});
   }
 
-  await admin.member({name: 'Ada Lind', email: 'free@example.com'});
-  await admin.member({name: 'Tomasz Wren', email: 'paid@example.com', paid: true});
+  const ada = await admin.member({name: 'Ada Lind', email: 'free@example.com'});
+  const tomasz = await admin.member({name: 'Tomasz Wren', email: 'paid@example.com', paid: true});
+  // Ghost's comments are written by members, the author's answers too.
+  const herself = await admin.member({name: 'Marit Osei', email: 'marit@example.com'});
+  const post_id = made['keep-a-notebook'].id;
+  await admin.comment(ada.id, {post_id, html: '<p>Bought a gray one on the way home. Page one is a drawing of my own thumb.</p>'});
+  const shelfComment = await admin.comment(tomasz.id, {post_id, html: '<p>I have the same shelf. Mine is all fountain pen paper I was saving for a better thought.</p>'});
+  await admin.comment(herself.id, {post_id, parent_id: shelfComment.id, html: '<p>The better thought is never coming, Tomasz. Use the paper.</p>'});
 }
 
-function posts({notebook, stack, shelf, cover}) {
+function posts({notebook, stack, shelf, stapled, cover, marit, ines, jonas}) {
   return [
     {
       slug: 'keep-a-notebook',
@@ -78,7 +90,7 @@ function posts({notebook, stack, shelf, cover}) {
       custom_excerpt: 'The expensive ones stay empty. Here is what changed when I bought the cheapest one in the shop.',
       date: '2026-12-14',
       tags: ['Writing', 'Habits', 'Paper'],
-      body: notebookEssay({notebook, stack})
+      body: notebookEssay({notebook, stack, stapled})
     },
     {
       slug: 'ferry-timetable',
@@ -129,6 +141,7 @@ function posts({notebook, stack, shelf, cover}) {
     },
     {
       slug: 'same-path',
+      authors: [jonas],
       title: 'Walking the same path every day',
       custom_excerpt: 'Repetition is not the opposite of attention.',
       date: '2026-10-11',
@@ -140,6 +153,7 @@ function posts({notebook, stack, shelf, cover}) {
     },
     {
       slug: 'finishing-bad-books',
+      authors: [marit, ines].map(({id}) => ({id})),
       title: 'The case for finishing bad books',
       custom_excerpt: 'I used to quit by page fifty. I think I was missing the useful part.',
       date: '2026-09-29',
@@ -216,7 +230,7 @@ function posts({notebook, stack, shelf, cover}) {
   ];
 }
 
-function notebookEssay({notebook, stack}) {
+function notebookEssay({notebook, stack, stapled}) {
   return [
     p('I own eleven beautiful notebooks. Nine of them have writing on the first page only, in my best hand, followed by nothing. They were too good to use badly, and using something badly is how anybody starts.'),
     p('Last spring I bought the cheapest notebook in the shop, a gray thing with a ', link('stapled spine', 'https://example.com/stapled-spine'), ', and wrote “this one doesn’t count” on the cover. I filled it in seven weeks.'),
@@ -235,7 +249,7 @@ function notebookEssay({notebook, stack}) {
     p('I gave seven away. The people who took them have, as far as I know, written on the first page.'),
     image({src: stack, width: 1800, height: 1200, alt: 'Four notebooks in a stack, held by an elastic band', caption: 'The four I kept, for reasons I can’t defend.'}),
     card('product', {
-      productImageSrc: stack, productImageWidth: 1800, productImageHeight: 1200,
+      productImageSrc: stapled, productImageWidth: 1200, productImageHeight: 1200,
       productTitle: 'Plain stapled notebook, A5',
       productDescription: '<p>Forty pages, two staples.</p>',
       productButtonEnabled: true, productButton: 'See the notebook', productUrl: 'https://example.com/notebook',

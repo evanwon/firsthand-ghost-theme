@@ -6,14 +6,19 @@ const text = (value, format = 0) => ({type: 'extended-text', version: 1, detail:
 const inline = parts => parts.map(part => typeof part === 'string' ? text(part) : part);
 
 export const italic = value => text(value, 2);
+export const code = value => text(value, 16);
 export const link = (value, url) => element('link', [text(value)], {url, rel: null, target: null, title: null});
 
 export const p = (...parts) => element('paragraph', inline(parts));
-export const h2 = value => element('extended-heading', [text(value)], {tag: 'h2'});
+export const h = (level, value) => element('extended-heading', [text(value)], {tag: `h${level}`});
+export const h2 = value => h(2, value);
 export const quote = (...parts) => element('quote', inline(parts));
 /** Ghost's second style of quote. */
 export const aside = (...parts) => element('aside', inline(parts));
-export const ul = (...items) => element('list', items.map((item, index) => element('listitem', inline([item]), {value: index + 1})), {listType: 'bullet', tag: 'ul', start: 1});
+const list = (listType, tag) => (...items) => element('list', items.map((item, index) => element('listitem', inline([item]), {value: index + 1})), {listType, tag, start: 1});
+/** An item that is itself a list goes one level deeper. */
+export const ul = list('bullet', 'ul');
+export const ol = list('number', 'ol');
 
 export const card = (type, fields) => ({type, version: 1, ...fields});
 export const image = fields => card('image', {title: '', href: '', cardWidth: 'regular', ...fields});

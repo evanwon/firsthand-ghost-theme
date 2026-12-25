@@ -1,0 +1,4 @@
+{{!-- The article, or its free part and what to do to read the rest. Ghost decides `access`, and `html` then holds
+only the free part. `content` alone would show a partial called "content-cta", which Ghost has one of too: when
+requests overlap, it can show its own instead of the theme's. --}}
+{{#if access}}{{content}}{{else}}{{{html}}}{{> "members-message"}}{{/if}}

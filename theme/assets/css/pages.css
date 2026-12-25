@@ -1,9 +1,5 @@
 /* Firsthand: the introduction on the homepage, and lists of posts. */
 
-/* Words read in their own direction, so an Arabic title ends with its period on the left even on an English site.
-   They still start at the line, as `text-align: start` alone wouldn't. Chrome knows only the prefixed value. */
-.intro h1, .intro-content :is(p, h2, h3, h4, li, blockquote), .row :is(h2, h3), .summary { unicode-bidi: plaintext; text-align: -webkit-match-parent; text-align: match-parent; }
-
 /* Introduction ----------------------------------------------------------------------------------------- */
 
 .intro { display: grid; grid-template-columns: var(--cols); }
@@ -25,18 +21,15 @@
 .intro h1 { font-size: clamp(2.125rem, 9.2vw, 2.75rem); line-height: 1.06; font-weight: 500; letter-spacing: -.028em; }
 .intro-text > :is(.signup, .button) { margin-top: 24px; }
 
-/* What the owner writes on the intro page. Any card fits, because the column is as wide as text gets. */
+/* What the owner writes on the intro page. Any card fits, because the column is as wide as text gets.
+   Lists, links, quotes, code and tables are styled in article.css. */
 .intro-content { max-width: 40rem; margin-top: 14px; font: 400 1.1875rem/1.5 var(--serif); }
 .intro-content > * + * { margin-top: .9em; }
 /* The same distance in the larger type of a quote. */
 .intro-content > * + blockquote { margin-top: .7em; }
 .intro-content > * + .kg-blockquote-alt { margin-top: .56em; }
-.intro-content :is(h2, h3, h4) { font-family: var(--sans); line-height: 1.2; font-weight: 600; letter-spacing: -.018em; }
-.intro-content :is(ul, ol) { margin-bottom: 0; padding-inline-start: 1.2em; }
+.intro-content :is(h1, h2, h3, h4, h5, h6) { font-family: var(--sans); line-height: 1.2; font-weight: 600; letter-spacing: -.018em; }
 .intro-content iframe { max-width: 100%; }
-.intro-content :is(pre, table) { display: block; overflow-x: auto; }
-/* Links in the text have no class, and buttons do. */
-.intro-content a:not([class]) { text-decoration: underline 2px var(--accent); text-underline-offset: .18em; }
 
 @media (min-width: 800px) {
   .intro { padding-top: clamp(20px, 4vh, 48px); }

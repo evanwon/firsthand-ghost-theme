@@ -1,0 +1,16 @@
+{{!-- Who wrote the article, when, and Share. The link around a photo and a name opens the author's page. --}}
+<div class="writer{{#has author="count:>1"}} several{{/has}}">
+    {{#foreach authors}}
+        <a class="by" href="{{url}}">
+            {{#if profile_image}}
+                <img src="{{img_url profile_image size="s"}}" srcset="{{img_url profile_image size="xs"}} 160w, {{img_url profile_image size="s"}} 320w, {{img_url profile_image size="m"}} 640w"
+                    sizes="120px" width="120" height="120" alt="">
+            {{/if}}
+            <span>{{name}}</span>
+        </a>
+    {{/foreach}}
+    <time datetime="{{date format="YYYY-MM-DD"}}">{{date format="D MMM YYYY"}}</time>
+    {{!-- Ghost's share window opens for this address. share.js steps in when Ghost isn't there to open it. --}}
+    <a class="share" href="#/share" data-copied="{{t "Link copied"}}" data-failed="{{t "Copy the link from the address bar"}}">{{t "Share"}}</a>
+    <p class="vh" role="status"></p>
+</div>

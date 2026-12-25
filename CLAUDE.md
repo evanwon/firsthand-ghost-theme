@@ -15,8 +15,9 @@ Docker does the running: on Windows it is the Docker inside WSL, which these com
 ## Layout
 
 - `theme/` is everything Ghost receives. No build step, and no npm package's code goes in it.
+- Don't give a partial the name of one of Ghost's own (`content-cta`, `navigation`, `pagination`, `recommendations`): when requests overlap, Ghost can show its own instead.
 - `tests/site/` runs Ghost: `start.mjs` (containers), `ghost.mjs` (Admin API), `fixtures/` (site content; `writer.mjs` is the demo writer), `shots.mjs` and `capture.mjs` (pictures).
 - `tests/*.spec.mjs` run in the Playwright container. `SITE_URL`, `SITE_EMAIL` and `SITE_PASSWORD` let a test sign in as the owner with `owner()` from `tests/helpers.mjs`.
-- To test a setting, use `preview()` from `tests/helpers.mjs`, which shows one page the site as if it were saved. A test that has to save a setting goes in `settings.spec.mjs`, which runs after the others because they would notice, and puts it back, because the site may be the one `npm run site` is keeping. `npm test -- settings --no-deps` runs it alone.
-- The demo writer's members are `free@example.com` and `paid@example.com`.
+- To test a setting, use `preview()` from `tests/helpers.mjs`, which shows one page the site as if it were saved. A test that needs an article of its own makes one with `withArticle()`, which keeps it out of the lists other tests look at. A test that has to save a setting goes in `settings.spec.mjs`, which runs after the others because they would notice, and puts it back, because the site may be the one `npm run site` is keeping. `npm test -- settings --no-deps` runs it alone.
+- The demo writer's members are `free@example.com`, `paid@example.com` and `marit@example.com` (the writer, who answers a comment).
 - `tests/site/fixtures/images/*.jpg` are drawn from `art/*.svg` by `make.mjs`.

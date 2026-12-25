@@ -2,8 +2,9 @@ import {connect} from './site/ghost.mjs';
 
 export const siteUrl = process.env.SITE_URL || 'http://localhost:2368';
 
-/** The Admin API, signed in as the site's owner. */
-export const owner = () => connect(siteUrl, {email: process.env.SITE_EMAIL, password: process.env.SITE_PASSWORD});
+let signedIn;
+/** The Admin API, signed in as the site's owner, once for all tests that run in this process. */
+export const owner = () => signedIn ??= connect(siteUrl, {email: process.env.SITE_EMAIL, password: process.env.SITE_PASSWORD});
 
 /**
  * Shows this page the site as if these settings were saved, the way Ghost Admin previews a change. Nothing
@@ -16,6 +17,20 @@ export async function preview(page, {custom, ...settings}) {
   await page.route(`${siteUrl}/**`, (route, request) => (
     request.isNavigationRequest() ? route.continue({headers: {...request.headers(), 'x-ghost-preview': header}}) : route.fallback()
   ));
+}
+
+/**
+ * Makes an article for one test, and gives `run` its address. It is a draft, which readers see only at that address,
+ * so lists and "previous post" links that other tests look at don't change.
+ */
+export async function withArticle(data, run) {
+  const admin = await owner();
+  const {id, url} = await admin.post({title: 'An article', published_at: '2020-01-01T12:00:00.000Z', ...data, status: 'draft'});
+  try {
+    await run(new URL(url).pathname);
+  } finally {
+    await admin.request('DELETE', `posts/${id}/`);
+  }
 }
 
 /** Signs this page's browser in as one of the demo writer's members. */

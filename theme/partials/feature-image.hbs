@@ -1,0 +1,22 @@
+{{!-- Ghost gives themes no size for this image, but usually publishes it in the tags for social sharing. When those are
+about the same file, the script puts the size on the image, so that the text below doesn't move when it arrives.
+`sizes` repeats the width article.css gives it. --}}
+<figure class="feature">
+    <img src="{{img_url feature_image size="l"}}"
+        srcset="{{img_url feature_image size="m"}} 640w, {{img_url feature_image size="l"}} 960w, {{img_url feature_image size="xl"}} 1280w, {{img_url feature_image size="xxl"}} 1920w"
+        sizes="(min-width: 800px) calc(100vw - clamp(260px, 30vw, 540px)), 100vw"
+        alt="{{feature_image_alt}}" fetchpriority="high">
+    <script>{
+        const image = document.currentScript.parentElement.querySelector('img');
+        const shared = name => document.querySelector(`meta[property="og:image${name}"]`)?.content;
+        const file = address => new URL(address, location).pathname.replace(/\/size\/w\d+/, '');
+        const width = shared(':width');
+        if (width && file(shared('')) === file(image.src)) {
+            image.width = width;
+            image.height = shared(':height');
+            // Ghost says 1200 for anything wider, so less than that is the image's real width.
+            if (width < 1200) image.style.setProperty('--own-width', `${width}px`);
+        }
+    }</script>
+    {{#if feature_image_caption}}<figcaption>{{feature_image_caption}}</figcaption>{{/if}}
+</figure>

@@ -1,0 +1,26 @@
+/* Firsthand: the editor's cards, on top of Ghost's own styles for them (cards.min.css). That file comes after this
+   one, so each selector here starts with `.kg-card` to win over it. */
+
+/* Callout. The tints an owner can pick are Ghost's. */
+.kg-card.kg-callout-card { padding: 18px; border-radius: 4px; font: 400 1rem/1.5 var(--sans); }
+.kg-card.kg-callout-card-grey { background: var(--fill); }
+/* White means no box: it reads as a note in the text's own column. */
+.kg-card.kg-callout-card-white { padding: 0; box-shadow: none; }
+.kg-card.kg-callout-card-accent { background: var(--accent); color: var(--on-accent); }
+.kg-card.kg-callout-card-accent a { color: inherit; text-decoration-color: currentColor; }
+.kg-card.kg-callout-card div.kg-callout-emoji { padding-inline: 0 12px; font-size: 1.125rem; line-height: 1.5rem; }
+.kg-card.kg-callout-card div.kg-callout-text { min-width: 0; font-size: 1rem; line-height: 1.5; }
+
+/* Product */
+.kg-card .kg-product-card-container { max-width: none; padding: 20px; grid-row-gap: 0; border-radius: 4px; background: var(--fill); color: var(--ink); box-shadow: none; font: 400 .9375rem/1.45 var(--sans); }
+.kg-card .kg-product-card-image { width: 100%; margin-bottom: 18px; }
+.kg-card.kg-product-card h4.kg-product-card-title { font: 600 1.0625rem/1.3 var(--sans); }
+.kg-product-card-description { padding-top: 4px; }
+.kg-card.kg-product-card .kg-product-card-description :is(p, ul, ol) { color: var(--soft); font-size: inherit; line-height: inherit; opacity: 1; }
+.kg-card.kg-product-card a.kg-product-card-button { justify-self: start; width: auto; height: auto; min-height: 44px; margin-top: 18px; padding: 8px 20px; border-radius: 4px; font: 600 1rem/1.2 var(--sans); }
+.kg-card.kg-product-card a.kg-product-card-btn-accent { background: var(--accent); color: var(--on-accent); }
+@media (min-width: 800px) {
+  /* The picture takes a column of its own, beside the words. */
+  .kg-card .kg-product-card-container:has(> img) { position: relative; min-height: 190px; align-content: center; padding: 24px; padding-inline-start: 224px; }
+  .kg-card .kg-product-card-image { position: absolute; grid-area: auto; inset-block: 0; inset-inline-start: 0; width: 200px; height: 100%; margin: 0; border-start-start-radius: 4px; border-end-start-radius: 4px; object-fit: cover; }
+}

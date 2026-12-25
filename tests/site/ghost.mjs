@@ -68,6 +68,26 @@ export async function connect(url, {email, password, name = 'Marit Osei'}) {
       await request('PUT', `users/${user.id}/`, {users: [{...values, updated_at: user.updated_at}]});
     },
 
+    /**
+     * Another author, from {name, slug, bio, profile_image}. Ghost otherwise adds people only by an invitation they
+     * answer, so this is an import with one person in it. Returns {id}, for a post's `authors`.
+     */
+    async author(data) {
+      const id = 'a'.repeat(24);
+      const form = new FormData();
+      form.set('importfile', new Blob([JSON.stringify({db: [{meta: {version: '6.85.0'}, data: {
+        users: [{id, email: `${data.slug}@example.com`, ...data}], roles: [], roles_users: []
+      }}]})], {type: 'application/json'}), 'author.json');
+      await request('POST', 'db/', form);
+      // Ghost answers before it has finished.
+      for (let tries = 0; tries < 50; tries++) {
+        const {users: [user]} = await request('GET', `users/?filter=slug:${data.slug}`);
+        if (user) return {id: user.id};
+        await new Promise(done => setTimeout(done, 100));
+      }
+      throw new Error(`Ghost didn't add the author ${data.name}`);
+    },
+
     post: data => content('posts', data),
     page: data => content('pages', data),
 
@@ -89,6 +109,20 @@ export async function connect(url, {email, password, name = 'Marit Osei'}) {
     async signInUrl(memberId) {
       const {member_signin_urls: [{url: address}]} = await request('GET', `members/${memberId}/signin_urls/`);
       return address;
+    },
+
+    /** What a member writes under a post: {post_id, html}, and `parent_id` for an answer to a comment. Returns {id}. */
+    async comment(memberId, data) {
+      const signIn = await fetch(await this.signInUrl(memberId), {redirect: 'manual'});
+      const member = signIn.headers.getSetCookie().map(value => value.split(';')[0]).join('; ');
+      const response = await fetch(`${url}/members/api/comments/`, {
+        method: 'POST',
+        headers: {Cookie: member, 'Content-Type': 'application/json'},
+        body: JSON.stringify({comments: [data]})
+      });
+      if (!response.ok) throw new Error(`The comment answered ${response.status}: ${await response.text()}`);
+      const {comments: [{id}]} = await response.json();
+      return {id};
     },
 
     /** Uploads a picture and returns its address. */
