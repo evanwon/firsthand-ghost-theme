@@ -11,18 +11,14 @@ addEventListener('beforetoggle', ({newState}) => {
   const {documentElement: root} = document;
   if (newState === 'open') root.style.scrollbarGutter = innerWidth > root.clientWidth ? 'stable' : '';
 }, true);
+// Not on `toggle`, which is later: a quick Tab would reach the page.
 menu.addEventListener('beforetoggle', ({newState}) => {
-  if (newState === 'open') return;
-  // Now, so that focus can go back to the Menu button.
   for (const element of outside) element.inert = false;
-  outside = [];
-});
-menu.addEventListener('toggle', ({newState}) => {
-  // It may be closed again by now.
-  if (newState !== 'open' || !menu.matches(':popover-open')) return;
-  outside = [...document.body.children].filter(element => element !== menu && !element.inert);
+  outside = newState === 'open' ? [...document.body.children].filter(element => element !== menu && !element.inert) : [];
   for (const element of outside) element.inert = true;
-  cutARow();
+});
+menu.addEventListener('toggle', () => {
+  if (menu.matches(':popover-open')) cutARow();
 });
 
 /** Ends a menu that doesn't fit halfway through a row, to show there are more. */
