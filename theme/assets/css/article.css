@@ -112,19 +112,22 @@ main > :is(article, .opening) { display: flow-root; padding-top: 28px; }
    has its own room around it, because Safari paints whatever a mask on a line of text doesn't cover. */
 .section-link::after { content: "\2060" / ""; padding-inline-start: 1.44em; background: var(--soft); mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-12 -10 48 40' fill='none' stroke='%23000' stroke-width='2.25' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10 13.5a4.5 4.5 0 0 0 6.6.4l3-3a4.5 4.5 0 0 0-6.4-6.4l-1.5 1.5M14 10.5a4.5 4.5 0 0 0-6.6-.4l-3 3a4.5 4.5 0 0 0 6.4 6.4l1.5-1.5'/%3E%3C/svg%3E") 0 0 / 100% 100%; }
 .arrived .section-link::after { background: var(--accent); }
-/* "Link copied", above the heading, where there is room and no finger. */
+/* "Link copied", above the heading, where there is room and no finger. Right under another heading there is less room, so
+   it is at the other end, past that one's words. */
 .section-link::before { position: absolute; inset-block-end: calc(100% + 4px); inset-inline-start: 0; background: var(--bg); color: var(--accent); font-size: .9375rem; line-height: 1.3; font-weight: 400; letter-spacing: 0; }
-.section-link.said::before { content: attr(data-hint) / ""; }
+.section-link[data-said]::before { content: attr(data-hint) / ""; }
+:is(h1, h2, h3, h4, h5, h6) + * > .section-link::before { inset-inline: auto 0; }
 
 /* With a mouse, words in the margin instead: "Copy link", then what happened. The clear border makes them part of the
-   link up to the heading, so that the mouse can go there. Beside the contents they cover what is under them. */
+   link up to the heading, so that the mouse can go there. It is narrower where the contents (9.5rem) and "Copy link"
+   (4.75rem) need the room. Where to find a link that can't be copied is too long for the margin, and stays above. */
 @media (min-width: 800px) and (hover: hover) {
   .section-link { padding-block: 0; }
   .section-link:not(:empty) { margin-block: 0; }
   .section-link::after { content: none; }
-  .section-link::before, .section-link.said::before { content: attr(data-hint) / ""; visibility: hidden; inset-block: calc(var(--baseline) - .5lh - .35em - 4px) auto; inset-inline: auto 100%; width: max-content; max-width: calc(var(--axis) - var(--edge)); padding: 4px 0; padding-inline-start: 8px; border-inline-end: 40px solid transparent; background-clip: padding-box; text-align: end; }
-  .section-link:not(.said)::before { color: var(--soft); }
-  :is(:hover > .section-link, .section-link:focus-visible, .section-link.said)::before { visibility: visible; }
+  .section-link:not([data-said=failed])::before { content: attr(data-hint) / ""; visibility: hidden; inset-block: calc(var(--baseline) - .5lh - .35em - 4px) auto; inset-inline: auto 100%; width: max-content; max-width: calc(var(--axis) - var(--edge)); padding: 4px 0; padding-inline-start: 8px; border-inline-end: clamp(12px, var(--axis) - var(--edge) - 14.25rem, 40px) solid transparent; background-clip: padding-box; text-align: end; }
+  .section-link:not([data-said])::before { color: var(--soft); }
+  :is(:hover > .section-link, .section-link:focus-visible, .section-link[data-said])::before { visibility: visible; }
   /* A link that is only these words. */
   .section-link:empty:focus-visible { outline: 0; }
   .section-link:empty:focus-visible::before { text-decoration: underline 2px var(--accent); text-underline-offset: .18em; }
@@ -226,8 +229,9 @@ main > :is(article, .opening) { display: flow-root; padding-top: 28px; }
   .share { display: flex; width: fit-content; margin-inline-start: 0; }
   .several .by { margin-bottom: 8px; }
   .several .by img { margin-block-end: 0; }
-  /* Narrow enough for "Copy link" beside it, where the margin has room for both. */
-  .opening .contents { --room: calc(var(--axis) - var(--edge) - 40px); float: inline-start; clear: inline-start; width: min(var(--room), max(9.5rem, var(--room) - 4.75rem)); margin-block: -12px 40px; margin-inline: var(--edge) 40px; font-size: .9375rem; }
+  /* Narrow enough for "Copy link" beside it, where the margin has room for both. Its own margin takes up the rest, so
+     that images beside it start at the line. */
+  .opening .contents { --room: calc(var(--axis) - var(--edge) - 40px); float: inline-start; clear: inline-start; --width: min(var(--room), max(9.5rem, var(--room) - 4.75rem)); width: var(--width); margin-block: -12px 40px; margin-inline: var(--edge) calc(40px + var(--room) - var(--width)); font-size: .9375rem; }
   .opening .contents summary { display: block; min-height: 0; padding: 0; background: none; color: var(--soft); font-weight: 400; pointer-events: none; }
   .opening .contents summary::after { display: none; }
   .opening .contents ul { padding: 6px 0 0; }

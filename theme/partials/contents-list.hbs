@@ -5,10 +5,15 @@ does the rest. --}}
     const contents = document.querySelector('.opening .contents');
     // Folded on a phone, and always open in the margin of a desktop.
     contents.open = matchMedia('(min-width: 800px)').matches;
-    for (const {id, textContent} of document.querySelectorAll('.gh-content > h2[id]:not([id=""])')) {
+    const list = contents.querySelector('ul');
+    for (const heading of document.querySelectorAll('.gh-content > h2[id]:not([id=""])')) {
+        const words = heading.cloneNode(true);
+        for (const part of words.querySelectorAll('br, img')) part.replaceWith(part.alt ?? ' ');
         const link = document.createElement('a');
-        link.href = `#${id}`;
-        link.textContent = textContent;
-        contents.querySelector('ul').appendChild(document.createElement('li')).append(link);
+        link.href = `#${heading.id}`;
+        link.textContent = words.textContent.trim();
+        // An image without alt text has nothing to list.
+        if (link.textContent) list.appendChild(document.createElement('li')).append(link);
     }
+    if (list.children.length < 3) contents.remove();
 }</script></div>

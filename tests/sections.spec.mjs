@@ -28,6 +28,18 @@ const picture = async () => (await (await owner()).request('GET', 'posts/?filter
 const hint = locator => locator.locator('.section-link').evaluate(link => (
   getComputedStyle(link, '::before').visibility === 'visible' && getComputedStyle(link, '::before').content !== 'none' ? link.dataset.hint : null
 ));
+/** Where those words are, without the clear border between them and the heading. */
+const hintBox = locator => locator.evaluate(element => {
+  const style = getComputedStyle(element.querySelector('.section-link'), '::before');
+  const px = name => parseFloat(style[name]);
+  const {left, top} = element.getBoundingClientRect();
+  const extra = style.boxSizing === 'border-box' ? 0 : px('paddingLeft') + px('paddingRight') + px('borderRightWidth');
+  const start = left + px('left');
+  return {left: start, right: start + px('width') + extra - px('borderRightWidth'), top: top + px('top'), bottom: top + px('top') + px('height') + (extra && px('paddingTop') + px('paddingBottom'))};
+});
+const apart = (one, other) => one.right <= other.left || other.right <= one.left || one.bottom <= other.top || other.bottom <= one.top;
+const noClipboard = page => page.addInitScript(() => navigator.clipboard.writeText = async () => { throw new DOMException('No', 'NotAllowedError'); });
+
 test.describe('a heading', () => {
   test.beforeEach(({context}) => context.grantPermissions(['clipboard-read', 'clipboard-write']));
 
@@ -103,7 +115,7 @@ test.describe('a heading', () => {
   });
 
   test('says where the link is when it can’t be copied', async ({page}) => {
-    await page.addInitScript(() => navigator.clipboard.writeText = async () => { throw new DOMException('No', 'NotAllowedError'); });
+    await noClipboard(page);
     for (const width of [320, 800, 1440]) {
       await page.setViewportSize({width, height: 900});
       await page.goto('/sections/');
@@ -112,14 +124,74 @@ test.describe('a heading', () => {
       expect(await hint(heading(page, 'What came out first'))).toBe('Copy the link from the address bar');
       expect(page.url()).toMatch(/#what-came-out-first$/);
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+      // Above the heading, where it covers neither the contents list nor the text.
+      const first = heading(page, 'What came out first');
+      const [words, own, before, list] = [await hintBox(first), await box(first), await box(page.locator('.gh-content > p').first()), await box(contents(page))];
+      expect([apart(words, own), apart(words, before), apart(words, list)], `${width}px`).toEqual([true, true, true]);
+      expect(Math.round(words.left)).toBe(Math.round(own.left));
     }
   });
+
+  test('right under another heading says so beside that one’s words', async ({page}) => withArticle({lexical: lexical([p(WORDS), h2('Two headings'), h(3, 'In a row'), p(WORDS)])}, async path => {
+    await noClipboard(page);
+    for (const width of [800, 1440]) {
+      await page.setViewportSize({width, height: 900});
+      await page.goto(path);
+      const second = heading(page, 'In a row');
+      await second.click();
+      await expect(status(page)).toHaveText('Copy the link from the address bar');
+      const above = await heading(page, 'Two headings').evaluate(element => {
+        const range = document.createRange();
+        range.selectNodeContents(element.querySelector('.section-link').firstChild);
+        const {left, right, top, bottom} = range.getBoundingClientRect();
+        return {left, right, top, bottom};
+      });
+      expect(apart(await hintBox(second), above), `${width}px`).toBe(true);
+    }
+  }));
+
+  test('keeps its height when its link can’t be copied', async ({page}) => {
+    await noClipboard(page);
+    for (const size of [PHONE, DESKTOP]) {
+      await page.setViewportSize(size);
+      await page.goto('/sections/');
+      for (const link of (await page.locator('.gh-content > h2 > .section-link').all()).slice(0, 2)) {
+        const title = link.locator('..');
+        const {height} = await box(title);
+        await link.focus();
+        await page.keyboard.press('Enter');
+        await expect(status(page)).toHaveText('Copy the link from the address bar');
+        expect((await box(title)).height).toBe(height);
+      }
+    }
+  });
+
+  test('says "Copy link" beside the contents list, not on it', async ({page}) => {
+    for (const [width, most] of [[800, 6], [900, 0], [1023, 0], [1024, 0], [1440, 0]]) {
+      await page.setViewportSize({width, height: 900});
+      await page.goto('/sections/');
+      const first = heading(page, 'What came out first');
+      await first.hover();
+      expect(await hint(first)).toBe('Copy link');
+      expect((await box(contents(page))).right - (await hintBox(first)).left, `${width}px`).toBeLessThanOrEqual(most);
+    }
+  });
+
+  test('uses the theme’s own status line, not one in the owner’s HTML', async ({page}) => withArticle({
+    lexical: lexical([card('html', {html: '<article><p role="status">Mine</p></article>'}), h2('One'), p(WORDS)])
+  }, async path => {
+    await page.goto(path);
+    await heading(page, 'One').click();
+    await expect(page.locator('main > article > [role=status]')).toHaveText('Link copied');
+    await expect(page.getByText('Mine', {exact: true})).toBeVisible();
+  }));
 
   test('that contains a link keeps it, and has a small link of its own', async ({page}) => {
     for (const size of [DESKTOP, PHONE]) {
       await page.setViewportSize(size);
       await page.goto('/sections/');
       await expect(page.locator('.gh-content a a')).toHaveCount(0);
+      await expect(page.locator('.gh-content > h2').nth(1)).toHaveAccessibleName('The card with my own name on it');
       const own = page.locator('.gh-content h2').filter({hasText: 'my own name'}).getByRole('link', {name: 'Copy link to this section', exact: true});
       await own.focus();
       await page.keyboard.press('Enter');
@@ -176,6 +248,15 @@ test.describe('on a touch screen', () => {
     expect(page.url()).toMatch(/#what-came-out-first$/);
     await expect(status(page)).toHaveText('');
   });
+
+  test('a heading on two lines is shared with a space between them', async ({page}) => withArticle({
+    lexical: lexical([h2('Line one', {type: 'linebreak', version: 1}, 'Line two'), p(WORDS)])
+  }, async path => {
+    await page.addInitScript(() => Object.defineProperty(navigator, 'share', {value: async data => window.shared = data}));
+    await page.goto(path);
+    await page.locator('.gh-content > h2').tap();
+    await expect.poll(() => page.evaluate(() => window.shared?.title)).toBe('Line one Line two');
+  }));
 
   test('a heading copies its link where there is no share sheet, and nothing moves', async ({page, context}) => {
     await context.grantPermissions(['clipboard-read', 'clipboard-write']);
@@ -362,6 +443,30 @@ test.describe('In this article', () => {
     }
   });
 
+  test('names a heading on two lines, and one that is an image', async ({page}) => {
+    const src = await picture();
+    const drawn = (id, alt) => card('html', {html: `<h2 id="${id}"><img src="${src}" alt="${alt}" width="300"></h2>`});
+    await withArticle({lexical: lexical([
+      h2('Line one', {type: 'linebreak', version: 1}, 'Line two'), p(WORDS), drawn('nameless', ''), p(WORDS), drawn('ferry', 'The ferry'), p(WORDS), ...sections('Last')
+    ])}, async path => {
+      await page.setViewportSize(DESKTOP);
+      await page.goto(path);
+      await expect(page.locator('.section-link')).toHaveCount(4);
+      const links = contents(page).getByRole('link');
+      await expect(links).toHaveText(['Line one Line two', 'The ferry', 'Last']);
+      expect(await links.evaluateAll(all => all.slice(1).map(link => link.hash))).toEqual(['#ferry', '#last']);
+      await links.nth(1).click();
+      await expect(page.locator('#ferry')).toHaveClass(/arrived/);
+      await expect(page.locator('#nameless').getByRole('link')).toHaveAccessibleName('Copy link to this section');
+    });
+    // Three headings, and only two to list.
+    await withArticle({lexical: lexical([drawn('nameless', ''), p(WORDS), ...sections('One', 'Two')])}, async path => {
+      await page.goto(path);
+      await expect(page.locator('.section-link')).toHaveCount(3);
+      await expect(contents(page)).toBeHidden();
+    });
+  });
+
   test('needs three headings', async ({page}) => {
     for (const [names, shown] of [[['One', 'Two'], false], [['One', 'Two', 'Three'], true]]) {
       await withArticle({lexical: lexical([...sections(...names), h(3, 'Smaller'), p(WORDS)])}, async path => {
@@ -406,16 +511,17 @@ test.describe('In this article', () => {
     const src = await picture();
     const caption = 'The 7:40, which waits for nobody, seen from the slip on a morning when I was, for once, already standing on it.';
     for (const cardWidth of ['regular', 'wide', 'full']) {
-      await withArticle({title: 'Soup', lexical: lexical([p(WORDS), image({src, width: 2400, height: 1350, cardWidth, caption, alt: ''}), ...sections(...MANY)])}, async path => {
-        for (const width of [800, 1024, 1440, 2200]) {
+      // Far enough down to be beside the list, not beside the author.
+      await withArticle({title: 'Soup', lexical: lexical([p(WORDS), p(WORDS), p(WORDS), image({src, width: 2400, height: 1350, cardWidth, caption, alt: ''}), ...sections(...MANY)])}, async path => {
+        for (const width of [800, 900, 1000, 1024, 1440, 2200]) {
           await page.setViewportSize({width, height: 900});
           await page.goto(path);
           await expect(contents(page).getByRole('link')).toHaveCount(14);
-          const [list, photo, words] = await Promise.all([contents(page), page.locator('.kg-image-card img'), page.locator('.kg-image-card figcaption')].map(box));
+          const [list, photo, words, text] = await Promise.all([contents(page), page.locator('.kg-image-card img'), page.locator('.kg-image-card figcaption'), page.locator('.gh-content > p').first()].map(box));
           const where = `${cardWidth} at ${width}px`;
-          const apart = other => list.right <= other.left || list.bottom <= other.top;
-          expect([apart(photo), apart(words)], where).toEqual([true, true]);
+          expect([apart(list, photo), apart(list, words)], where).toEqual([true, true]);
           if (cardWidth === 'full') expect([Math.round(photo.left), photo.width], where).toEqual([0, width]);
+          else expect([photo.left, words.left].map(left => Math.abs(left - text.left) < .1), `${where}: ${photo.left}, ${words.left}, ${text.left}`).toEqual([true, true]);
           expect(await page.evaluate(() => document.documentElement.scrollWidth), where).toBe(width);
         }
       });
@@ -445,6 +551,11 @@ test.describe('In this article', () => {
           setTimeout(() => done(sum), 300);
         }));
         expect(shift).toBeLessThan(.05);
+        // On a phone the folded list has its height already, so the article doesn't wait for it.
+        await page.setViewportSize(PHONE);
+        await page.goto(`http://localhost:${server.address().port}${path}`);
+        const [paint, end] = await page.evaluate(() => [performance.getEntriesByName('first-contentful-paint')[0].startTime, performance.getEntriesByType('navigation')[0].responseEnd]);
+        expect(paint).toBeLessThan(end);
       });
     } finally {
       server.closeAllConnections();

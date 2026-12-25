@@ -11,8 +11,9 @@
     {{/is}}
     {{#is "post"}}{{#if @custom.show_contents}}
         {{!-- Draws the article once the script in contents-list.hbs has run, however slowly the page arrives. Without this
-        the list could push down an image that is already on the screen. --}}
-        <link rel="expect" href="#contents_filled" blocking="render">
+        the list could push down an image that is already on the screen. On a phone the list is folded, and its height is
+        there already. --}}
+        <link rel="expect" href="#contents_filled" blocking="render" media="(min-width: 800px)">
     {{/if}}{{/is}}
     {{> "scheme-head"}}
     {{> "fonts"}}

@@ -3,7 +3,7 @@
 import {copy, share} from 'share';
 
 const content = document.querySelector('.gh-content');
-const status = document.querySelector('main [role=status]');
+const status = document.querySelector('main > article > [role=status]');
 const contents = document.querySelector('.opening .contents');
 const touch = matchMedia('(pointer: coarse)');
 const wide = matchMedia('(min-width: 800px)');
@@ -22,20 +22,30 @@ export function uniqueIds(root) {
 }
 
 uniqueIds(content);
+
+/** A heading's words on one line, with the alt text of its images. contents-list.hbs does the same. */
+function words(heading) {
+  const clone = heading.cloneNode(true);
+  for (const part of clone.querySelectorAll('br, img')) part.replaceWith(part.alt ?? ' ');
+  return clone.textContent.trim();
+}
+
 // The ones in the article itself, not in its cards or in the members-only message.
 const headings = [...content.querySelectorAll(':scope > :is(h1, h2, h3, h4, h5, h6)[id]:not([id=""])')];
 
 /* Copying and sharing ------------------------------------------------------------------------------------ */
 
 for (const heading of headings) {
-  const title = heading.textContent.trim();
+  const title = words(heading);
   const link = document.createElement('a');
   link.className = 'section-link';
   link.href = `#${heading.id}`;
   link.dataset.hint = status.dataset.copy;
   // A link can't be in another one: such a heading gets a small link after its words.
-  if (heading.querySelector('a, button')) link.ariaLabel = status.dataset.copySection;
+  const mixed = heading.querySelector('a, button');
+  if (mixed) heading.ariaLabel = title;
   else link.append(...heading.childNodes);
+  if (mixed || !title) link.ariaLabel = status.dataset.copySection;
   heading.append(link);
 
   link.addEventListener('click', async event => {
@@ -55,12 +65,12 @@ let silence;
 function say(link, result) {
   silence?.();
   link.dataset.hint = status.textContent = status.dataset[result];
-  link.classList.add('said');
+  link.dataset.said = result;
   const timer = setTimeout(() => silence(), result === 'copied' ? 2000 : 6000);
   silence = () => {
     clearTimeout(timer);
     link.dataset.hint = status.dataset.copy;
-    link.classList.remove('said');
+    delete link.dataset.said;
     status.textContent = '';
   };
 }
@@ -102,7 +112,7 @@ if (performance.getEntriesByType('navigation')[0]?.type === 'navigate') goToSect
 // contents-list.hbs has made the list.
 if (contents) {
   const links = contents.querySelectorAll('a');
-  for (const [index, heading] of headings.filter(heading => heading.localName === 'h2').entries()) {
+  for (const [index, heading] of headings.filter(heading => heading.localName === 'h2' && words(heading)).entries()) {
     const link = links[index];
     link.href = `#${heading.id}`;
     link.addEventListener('click', () => {

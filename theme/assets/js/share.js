@@ -26,7 +26,7 @@ export async function share(url, title) {
 }
 
 const link = document.querySelector('.share');
-const status = document.querySelector('main [role=status]');
+const status = document.querySelector('main > article > [role=status]');
 let back;
 
 link?.addEventListener('click', async event => {
