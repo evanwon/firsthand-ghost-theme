@@ -11,6 +11,10 @@ trap 'rm -rf "$folder"' EXIT
 while read -r _ commit there _; do
   # Not deletions, nor tags.
   if [[ $commit =~ ^0+$ || $there != refs/heads/* ]]; then continue; fi
+  if [ ! -d node_modules/gscan ]; then
+    echo "pre-push: Ghost's validator isn't installed in this folder. Run npm ci, and push again." >&2
+    exit 1
+  fi
   # The commit, whatever is in the working folder.
   mkdir "$folder/$commit" 2>/dev/null || continue
   git archive "$commit" theme | tar -x -C "$folder/$commit"
