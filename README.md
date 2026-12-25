@@ -45,7 +45,7 @@ All seven are in Ghost Admin under **Settings → Design & branding → Customiz
 | Show featured posts | Lists up to four posts that you marked with **Feature this post** above the others. |
 | Show contents | Lists the sections of an article beside it, or under its title on a phone. Only articles with three or more second-level headings (**Heading 2** in the editor) have the list. |
 
-The accent color, logo, publication cover and fonts are on the **Brand** tab. The heading font you choose there is used for headings and titles, and the body font for everything else.
+The accent color, logo, publication cover and fonts are on the **Brand** tab. The heading font you choose there is used for your site's name, headings and titles, and the body font for everything else.
 
 ## Writing articles
 
