@@ -83,7 +83,7 @@ jobs:
           artifact-ids: ${{ needs.prepare.outputs.artifact }}
           path: to-release
       - run: npm ci
-      # The pre-push hook ran every check on main. This one is about what Ghost refuses, and not about warnings, which a newer
+      # Every test ran on the pull request. This check is about what Ghost refuses, and not about warnings, which a newer
       # gscan can have about an earlier version.
       - run: npx gscan --fatal --verbose to-release
 
@@ -108,6 +108,31 @@ jobs:
           api-key: ${{ secrets.GHOST_ADMIN_API_KEY }}
           # Ghost keeps the theme's settings under this name.
           theme-name: firsthand
+
+  # Whether the site still works with it. A job of its own, so that nothing from this repository runs beside the key.
+  live:
+    needs: [prepare, release]
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: node scripts/check-live.mjs https://evanw.com/
+      - name: Write an issue about it
+        if: failure()
+        run: |
+          gh issue create --title "The live site has a problem after release $VERSION" --body "The homepage or the newest article didn't load as it should: $RUN_URL
+
+          To go back to an earlier version, choose its tag from \`git ls-remote --tags origin\`, and run \`gh workflow run release.yml -f version=<tag>\`."
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          VERSION: ${{ needs.prepare.outputs.version }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
 
   # If only this job fails, the version is live without a tag. Choose "Re-run failed jobs" on the run's page, or push the tag:
   # `git push origin <commit>:refs/tags/v<version>`, with the two that the step "prepare" shows.
