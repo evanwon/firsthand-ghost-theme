@@ -1,4 +1,4 @@
-// The reader's choice of light or dark. scheme-head.hbs applies a remembered one before the page is drawn.
+// The reader's choice of light or dark, which scheme-head.hbs applies before the page is drawn.
 const KEY = 'firsthand-scheme';
 const root = document.documentElement;
 const words = document.querySelectorAll('.scheme input');
@@ -35,12 +35,12 @@ document.addEventListener('change', ({target}) => {
   }
 });
 
-// The choice was made in another tab.
+// In another tab.
 addEventListener('storage', ({key, newValue}) => {
   if (key === KEY || key === null) show(newValue);
 });
 
-// The Back button can bring back a page from before the choice.
+// Back can show a page from before the choice.
 addEventListener('pageshow', ({persisted}) => {
   if (!persisted) return;
   try {
@@ -50,7 +50,7 @@ addEventListener('pageshow', ({persisted}) => {
 
 markCurrent();
 
-// Ghost's comments take their colors from the text around them, and look again when a class there changes.
+// Ghost's comments take the page's colors again when a class here changes.
 const comments = document.querySelector('.comments-area');
 if (comments) {
   const lookAgain = () => comments.classList.toggle('looked-again');

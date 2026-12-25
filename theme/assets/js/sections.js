@@ -1,5 +1,4 @@
-// Headings that link to themselves, the "In this article" list, and footnotes. Addresses (ids) stay as Ghost wrote
-// them wherever they can, so links made under another theme keep working.
+// Links to headings, "In this article", and footnotes. Ids stay as Ghost wrote them where they can, so old links work.
 import {copy, say, share} from 'share';
 
 const content = document.querySelector('.gh-content');
@@ -9,10 +8,7 @@ const touch = matchMedia('(pointer: coarse)');
 const wide = matchMedia('(min-width: 800px)');
 const lessMotion = matchMedia('(prefers-reduced-motion: reduce)');
 
-/**
- * Ghost repeats addresses between Markdown cards. This gives each later heading or footnote the next free number.
- * Footnotes also make way for anything else with their address.
- */
+/** Ghost repeats ids between Markdown cards. Later ones get a number; footnotes make way for anything else. */
 function uniqueIds() {
   const taken = new Set();
   for (const place of content.querySelectorAll(':is(h1, h2, h3, h4, h5, h6, .footnote-item, .footnote-ref a)[id]:not([id=""])')) {
@@ -25,8 +21,7 @@ function uniqueIds() {
   }
 }
 
-// Before uniqueIds changes the addresses. A card's notes are in the next list after the number, or in the number's own
-// when a note cites another.
+// Before uniqueIds. A number's notes are in the next list, or in its own when a note cites another.
 const lists = [...content.querySelectorAll('.footnotes')];
 const footnotes = [...content.querySelectorAll('.footnote-ref a[id]')].map(number => {
   const list = number.closest('.footnotes') ?? lists.find(list => number.compareDocumentPosition(list) & Node.DOCUMENT_POSITION_FOLLOWING);
@@ -35,7 +30,7 @@ const footnotes = [...content.querySelectorAll('.footnote-ref a[id]')].map(numbe
 
 uniqueIds();
 
-/** A heading's words on one line, as in contents-list.hbs. */
+/** As in contents-list.hbs. */
 function words(heading) {
   const clone = heading.cloneNode(true);
   for (const part of clone.querySelectorAll('br, img, .footnote-ref')) part.replaceWith(part.localName === 'br' ? ' ' : part.alt ?? '');
@@ -45,15 +40,13 @@ function words(heading) {
 // Not those in cards or in the members-only message.
 const headings = [...content.querySelectorAll(':scope > :is(h1, h2, h3, h4, h5, h6)[id]:not([id=""])')];
 
-/* Copying and sharing ------------------------------------------------------------------------------------ */
-
 for (const heading of headings) {
   const title = words(heading);
   const link = document.createElement('a');
   link.className = 'section-link';
   link.href = `#${heading.id}`;
   link.dataset.hint = status.dataset.copy;
-  // A link can't be in another one: such a heading gets a small link after its words.
+  // With a link in it, a heading gets a small one after its words.
   const mixed = heading.querySelector('a, button');
   if (mixed) heading.ariaLabel = title;
   else link.append(...heading.childNodes);
@@ -77,18 +70,15 @@ for (const heading of headings) {
   });
 }
 
-/* Arriving ----------------------------------------------------------------------------------------------- */
-
-/** Highlights a heading, a note or a footnote number. */
 function arrive(place) {
   content.querySelector('.arrived')?.classList.remove('arrived');
-  // Starts the highlight again if it is on this one.
+  // Starts it again if it is on this one.
   place.getBoundingClientRect();
   place.classList.add('arrived');
 }
 content.addEventListener('animationend', ({target}) => target.classList.remove('arrived'));
 
-/** An address may be written with letters or with their %-codes. */
+/** An id may be written with letters or their %-codes. */
 const letters = id => {
   try {
     return decodeURIComponent(id);
@@ -108,15 +98,13 @@ function goToPlace() {
   if (!place.matches(':target')) place.scrollIntoView();
 }
 addEventListener('hashchange', () => {
-  // The browser's Back, from a note. It has scrolled already.
+  // Back from a note. It has scrolled already.
   const number = places.find(({id}) => id === history.state?.footnote);
   if (number) arrive(number);
   else goToPlace();
 });
-// After a reload or a return, the reader is where they left off.
+// Not after a reload or a return.
 if (performance.getEntriesByType('navigation')[0]?.type === 'navigate') goToPlace();
-
-/* Footnotes ---------------------------------------------------------------------------------------------- */
 
 for (const {number, note} of footnotes) {
   // Ghost writes the second [1] as [1:1].
@@ -125,7 +113,7 @@ for (const {number, note} of footnotes) {
   number.ariaLabel = status.dataset.note.replace('%', digits);
   number.href = `#${note.id}`;
 
-  // Ghost has an arrow for every number. One is enough: it follows the number the reader came from.
+  // One of Ghost's arrows, to the number the reader came from.
   const [back, ...others] = note.querySelectorAll('.footnote-backref');
   for (const other of others) other.remove();
   if (!back.ariaLabel) {
@@ -134,23 +122,21 @@ for (const {number, note} of footnotes) {
     back.href = `#${number.id}`;
     back.addEventListener('click', event => {
       const number = document.getElementById(back.hash.slice(1));
-      // Otherwise Safari draws a focus ring after a tap.
+      // Safari draws a focus ring after a tap.
       if (event.detail) number.focus({preventScroll: true, focusVisible: false});
-      // Here too, because the address may be this one already.
+      // The address may be this one already.
       arrive(number);
     });
   }
 
   number.addEventListener('click', () => {
     back.href = `#${number.id}`;
-    // "Back" puts the number where it is in the window now.
+    // Back puts the number where it is now.
     number.style.scrollMarginTop = `min(${number.getBoundingClientRect().top}px, 80svh)`;
     history.replaceState({...history.state, footnote: number.id}, '');
     arrive(note);
   });
 }
-
-/* In this article ---------------------------------------------------------------------------------------- */
 
 if (contents) {
   const links = contents.querySelectorAll('a');
@@ -160,17 +146,17 @@ if (contents) {
     link.addEventListener('click', () => {
       arrive(heading);
       if (lessMotion.matches) return;
-      // For this step only, not for going back.
+      // Not for going back.
       document.documentElement.style.scrollBehavior = 'smooth';
       setTimeout(() => document.documentElement.style.scrollBehavior = '');
     });
   }
 
   // On a desktop there is nothing to fold.
-  const summary = contents.querySelector('summary');
-  summary.tabIndex = wide.matches ? -1 : 0;
+  const setTab = () => contents.querySelector('summary').tabIndex = wide.matches ? -1 : 0;
+  setTab();
   wide.addEventListener('change', () => {
     contents.open = wide.matches;
-    summary.tabIndex = wide.matches ? -1 : 0;
+    setTab();
   });
 }

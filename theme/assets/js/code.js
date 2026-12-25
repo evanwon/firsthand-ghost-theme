@@ -4,7 +4,7 @@ import {copy, say} from 'share';
 const {codeCopy, codeCopied, codeFailed} = document.querySelector('main > article > [role=status]').dataset;
 
 for (const code of document.querySelectorAll('.gh-content pre > code')) {
-  // Now, before an owner's highlighter changes it. Markdown adds a line break at the end.
+  // Before an owner's highlighter changes it, and without Markdown's last line break.
   const text = code.textContent.replace(/\n$/, '');
   if (!text.trim()) continue;
 
@@ -21,7 +21,7 @@ for (const code of document.querySelectorAll('.gh-content pre > code')) {
 
   button.addEventListener('click', async () => {
     const result = await copy(text);
-    // Selected, the browser's own Copy has it.
+    // For the browser's own Copy.
     if (result === 'failed') getSelection().selectAllChildren(block.firstChild);
     say(result, result === 'copied' ? codeCopied : codeFailed, word => button.textContent = word ?? codeCopy);
   });

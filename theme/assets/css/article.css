@@ -201,7 +201,7 @@ main > :is(article, .opening) { display: flow-root; padding-top: 28px; }
 /* Edge to edge on a phone. On a desktop from the line: as wide as the text, or to the edge of the window. */
 .feature { margin-top: 32px; }
 .gh-content > :is(.kg-image-card, .kg-gallery-card) { margin-block: 2em; margin-inline: 0; }
-:is(.gh-content > .kg-image-card, .feature) { & img, & > :is(a, .zoom) { display: block; width: 100%; } }
+:is(.gh-content > .kg-image-card, .feature) { & img, & > a { display: block; width: 100%; } }
 :is(.gh-content > :is(.kg-image-card, .kg-gallery-card), .feature) figcaption { padding-inline: var(--edge); }
 /* Never cropped, never taller than the window, and never enlarged so much that it looks rough. */
 .feature img {
@@ -219,9 +219,12 @@ main > :is(article, .opening) { display: flow-root; padding-top: 28px; }
   flex-wrap: wrap;
   align-items: flex-start;
   &::before { content: ""; flex: 0 0 var(--edge); }
-  & > :is(a, .zoom) { width: auto; }
+  & > a { width: auto; }
   /* Its own, from the page, so that its room is there before it is. */
   & img { width: revert-layer; }
+  /* Except a drawing: it may have no size, and then Ghost made one up. It is as wide as other images, unless it has. */
+  & img[src*=".svg"] { width: auto; }
+  & > a:has([src*=".svg"]) { width: 100%; }
   figcaption { flex: 1 0 100%; }
 }
 
@@ -236,12 +239,15 @@ main > :is(article, .opening) { display: flow-root; padding-top: 28px; }
 
 /* Images full screen ------------------------------------------------------------------------------------- */
 
-/* images.js puts an image in a box with a button, which is for the keyboard and screen readers. Fingers and the mouse go
-   through it to the image, so saving and dragging that work as ever. The focus ring is inside the image, because a phone
-   has no room around it, and has two colors, because one could be the image's. */
-.zoom { position: relative; cursor: zoom-in; -webkit-tap-highlight-color: transparent; }
-.zoom button { position: absolute; inset: 0; width: 100%; padding: 0; border: 0; background: none; pointer-events: none; }
-.zoom button:focus-visible { border: 5px solid var(--bg); outline-width: 3px; outline-offset: -3px; border-radius: 0; }
+/* images.js puts a button after each image, which is for the keyboard and screen readers. It lies over the image wherever
+   that is, and lets fingers and the mouse through, so saving and dragging the image work as ever. The focus ring is inside
+   the image, because a phone has no room around it, and has two colors, because one could be the image's. */
+:has(> .zoom) { position: relative; anchor-scope: --image; }
+:has(> .zoom) img { anchor-name: --image; cursor: zoom-in; -webkit-tap-highlight-color: transparent; }
+.zoom { position: absolute; position-anchor: --image; inset: anchor(top) anchor(right) anchor(bottom) anchor(left); padding: 0; border: 0; background: none; pointer-events: none; }
+/* Browsers from before 2026 have the ring around the caption too. */
+@supports not (inset: anchor(top)) { .zoom { inset: 0; width: 100%; } }
+.zoom:focus-visible { border: 5px solid var(--bg); outline-width: 3px; outline-offset: -3px; border-radius: 0; }
 
 .viewer { position: fixed; z-index: 1; inset: 0; width: auto; height: auto; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; outline: 0; background: var(--bg); color: inherit; opacity: 0; transition: .15s allow-discrete; transition-property: opacity, display, overlay; }
 .viewer[open] {
@@ -258,7 +264,7 @@ main > :is(article, .opening) { display: flow-root; padding-top: 28px; }
 .strip img { width: min(100cqw, var(--width) * 1px, 100cqh * var(--shape)); aspect-ratio: var(--shape); }
 .viewer figcaption { overflow-y: auto; max-height: 30vh; margin: 12px var(--edge) 0; }
 .viewer figcaption:empty { display: none; }
-.controls { display: flex; gap: 24px; padding: 6px var(--edge) calc(6px + env(safe-area-inset-bottom)); }
+.controls { display: flex; flex-wrap: wrap; gap: 0 24px; padding: 6px var(--edge) calc(6px + env(safe-area-inset-bottom)); }
 .controls button { min-height: 44px; padding: 0; border: 0; background: none; font-weight: 600; }
 .controls button:last-child { margin-inline-start: auto; }
 .controls [aria-disabled=true] { opacity: .4; cursor: auto; }
@@ -367,7 +373,7 @@ main > :is(article, .opening) { display: flow-root; padding-top: 28px; }
     align-items: flex-end;
     justify-content: flex-end;
     margin-inline-start: var(--edge);
-    & > :is(img, a, .zoom, .kg-gallery-container) { flex: 9999 1 var(--image); min-width: 0; }
+    & > :is(img, a, .kg-gallery-container) { flex: 9999 1 var(--image); min-width: 0; }
     figcaption { flex: 1 0 calc(var(--axis) - var(--edge)); max-width: 40rem; padding-inline-end: 40px; }
   }
 

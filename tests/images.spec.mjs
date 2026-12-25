@@ -1,6 +1,7 @@
 // Galleries, and images opened full screen. `/images/` has pictures of every shape: a wide one, a tall one with a link in
 // its caption, a small one, a gallery of five, and one that is a link.
 import {expect, test} from '@playwright/test';
+import {writeFile} from 'node:fs/promises';
 import {owner, withArticle} from './helpers.mjs';
 import {card, image, lexical, p} from './site/lexical.mjs';
 
@@ -44,7 +45,8 @@ test('opens with its caption, whose links work', async ({page}) => {
     await expect(viewer(page).getByRole('img', {name: 'A row of painted houses'})).toBeInViewport({ratio: 1});
     await expect(viewer(page)).toContainText('The harbor on Tuesday.');
     expect(await box(viewer(page))).toMatchObject({left: 0, top: 0, ...size});
-    // One picture needs no steps.
+    // For screen readers, which otherwise hear only "Image". One picture needs no steps.
+    await expect(viewer(page).getByRole('status')).toHaveText('A row of painted houses along a harbor, and one fishing boat');
     await expect(viewer(page).getByRole('button')).toHaveText(['Close']);
     await button(viewer(page), 'Close').click();
 
@@ -180,6 +182,29 @@ test('arrow keys follow the direction a page is read in', async ({page}) => {
 test.describe('on a touch screen', () => {
   test.use({viewport: PHONE, isMobile: true, hasTouch: true, deviceScaleFactor: 2});
 
+  async function fingers(page) {
+    const browser = await page.context().newCDPSession(page);
+    /** Moves fingers in so many milliseconds. `at(1)` is where they end. */
+    const move = async (at, time = 100) => {
+      // Only the last answer is waited for: waiting for each would slow the finger down.
+      const touch = (type, touchPoints) => browser.send('Input.dispatchTouchEvent', {type, touchPoints});
+      touch('touchStart', at(0));
+      const start = Date.now();
+      for (let part = 0; part < 1;) {
+        await new Promise(done => setTimeout(done, 12));
+        part = Math.min(1, (Date.now() - start) / time);
+        touch('touchMove', at(part));
+      }
+      await touch('touchEnd', []);
+      // Until it has come to rest, and not on an image it only passes.
+      await page.waitForTimeout(900);
+    };
+    const swipe = (x, y = 0, time) => move(part => [{x: 195 - x / 2 + x * part, y: 380 + y * part}], time);
+    const pinch = (from, to) => move(part => [-1, 1].map((side, id) => ({id, x: 195 + side * (from + (to - from) * part), y: 380})), 300);
+    const scale = () => page.evaluate(() => visualViewport.scale);
+    return {swipe, pinch, scale};
+  }
+
   test('a swipe moves through a gallery, and a pinch looks closer', async ({page}) => {
     await page.goto('/images/');
     const picture = pictures(page).nth(GALLERY);
@@ -187,21 +212,7 @@ test.describe('on a touch screen', () => {
     await picture.tap();
     await expect(viewer(page)).toBeVisible();
     const before = await scrolled(page);
-    const browser = await page.context().newCDPSession(page);
-    /** Moves fingers in a tenth of a second. `at(1)` is where they end. */
-    const move = async at => {
-      const touch = (type, touchPoints) => browser.send('Input.dispatchTouchEvent', {type, touchPoints});
-      await touch('touchStart', at(0));
-      for (const part of [.2, .4, .6, .8, 1]) {
-        await touch('touchMove', at(part));
-        await page.waitForTimeout(20);
-      }
-      await touch('touchEnd', []);
-      await page.waitForTimeout(600);
-    };
-    const swipe = (x, y = 0) => move(part => [{x: 195 - x / 2 + x * part, y: 380 + y * part}]);
-    const pinch = (from, to) => move(part => [-1, 1].map((side, id) => ({id, x: 195 + side * (from + (to - from) * part), y: 380})));
-    const scale = () => page.evaluate(() => visualViewport.scale);
+    const {swipe, pinch, scale} = await fingers(page);
 
     // Past the first one there is nothing.
     await swipe(240);
@@ -217,7 +228,7 @@ test.describe('on a touch screen', () => {
     await swipe(0, -300);
     await expect.poll(() => shown(page)).toBe(MORNINGS[1]);
 
-    await pinch(40, 90);
+    await pinch(40, 110);
     await expect.poll(scale).toBeGreaterThan(1.5);
     const left = await page.evaluate(() => visualViewport.offsetLeft);
     await swipe(-240);
@@ -231,15 +242,32 @@ test.describe('on a touch screen', () => {
     await expect.poll(() => shown(page)).toBe(MORNINGS[2]);
 
     // Leaving a picture leaves its size too.
-    await pinch(40, 90);
+    await pinch(40, 110);
     await expect.poll(scale).toBeGreaterThan(1.5);
     await page.keyboard.press('Escape');
     await expect(viewer(page)).toBeHidden();
     await expect.poll(scale).toBe(1);
     // A pinch near the bottom of the window can move the page a little.
     expect(Math.abs(await scrolled(page) - before)).toBeLessThan(20);
-    await pinch(40, 90);
+    await pinch(40, 110);
     await expect.poll(scale).toBeGreaterThan(1.5);
+  });
+
+  test('a swipe moves one image, however fast or slow the finger is', async ({page}) => {
+    await open(page, GALLERY);
+    const {swipe} = await fingers(page);
+    for (const [x, time] of [[-339, 200], [-310, 150], [-250, 150], [-250, 350], [339, 200], [310, 150], [-240, 900]]) {
+      const from = MORNINGS.indexOf(await shown(page));
+      await swipe(x, 0, time);
+      expect(await shown(page), `${x}px in ${time}ms`).toBe(MORNINGS[from - Math.sign(x)]);
+    }
+    // The buttons and keys still reach every image.
+    for (const way of ['ArrowLeft', 'ArrowLeft', 'ArrowLeft']) await page.keyboard.press(way);
+    await expect.poll(() => shown(page)).toBe(MORNINGS[0]);
+    for (const index of [1, 2, 3, 4]) {
+      await button(viewer(page), 'Next').tap();
+      await expect.poll(() => shown(page)).toBe(MORNINGS[index]);
+    }
   });
 });
 
@@ -250,8 +278,9 @@ test('shows the largest version, after the one that is there already', async ({p
   await image.scrollIntoViewIfNeeded();
   await expect.poll(() => image.evaluate(({naturalWidth}) => naturalWidth)).toBeGreaterThan(0);
   // There is no blank moment. Holding a request back, as below, also turns off the cache, so this comes first.
-  expect(await image.evaluate(element => {
+  expect(await image.evaluate(async element => {
     element.click();
+    await new Promise(done => setTimeout(done));
     const {complete, naturalWidth} = document.querySelector('.viewer img');
     return complete && naturalWidth;
   })).toBe(600);
@@ -309,6 +338,46 @@ test('a picture is whole, as large as fits, and never larger than it is', async 
   }
 });
 
+test('a drawing without a size of its own is as large as other images, and fills the screen when opened', async ({page}, info) => {
+  const admin = await owner();
+  const drawing = async (name, size) => {
+    const file = info.outputPath(name);
+    await writeFile(file, `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000"${size}><path fill="#37594a" d="M0 0h1600v1000H0z"/></svg>`);
+    return admin.image(file);
+  };
+  const [src, small] = [await drawing('plan.svg', ''), await drawing('icon.svg', ' width="200" height="125"')];
+  // Ghost's editor writes down 240 by 150 for such a drawing in Chrome and Safari, and an import can leave the size out.
+  const recorded = {width: 240, height: 150};
+  await withArticle({lexical: lexical([
+    image({src, alt: 'A'}), image({src, alt: 'B', ...recorded}), image({src, alt: 'C', href: '/about/'}), image({src, alt: 'D', href: '/about/', ...recorded}),
+    image({src: small, alt: 'E', width: 200, height: 125}), image({src: small, alt: 'F'})
+  ])}, async path => {
+    for (const [size, width, line] of [[PHONE, 390, 20], [DESKTOP, 640, 432]]) {
+      await page.setViewportSize(size);
+      await page.goto(path);
+      await expect(button(page.locator('.gh-content'), 'Open image full screen')).toHaveCount(4);
+      for (const index of [0, 1, 2, 3]) {
+        const picture = pictures(page).nth(index);
+        await picture.scrollIntoViewIfNeeded();
+        await expect.poll(async () => (await box(picture)).width, `drawing ${index + 1} at ${size.width}px`).toBe(width);
+      }
+      // One that has a size keeps it.
+      for (const index of [4, 5]) {
+        await pictures(page).nth(index).scrollIntoViewIfNeeded();
+        await expect.poll(() => box(pictures(page).nth(index)), `drawing ${index + 1} at ${size.width}px`).toMatchObject({left: line, width: 200, height: 125});
+      }
+      for (const index of [0, 1]) {
+        await open(page, index, null);
+        const opened = await box(viewer(page).locator('img'));
+        expect(opened.width === size.width || opened.height > 800, `drawing ${index + 1} at ${size.width}px`).toBe(true);
+        expect(opened.width / opened.height).toBeCloseTo(1.6, 1);
+        await page.keyboard.press('Escape');
+        await expect(viewer(page)).toBeHidden();
+      }
+    }
+  });
+});
+
 test('a very long caption leaves room for its picture', async ({page}) => {
   const {posts: [{html}]} = await (await owner()).request('GET', 'posts/slug/images/?formats=html');
   const src = html.match(/[^"]+\/harbor\.jpg/)[0];
@@ -328,7 +397,37 @@ test('a very long caption leaves room for its picture', async ({page}) => {
       await page.keyboard.press('End');
       await expect(viewer(page).getByRole('link', {name: 'About'})).toBeInViewport();
     }
+    // The same when only a window that got smaller makes it too long.
+    await page.setViewportSize({width: 1440, height: 2400});
+    await open(page, 0, path);
+    await expect(viewer(page).locator('figcaption')).toHaveJSProperty('tabIndex', -1);
+    await page.setViewportSize(PHONE);
+    await expect(viewer(page).locator('figcaption')).toHaveJSProperty('tabIndex', 0);
   });
+});
+
+test('Close and the steps stay in the window when text is twice as large', async ({page}) => {
+  for (const size of SIZES) {
+    await page.setViewportSize(size);
+    await page.goto('/images/');
+    await page.addStyleTag({content: 'html { font-size: 200% }'});
+    await open(page, GALLERY, null);
+    for (const name of ['Previous', 'Next', 'Close']) {
+      const {left, right, top, bottom} = await box(button(viewer(page), name));
+      expect(left >= 0 && right <= size.width && top >= 0 && bottom <= size.height, `${name} at ${size.width}px`).toBe(true);
+    }
+  }
+});
+
+test('leaves a click to an owner’s own lightbox', async ({page}) => {
+  await page.addInitScript(() => addEventListener('DOMContentLoaded', () => document.addEventListener('click', event => {
+    if (event.target.closest('.kg-gallery-card')) event.preventDefault();
+  })));
+  await page.goto('/images/');
+  await pictures(page).nth(GALLERY).click();
+  await page.waitForTimeout(200);
+  await expect(viewer(page)).toBeHidden();
+  await open(page, SMALL, null);
 });
 
 test('a linked image follows its link, and other cards’ images do nothing', async ({page}) => {
@@ -362,6 +461,12 @@ test('the script leaves every image where it was', async ({page}) => {
         await target.goto(path);
       }
       await expect(button(page.locator('.gh-content'), 'Open image full screen')).toHaveCount(path === '/images/' ? 8 : 2);
+      // Each button is as large as its image.
+      const off = await page.locator('.gh-content .zoom').evaluateAll(all => all.map(button => {
+        const [ring, image] = [button, button.previousElementSibling].map(element => element.getBoundingClientRect());
+        return Math.max(...['left', 'top', 'width', 'height'].map(side => Math.abs(ring[side] - image[side])));
+      }));
+      expect(Math.max(...off), `${path} at ${size.width}px`).toBeLessThan(1);
       const [after, before] = [await places(page), await places(without)];
       expect(after.length).toBe(before.length);
       expect(Math.max(...after.map((value, index) => Math.abs(value - before[index]))), `${path} at ${size.width}px`).toBeLessThan(.5);

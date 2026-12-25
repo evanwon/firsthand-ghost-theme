@@ -1,10 +1,9 @@
-// Ghost leaves its own share window out when memberships, tips and recommendations are all off, and a blocked script can
-// keep it away. Then Share uses what the browser has.
+// Without Ghost's share window (memberships, tips and recommendations are off, or its script is blocked), Share uses the
+// browser's own.
 const link = document.querySelector('.share');
 const name = link?.textContent;
 const status = document.querySelector('main > article > [role=status]');
 
-/** @returns {Promise<'copied' | 'failed'>} */
 export async function copy(text) {
   try {
     await navigator.clipboard.writeText(text);
@@ -14,7 +13,6 @@ export async function copy(text) {
   }
 }
 
-/** @returns {Promise<'shared' | 'copied' | 'failed'>} */
 export async function share(url, title) {
   if (navigator.share) {
     try {
@@ -29,7 +27,7 @@ export async function share(url, title) {
 }
 
 let silence;
-/** Tells screen readers a word and calls `show` with it, then `show` without one after a moment, or before the next word. */
+/** Tells screen readers a word and shows it, until a moment later or the next word. */
 export function say(result, word, show) {
   silence?.();
   show(status.textContent = word);

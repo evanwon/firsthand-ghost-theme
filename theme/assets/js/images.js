@@ -1,4 +1,4 @@
-// Opens the images of an article full screen, in the dialog of viewer.hbs.
+// Opens an article's images full screen, in viewer.hbs. menu.js closes it for Ghost's search.
 const dialog = document.querySelector('.viewer');
 const strip = dialog.querySelector('.strip');
 const caption = dialog.querySelector('figcaption');
@@ -7,43 +7,46 @@ const [previous, next, close] = dialog.querySelectorAll('button');
 let images;
 let shown;
 
-/** The address and width of the largest version, which Ghost lists last. It lists none for a small image. */
-const largest = image => [...image.srcset.matchAll(/(\S+) (\d+)w/g)].at(-1)?.slice(1) ?? [image.src, image.naturalWidth || image.width];
-const goTo = index => strip.children[index]?.scrollIntoView();
+/** The largest version's address and width. A drawing is sharp at any size. */
+const largest = ({srcset, src, naturalWidth, width}) => (
+  [...srcset.matchAll(/(\S+) (\d+)w/g)].at(-1)?.slice(1) ?? [src, /\.svg\b/.test(src) ? 9999 : naturalWidth || width]
+);
 
-function open(image) {
+/** Also after a resize: Safari loses the place when a phone is turned. */
+function goTo(index) {
+  strip.children[index]?.scrollIntoView();
+  // For Safari's keyboard.
+  caption.tabIndex = caption.scrollHeight > caption.clientHeight ? 0 : -1;
+}
+addEventListener('resize', () => goTo(shown));
+
+function open(index) {
   strip.replaceChildren(...images.map(image => {
     const place = document.createElement('div');
     const picture = new Image();
-    // The version that is here already, in the size of the largest.
+    // What is here already, in the largest size.
     picture.src = image.currentSrc || image.src;
     picture.alt = image.alt;
     picture.style = `--width: ${largest(image)[1]}; --shape: ${image.naturalWidth / image.naturalHeight || image.width / image.height}`;
     place.append(picture);
     return place;
   }));
-  caption.innerHTML = image.closest('figure').querySelector('figcaption')?.innerHTML ?? '';
+  caption.innerHTML = images[index].closest('figure').querySelector('figcaption')?.innerHTML ?? '';
   previous.hidden = next.hidden = !images[1];
-  // The scrollbar's room stays, so nothing moves.
-  const {documentElement: root} = document;
-  root.style.scrollbarGutter = innerWidth > root.clientWidth ? 'stable' : '';
   dialog.showModal();
   dialog.focus();
-  // Safari's keyboard scrolls only what can have focus.
-  caption.tabIndex = caption.scrollHeight > caption.clientHeight ? 0 : -1;
   shown = -1;
-  goTo(images.indexOf(image));
+  goTo(index);
   show();
 }
 
-/** Catches up with the image in view. */
 function show() {
   const index = Math.round(Math.abs(strip.scrollLeft) / strip.scrollWidth * images.length);
   if (index === shown) return;
   shown = index;
   previous.ariaDisabled = !index;
   next.ariaDisabled = !images[index + 1];
-  status.textContent = images[1] ? `${dialog.dataset.place.replace('%', index + 1).replace('#', images.length)}. ${images[index].alt}` : '';
+  status.textContent = (images[1] ? `${dialog.dataset.place.replace('%', index + 1).replace('#', images.length)}. ` : '') + images[index].alt;
   const picture = strip.children[index].firstChild;
   const large = new Image();
   [large.src] = largest(images[index]);
@@ -51,15 +54,22 @@ function show() {
   if (picture.src !== large.src) large.decode().then(() => picture.src = large.src, () => {});
 }
 strip.addEventListener('scroll', show);
-// Safari loses the place when a phone is turned.
-addEventListener('resize', () => goTo(shown));
+
+// Chrome skips an image after a long, fast swipe, so one finger finds only the nearest two.
+for (const type of ['touchstart', 'click', 'keydown', 'wheel']) {
+  dialog.addEventListener(type, ({touches}) => {
+    for (const [index, {style}] of [...strip.children].entries()) {
+      style.scrollSnapAlign = touches?.length === 1 && Math.abs(index - shown) > 1 ? 'none' : '';
+    }
+  }, {capture: true, passive: true});
+}
 
 dialog.addEventListener('click', ({target, detail}) => {
   if (target === previous) goTo(shown - 1);
   else if (target === next) goTo(shown + 1);
   else if (target === close || target.closest('a') || !target.closest('img, figcaption, .controls')) {
     dialog.close();
-    // Safari draws the focus ring of the image's button after a tap, too.
+    // Safari draws a focus ring after a tap, too.
     const button = document.activeElement;
     if (!detail) return;
     button.blur();
@@ -67,22 +77,19 @@ dialog.addEventListener('click', ({target, detail}) => {
   }
 });
 dialog.addEventListener('keydown', event => {
-  const {key, altKey, ctrlKey, metaKey} = event;
-  // Ghost's search would open underneath.
-  if (key === 'k' && (ctrlKey || metaKey)) dialog.close();
-  const way = {ArrowLeft: -1, ArrowRight: 1}[key];
-  // With Alt or Cmd, the browser's Back and Forward.
-  if (!way || altKey || metaKey) return;
+  const way = {ArrowLeft: -1, ArrowRight: 1}[event.key];
+  // With Alt or Cmd: Back and Forward.
+  if (!way || event.altKey || event.metaKey) return;
   event.preventDefault();
   strip.scrollBy(way * strip.clientWidth, 0);
 });
 
 const zoomed = () => visualViewport.scale > 1.01;
-// A finger then moves around in the image, not to the next one.
+// A finger then moves around in the image.
 visualViewport.addEventListener('resize', () => strip.style.overflowX = zoomed() ? 'hidden' : '');
 dialog.addEventListener('close', () => {
   if (!zoomed()) return;
-  // The article would stay as large. Another initial size, and back, resets it.
+  // The article would stay as large. Another initial scale resets it.
   const viewport = document.querySelector('meta[name=viewport]');
   const {content} = viewport;
   viewport.content = content.replace('scale=1', 'scale=1.01');
@@ -91,20 +98,21 @@ dialog.addEventListener('close', () => {
 
 for (const card of document.querySelectorAll('.gh-content > :is(.kg-image-card, .kg-gallery-card)')) {
   const all = [...card.querySelectorAll('img')].filter(image => !image.closest('a'));
-  for (const image of all) {
-    const box = document.createElement('div');
-    box.className = 'zoom';
+  for (const [index, image] of all.entries()) {
     const button = document.createElement('button');
+    button.className = 'zoom';
     button.ariaLabel = dialog.dataset.open;
     button.ariaDescription = image.alt;
-    const picture = image.closest('picture') ?? image;
-    picture.replaceWith(box);
-    box.append(picture, button);
-    box.addEventListener('click', ({detail}) => {
+    (image.closest('picture') ?? image).after(button);
+    // Last, as an owner's own lightbox may take the click.
+    const click = event => setTimeout(() => {
+      if (event.defaultPrevented) return;
       images = all;
-      // Where the browser goes back to.
-      button.focus({preventScroll: true, focusVisible: !detail});
-      open(image);
+      // Closing goes back there.
+      button.focus({preventScroll: true, focusVisible: !event.detail});
+      open(index);
     });
+    image.addEventListener('click', click);
+    button.addEventListener('click', click);
   }
 }
