@@ -15,7 +15,7 @@ export default defineConfig({
   workers: '80%',
   // Some tests load a page at many sizes, which takes a slow computer long. Only a page that hangs needs all of it.
   timeout: 120_000,
-  // Ghost makes the sizes of an image when they are first asked for, which many tests do at once.
+  // With this many tests at once, Ghost can take long to answer.
   expect: {timeout: 20_000},
   reporter: 'list',
   snapshotPathTemplate: '{testDir}/pictures/{arg}{ext}',

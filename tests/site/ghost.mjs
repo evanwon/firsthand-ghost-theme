@@ -1,8 +1,11 @@
 // Ghost's Admin API, as the site's owner. Fixtures and tests use it to make content and change settings.
 import {readFile} from 'node:fs/promises';
 import {basename, extname} from 'node:path';
+import theme from '../../theme/package.json' with {type: 'json'};
 
 const TYPES = {'.jpg': 'image/jpeg', '.png': 'image/png', '.svg': 'image/svg+xml', '.webp': 'image/webp'};
+// The widths of pictures on a page: the theme's, and Ghost's own for those in an article.
+const SIZES = [...Object.values(theme.config.image_sizes).map(({width}) => width), 600, 1000, 1600, 2400];
 
 /**
  * Signs in at `url` with {email, password}. A Ghost that has no owner yet gets one with these
@@ -146,8 +149,10 @@ export async function connect(url, {email, password, name = 'Marit Osei'}) {
       const form = new FormData();
       form.set('file', new Blob([await readFile(filePath)], {type: TYPES[extname(filePath)]}), basename(filePath));
       form.set('ref', basename(filePath));
-      const {images: [image]} = await request('POST', 'images/upload/', form);
-      return image.url;
+      const {images: [{url: address}]} = await request('POST', 'images/upload/', form);
+      // Ghost makes each size of a picture when it is first asked for. While it writes one, others who ask get an empty file.
+      for (const size of SIZES) await fetch(address.replace('/images/', `/images/size/w${size}/`), {method: 'HEAD'});
+      return address;
     },
 
     /** Uploads a File, such as a sound, a video or a PDF, and returns its address. */
