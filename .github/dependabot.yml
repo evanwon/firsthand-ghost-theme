@@ -1,0 +1,23 @@
+# Updates for the test tools and the actions in the workflows. None of them reaches a live site. A version has to be a week
+# old, by when a hijacked one has usually been found. Pull requests for npm then merge by themselves
+# (workflows/dependabot-automerge.yml); those for actions wait for a person.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    groups:
+      minor-and-patch:
+        update-types: [minor, patch]
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    groups:
+      minor-and-patch:
+        update-types: [minor, patch]

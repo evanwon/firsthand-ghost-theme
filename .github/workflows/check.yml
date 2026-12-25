@@ -1,0 +1,73 @@
+# Checks what the pre-push hook (scripts/hooks/pre-push) doesn't see: Dependabot's pull requests, and every Monday whether
+# the theme still works on the newest Ghost and passes the newest gscan. That run says nothing when it passes, and writes
+# an issue when it fails. Started by hand, it is the Monday run, on any Ghost image.
+#
+# Nothing is cached: GitHub drops a cache that nobody used for a week, so runs this rare would seldom find one.
+name: check
+on:
+  pull_request:
+  schedule:
+    - cron: "0 15 * * 1"
+  workflow_dispatch:
+    inputs:
+      ghost-image:
+        description: Ghost's image on Docker Hub
+        default: ghost:6-bookworm
+        required: true
+permissions: {}
+concurrency:
+  # A pull request that changes needs only the check of its newest state.
+  group: check-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
+env:
+  # Empty on a pull request, which is checked with the Ghost that tests/site/start.mjs names.
+  GHOST_IMAGE: ${{ github.event_name != 'pull_request' && (inputs.ghost-image || 'ghost:6-bookworm') || '' }}
+jobs:
+  check:
+    if: github.event_name != 'pull_request' || github.event.pull_request.user.login == 'dependabot[bot]'
+    runs-on: ubuntu-26.04
+    timeout-minutes: 60
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - run: npm ci
+      - name: Take the newest gscan that is a week old
+        if: github.event_name != 'pull_request'
+        run: npm install --no-save --min-release-age=7 gscan@latest
+      - run: npm run lint:theme
+      # A step that runs out of time fails, and is reported. A job that does is cancelled, which nobody would hear about.
+      - run: npm test
+        timeout-minutes: 45
+      - name: Keep the pictures of what failed
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: test-results
+          path: test-results/
+          retention-days: 14
+          if-no-files-found: ignore
+
+  # A job of its own, because the packages that run in the other one shouldn't be able to write to the repository.
+  report:
+    needs: check
+    if: failure() && github.event_name != 'pull_request'
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: scripts/report-weekly-failure.sh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
