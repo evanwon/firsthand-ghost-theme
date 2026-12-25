@@ -3,7 +3,8 @@
 // for the newer translations that Dependabot has brought. Better words belong there, not here:
 // https://github.com/TryGhost/Themes/tree/main/packages/theme-translations
 //
-// A word without a translation is left out, and Ghost then shows the English.
+// A word without a translation is left out, and Ghost then shows the English. The license of the translations is beside them,
+// in ghost-translations-MIT.txt.
 import {readdirSync, readFileSync, rmSync, writeFileSync} from 'node:fs';
 import {join} from 'node:path';
 
@@ -47,7 +48,7 @@ export function makeLocales() {
 if (import.meta.main) {
   const save = (path, data, indent) => writeFileSync(join(ROOT, path), `${JSON.stringify(data, null, indent)}\n`);
   const made = makeLocales();
-  for (const file of readdirSync(LOCALES)) if (file !== 'en.json' && !made[file]) rmSync(join(LOCALES, file));
+  for (const file of readdirSync(LOCALES)) if (file.endsWith('.json') && file !== 'en.json' && !made[file]) rmSync(join(LOCALES, file));
   for (const [file, words] of Object.entries(made)) save(`theme/locales/${file}`, words, 4);
   save('package.json', {...read(ROOT, 'package.json'), config: {localesFrom: version}}, 2);
   console.log(`${Object.keys(made).length} languages from ${version} of Ghost's translations.`);

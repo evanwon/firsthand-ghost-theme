@@ -6,11 +6,11 @@ import {madeFrom, makeLocales, version} from '../scripts/locales.mjs';
 import {test} from './helpers.mjs';
 
 const read = file => JSON.parse(readFileSync(`theme/locales/${file}`, 'utf8'));
-const files = readdirSync('theme/locales');
+const files = readdirSync('theme/locales').filter(file => file.endsWith('.json'));
 
 test('en.json lists the words in the templates, and no others', () => {
   const words = readdirSync('theme', {recursive: true}).filter(file => file.endsWith('.hbs')).flatMap(file => (
-    [...readFileSync(join('theme', file), 'utf8').matchAll(/[{(]t ("|')(.*?)\1/g)].map(([, , words]) => words)
+    [...readFileSync(join('theme', file), 'utf8').matchAll(/(?:\{\{~?|\()\s*t\s+("|')(.*?)\1/g)].map(([, , words]) => words)
   ));
   expect(Object.keys(read('en.json')).sort()).toEqual([...new Set(words)].sort());
   for (const [key, words] of Object.entries(read('en.json'))) expect(words).toBe(key);
