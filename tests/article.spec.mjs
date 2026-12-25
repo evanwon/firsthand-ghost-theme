@@ -253,6 +253,21 @@ test('a long topic breaks instead of widening the page, with text at twice its s
   }
 }));
 
+test('a topic of two lines keeps a finger’s distance from the next', async ({page}) => withArticle({
+  tags: [{name: 'Things my grandmother said about the weather, boats and bread'}, {name: 'Life'}], lexical: lexical([p(WORDS)])
+}, async path => {
+  await page.setViewportSize(PHONE);
+  await page.goto(path);
+  // The middle of each line of text.
+  const lines = await page.locator('.tags a').evaluateAll(links => links.flatMap(link => {
+    const range = document.createRange();
+    range.selectNodeContents(link);
+    return [...range.getClientRects()].map(({top, height}) => top + height / 2);
+  }));
+  expect(lines).toHaveLength(3);
+  expect(lines[2] - lines[1]).toBeGreaterThanOrEqual(43.5);
+}));
+
 test('the author’s name after the article is easy to tap', async ({page}) => {
   for (const size of [PHONE, DESKTOP]) {
     await page.setViewportSize(size);
