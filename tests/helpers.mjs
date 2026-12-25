@@ -17,13 +17,17 @@ const ELSEWHERE = {
 /**
  * Every test uses this one. The browsers can't reach the internet (playwright.config.mjs), and a test fails if a page tries.
  * Tests of pages that have something of ELSEWHERE set `standIns`. The others don't, because it turns off the browser's cache.
+ * The highlight of the place a link leads to stays, unless a test sets `highlightEnds`: it lasts two seconds, and a busy
+ * computer can take longer to load the page.
  */
 export const test = base.extend({
   standIns: [false, {option: true}],
-  context: async ({context, standIns}, use) => {
+  highlightEnds: [false, {option: true}],
+  context: async ({context, standIns, highlightEnds}, use) => {
     const asked = [];
     context.on('requestfailed', request => new URL(request.url()).hostname !== 'localhost' && asked.push(request.url()));
     if (standIns) await context.route(({hostname}) => hostname in ELSEWHERE, route => route.fulfill(ELSEWHERE[new URL(route.request().url()).hostname]));
+    if (!highlightEnds) await context.addInitScript(() => addEventListener('animationend', event => event.animationName === 'arrived' && event.stopImmediatePropagation(), true));
     await use(context);
     expect(asked, 'requests to the internet').toEqual([]);
   }

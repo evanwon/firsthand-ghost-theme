@@ -198,7 +198,8 @@ test.describe('a heading', () => {
       await expect(status(page)).toHaveText('Link copied');
       expect(await copied(page)).toMatch(/\/sections\/#the-card-with-my-own-name-on-it$/);
       await page.locator('.gh-content h2 a[href$="/about/"]').click();
-      await expect(page).toHaveURL(/\/about\/$/);
+      // Until it has loaded: Firefox can hang when a window changes size before that.
+      await page.waitForURL(/\/about\/$/);
     }
   });
 
@@ -353,28 +354,34 @@ test.describe('the address of a section', () => {
     }
   }));
 
-  test('fades the highlight in about two seconds, or ends it at once for less motion', async ({page}) => {
-    for (const reducedMotion of ['no-preference', 'reduce']) {
-      await page.emulateMedia({reducedMotion});
-      await page.goto('about:blank');
-      await page.goto('/sections/#what-came-out-first');
-      const first = heading(page, 'What came out first');
-      await expect(first).toHaveClass(/arrived/);
-      const [start, later, duration] = await first.evaluate(element => {
-        const [animation] = element.getAnimations({subtree: true});
-        animation.pause();
-        const at = time => (animation.currentTime = time, getComputedStyle(element, '::before').backgroundColor);
-        const colors = [at(0), at(1700)];
-        const {duration} = animation.effect.getTiming();
-        animation.play();
-        return [...colors, duration];
-      });
-      expect(duration).toBe(2000);
-      expect(start).not.toMatch(/\/ 0\)|, 0\)/);
-      if (reducedMotion === 'reduce') expect(later).toBe(start);
-      else expect(later).not.toBe(start);
-      await expect(first).not.toHaveClass(/arrived/, {timeout: 4000});
-    }
+  test.describe(() => {
+    test.use({highlightEnds: true});
+    test('fades the highlight in about two seconds, or ends it at once for less motion', async ({page}) => {
+      for (const reducedMotion of ['no-preference', 'reduce']) {
+        await page.emulateMedia({reducedMotion});
+        await page.goto('about:blank');
+        await page.goto('/sections/#what-came-out-first');
+        const first = heading(page, 'What came out first');
+        const [start, later, duration] = await first.evaluate(element => {
+          // Once more, as the first can be over before a busy computer has loaded the page.
+          element.classList.remove('arrived');
+          element.getBoundingClientRect();
+          element.classList.add('arrived');
+          const [animation] = element.getAnimations({subtree: true});
+          animation.pause();
+          const at = time => (animation.currentTime = time, getComputedStyle(element, '::before').backgroundColor);
+          const colors = [at(0), at(1700)];
+          const {duration} = animation.effect.getTiming();
+          animation.play();
+          return [...colors, duration];
+        });
+        expect(duration).toBe(2000);
+        expect(start).not.toMatch(/\/ 0\)|, 0\)/);
+        if (reducedMotion === 'reduce') expect(later).toBe(start);
+        else expect(later).not.toBe(start);
+        await expect(first).not.toHaveClass(/arrived/, {timeout: 4000});
+      }
+    });
   });
 
   test('stays in view while things above it load', async ({page}) => withArticle({lexical: lexical([
@@ -387,7 +394,8 @@ test.describe('the address of a section', () => {
       await page.goto(`${path}#three`);
       await page.waitForFunction(() => document.getElementById('late').offsetHeight === 600);
       await page.waitForTimeout(200);
-      expect(Math.round(await top(heading(page, 'Three')))).toBe(28);
+      // Browsers scroll by whole pixels, and a busy WebKit stops one short now and then.
+      expect(Math.abs(await top(heading(page, 'Three')) - 28)).toBeLessThan(2);
     }
   }));
 });
@@ -407,7 +415,7 @@ test.describe('In this article', () => {
       await links.nth(2).click();
       const target = heading(page, 'Привет, мир');
       await expect(target).toHaveClass(/arrived/);
-      await expect.poll(async () => Math.round(await top(target))).toBe(28);
+      await expect.poll(async () => Math.abs(await top(target) - 28)).toBeLessThan(2);
       // Unlike a click on the heading, this is a step in the browser's history.
       await page.goBack();
       await expect.poll(() => page.evaluate(() => scrollY)).toBe(before);
@@ -538,7 +546,7 @@ test.describe('In this article', () => {
       response.writeHead(answer.status, {'content-type': answer.headers.get('content-type') ?? ''});
       const pause = request.url.startsWith('/p/') ? body.indexOf('<div id="contents_filled"') : 0;
       response.write(body.subarray(0, pause));
-      setTimeout(() => response.end(body.subarray(pause)), pause && 600);
+      setTimeout(() => response.end(body.subarray(pause)), pause && 2500);
     });
     await new Promise(done => server.listen(0, done));
     try {

@@ -4,7 +4,7 @@
 //   npm test                  runs every test, against sites of its own
 //   npm test -- <args>        runs these tests, against the sites they need that are running already, or else new ones
 import {spawnSync} from 'node:child_process';
-import {createHash, randomBytes} from 'node:crypto';
+import {createHash, randomBytes, randomInt} from 'node:crypto';
 import {existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync} from 'node:fs';
 import {createServer} from 'node:http';
 import {createServer as createSocket} from 'node:net';
@@ -202,13 +202,20 @@ async function offer(site) {
   process.on('exit', () => rmSync(stateFile(site.name), {force: true}));
 }
 
-function freePort() {
-  return new Promise(done => {
-    const socket = createSocket().listen(0, '127.0.0.1', () => {
-      const {port} = socket.address();
-      socket.close(() => done(port));
-    });
-  });
+let nextPort = randomInt(20_000, 30_000);
+/**
+ * A port nothing uses, from below those that Windows and Linux hand out by themselves (from 32768). One of theirs can be taken
+ * by any connection before Docker has it, and Windows can't tell which ones are taken inside WSL.
+ */
+async function freePort() {
+  for (;;) {
+    const port = nextPort++;
+    const socket = createSocket();
+    const free = await new Promise(done => socket.once('error', () => done(false)).listen(port, '127.0.0.1', () => done(true)));
+    if (!free) continue;
+    await new Promise(done => socket.close(done));
+    return port;
+  }
 }
 
 async function keepSites(names) {
