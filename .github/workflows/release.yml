@@ -18,8 +18,11 @@ on:
         default: main
         required: true
 permissions: {}
-# One at a time, and none is stopped halfway. Of those that wait, GitHub keeps only the newest.
-concurrency: release
+# One release at a time, and none is stopped halfway. GitHub cancels one that waits when a newer one arrives: if a change to
+# theme/ reaches main while a run that goes back is waiting, main goes live instead. Then set AUTO_RELEASE to off, and start
+# going back again. A push that releases nothing has a group of its own, so that it cancels nothing.
+concurrency:
+  group: ${{ (github.event_name == 'workflow_dispatch' || vars.AUTO_RELEASE == 'on') && 'release' || github.run_id }}
 jobs:
   # Makes the theme that goes live. No npm package runs here.
   prepare:
@@ -37,11 +40,14 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-          # The script needs the tags, and which commits have been on main.
+          # The script needs the tags, and which commits are in main's history.
           fetch-depth: 0
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24
+          # Setup-node would keep npm's downloads by itself if package.json ever named npm as its package manager, and a
+          # package that runs in `check` could then change what this job gets.
+          package-manager-cache: false
       - id: prepare
         run: node scripts/prepare-release.mjs
         env:
@@ -70,6 +76,8 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24
+          # As above.
+          package-manager-cache: false
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           artifact-ids: ${{ needs.prepare.outputs.artifact }}
@@ -81,6 +89,7 @@ jobs:
 
   # Has the key to the site, so it runs no npm package and nothing from this repository. The secrets are in the environment
   # `production`, which only main can use.
+  # If it failed, run it again only if no newer release has gone live since: it would put its older theme back.
   release:
     needs: [prepare, check]
     runs-on: ubuntu-26.04
@@ -91,9 +100,9 @@ jobs:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           artifact-ids: ${{ needs.prepare.outputs.artifact }}
-      # Ghost's own check of its files accepts no others.
+      # Ghost's own check of its files accepts only 644 and 664.
       - run: find . -type f -exec chmod 644 {} +
-      - uses: TryGhost/action-deploy-theme@57d2c493d3fc90d624bb9b906d29066c61bbbfe1 # v2.0.2
+      - uses: TryGhost/action-deploy-theme@b1ff2a5eeac1d5438a0aab35eb996fe4010d889e # v2.0.4
         with:
           api-url: ${{ secrets.GHOST_ADMIN_API_URL }}
           api-key: ${{ secrets.GHOST_ADMIN_API_KEY }}
