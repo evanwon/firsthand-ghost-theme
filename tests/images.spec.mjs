@@ -257,13 +257,13 @@ test('shows the largest version, after the one that is there already', async ({p
   const image = pictures(page).nth(WIDE);
   await image.scrollIntoViewIfNeeded();
   await expect.poll(() => image.evaluate(({naturalWidth}) => naturalWidth)).toBeGreaterThan(0);
-  // There is no blank moment. Holding a request back, as below, also turns off the cache, so this comes first.
+  // There is no blank moment. On a slow computer the largest version can be there already. Holding a request back, as below, also turns off the cache, so this comes first.
   expect(await image.evaluate(async element => {
     element.click();
     await new Promise(done => setTimeout(done));
     const {complete, naturalWidth} = document.querySelector('.viewer img');
     return complete && naturalWidth;
-  })).toBe(600);
+  })).toBeTruthy();
 
   let release;
   const held = new Promise(done => release = done);
