@@ -309,6 +309,8 @@ test('everything to tap is big enough for a finger', async ({browser}) => {
 
 test('the keyboard’s focus shows on every control in a card', async ({page}) => {
   await open(page);
+  // A film that repeats plays by itself, and its large play button takes a moment to fade away.
+  await expect(page.locator('.kg-video-large-play-icon.kg-video-hide-animated')).toBeHidden();
   const controls = page.locator('.gh-content .kg-card :is(a[class], .kg-toggle-heading button, .kg-toggle-content a, .kg-header-card h3 a, input:not([type=hidden]), button)').filter({visible: true});
   const count = await controls.count();
   expect(count).toBeGreaterThan(50);
