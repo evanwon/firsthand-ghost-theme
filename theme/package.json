@@ -38,7 +38,7 @@
       },
       "subscribe_heading": {
         "type": "text",
-        "description": "The heading above the email signup form. Empty shows “New posts by email”"
+        "description": "The heading above the email form at the bottom of the page. Empty shows “New posts by email”"
       },
       "intro_page": {
         "type": "text",
@@ -55,13 +55,13 @@
       "show_featured_posts": {
         "type": "boolean",
         "default": false,
-        "description": "List featured posts above the other posts",
+        "description": "List up to four featured posts above the others",
         "group": "homepage"
       },
       "show_contents": {
         "type": "boolean",
         "default": true,
-        "description": "Show a list of sections beside long posts",
+        "description": "List the sections of posts with three or more second-level headings (Heading 2 in the editor)",
         "group": "post"
       }
     }
