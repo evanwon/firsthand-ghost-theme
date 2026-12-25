@@ -1,6 +1,10 @@
-# Checks what the pre-push hook (scripts/hooks/pre-push) doesn't see: Dependabot's pull requests, and every Monday whether
-# the theme still works on the newest Ghost and passes the newest gscan. That run says nothing when it passes, and writes
-# an issue when it fails. Started by hand, it is the Monday run, on any Ghost image.
+# Checks every pull request, which can't be merged until this passes, and every Monday whether the theme still works on the
+# newest Ghost and passes the newest gscan. That run says nothing when it passes, and writes an issue when it fails. Started
+# by hand, it is the Monday run, on any Ghost image. The owner's pushes to main were checked by the pre-push hook
+# (scripts/hooks/pre-push), and aren't checked again.
+#
+# A pull request can come from anyone, and this runs its code. So the event has to stay `pull_request`, which gives a fork
+# no secrets and a token that can only read. `pull_request_target` would give it both.
 #
 # Nothing is cached: GitHub drops a cache that nobody used for a week, so runs this rare would seldom find one.
 name: check
@@ -23,8 +27,8 @@ env:
   # Empty on a pull request, which is checked with the Ghost that tests/site/start.mjs names.
   GHOST_IMAGE: ${{ github.event_name != 'pull_request' && (inputs.ghost-image || 'ghost:6-bookworm') || '' }}
 jobs:
+  # The ruleset on main requires a check of this name.
   check:
-    if: github.event_name != 'pull_request' || github.event.pull_request.user.login == 'dependabot[bot]'
     runs-on: ubuntu-26.04
     timeout-minutes: 60
     permissions:

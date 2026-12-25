@@ -259,6 +259,7 @@ Tests run against a real local Ghost at the version the theme supports, loaded w
 
 - **Supported Ghost version:** the current release. The theme declares 6.85 as its minimum, the version it was designed against.
 - **Every push:** the repository's pre-push hook runs all the checks locally and turns itself on when the project is installed.
+- **Every pull request:** GitHub Actions runs the same checks, pictures included, and nothing can be merged until they pass. This covers what the hook never saw: changes from other people and from Dependabot.
 - **Weekly in GitHub Actions:** the same checks, except the pictures, run against the newest Ghost and newest gscan. This is what catches Ghost changing underneath the theme. A failure opens a GitHub issue; a pass is silent.
 - **Dependencies:** Dependabot updates test tools and Actions, 7 days after a release at the earliest. The existing auto-merge workflow merges the npm packages; Actions wait for a person. Neither is ever part of the live theme.
 - **Releases:** merging a change to the theme's files into `main` puts it live a few minutes later. The pull request shows before and after pictures of what changed, so merging is the approval. The release validates the theme once more, uploads only the theme files and tags the version. Ghost puts the upload live at once when Firsthand is the active theme, and otherwise only installs it. Changes outside the theme's files, such as test tools, release nothing.
