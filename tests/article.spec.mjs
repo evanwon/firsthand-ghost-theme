@@ -238,6 +238,31 @@ test('long lines of code, wide tables and long words don’t make the page scrol
   }
 }));
 
+test('a long topic breaks instead of widening the page, with text at twice its size', async ({page}) => withArticle({
+  tags: [{name: 'Rindfleischetikettierungsüberwachungsaufgabenübertragungsgesetz'}], lexical: lexical([p(WORDS)])
+}, async path => {
+  for (const width of [320, 390]) {
+    await page.setViewportSize({width, height: 844});
+    await page.goto(path);
+    await page.addStyleTag({content: ':root { font-size: 200%; }'});
+    await noSidewaysScroll(page, width);
+    expect((await box(page.locator('.tags a'))).right).toBeLessThanOrEqual(width - 20);
+  }
+}));
+
+test('the author’s name after the article is easy to tap', async ({page}) => {
+  for (const size of [PHONE, DESKTOP]) {
+    await page.setViewportSize(size);
+    await page.goto('/finishing-bad-books/');
+    const [name, bio, next] = await Promise.all(['.author h2', '.author p', '.author:last-child h2'].map(part => box(page.locator(part).first())));
+    for (const link of await page.locator('.author a').all()) expect((await box(link)).height).toBeGreaterThanOrEqual(44);
+    // The room for a finger is not seen: the words are as far apart as their margins say.
+    expect(name.height).toBeCloseTo(26, 0);
+    expect(bio.top - name.bottom).toBeCloseTo(4, 0);
+    expect(next.top - bio.bottom).toBeCloseTo(20, 0);
+  }
+});
+
 test('headings step down in size, and sit nearer to what follows than to what comes before', async ({page}) => withArticle({
   lexical: lexical([1, 2, 3, 4, 5, 6].flatMap(level => [p(WORDS), h(level, `Level ${level}`)]).concat(p(WORDS)))
 }, async path => {

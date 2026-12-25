@@ -1,5 +1,6 @@
 <footer class="foot">
-    {{> "subscribe" id="foot-email" heading=true}}
+    {{!-- The members-only message already asks readers without access to subscribe. --}}
+    {{#match post.access "!=" false}}{{> "subscribe" id="foot-email" heading=true}}{{/match}}
     <div class="foot-end">
         <nav aria-label="{{t "Footer"}}">
             {{navigation type="secondary"}}

@@ -105,7 +105,7 @@ button { cursor: pointer; }
 
 /* These do nothing without scripts. */
 @media (scripting: none) {
-  .scheme, .signup, .foot h2:has(+ [data-portal]), h2:has(+ .signup), [data-portal], .gate :is(p, .button), .share, .comments, [data-ghost-search] { display: none !important; }
+  .scheme, .signup, h2:has(+ .signup), .foot h2:has(+ .button), .account, .button[href^="#/portal/"], .gate p, .share, .comments, [data-ghost-search] { display: none !important; }
 }
 
 /* Header, menu and footer ------------------------------------------------------------------------------ */

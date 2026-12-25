@@ -76,3 +76,32 @@ test('a member can write', async ({page}) => {
   await open(page, '/soup/');
   await expect(frame(page).getByTestId('form-editor').first()).toBeVisible();
 });
+
+for (const member of [null, 'free@example.com']) {
+  for (const size of [{width: 390, height: 844}, {width: 1440, height: 900}]) {
+    test(`nothing jumps when the comments are slow, and an empty box leaves no gap, at ${size.width}px, ${member ?? 'signed out'}`, async ({page}) => {
+      if (member) await signIn(page, member);
+      await page.setViewportSize(size);
+      await page.route('**/members/api/comments/post/**', async route => {
+        await new Promise(done => setTimeout(done, 1500));
+        await route.continue();
+      });
+      for (const path of ['/keep-a-notebook/', '/soup/']) {
+        await page.goto(path);
+        // Ghost has put the number of comments in the heading, or nothing, long before a reader gets there.
+        await expect(page.locator('.comments h2 script')).toHaveCount(0);
+        await page.evaluate(async () => {
+          await new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done)));
+          window.shift = 0;
+          new PerformanceObserver(list => list.getEntries().forEach(({value}) => window.shift += value)).observe({type: 'layout-shift'});
+          document.querySelector('.comments').scrollIntoView();
+        });
+        await expect(content(page), path).toHaveAttribute('data-loaded', 'true');
+        await page.waitForTimeout(500);
+        expect(await page.evaluate(() => window.shift), path).toBeLessThan(.1);
+        const [area, inside] = [await page.locator('.comments-area').boundingBox(), await content(page).boundingBox()];
+        expect(Math.abs(area.height - inside.height), path).toBeLessThan(2);
+      }
+    });
+  }
+}

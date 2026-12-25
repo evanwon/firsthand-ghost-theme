@@ -24,6 +24,7 @@
                 <h2>{{t "Comments"}} {{comment_count empty="" singular="" plural="" class="count"}}</h2>
                 {{!-- Ghost's comments take light or dark from the text color of the element they are directly in. --}}
                 <div class="comments-area">{{comments title="" count=false}}</div>
+                <script type="module" src="{{asset "js/comments.js"}}"></script>
             </section>
         {{/if}}
         <nav class="nearby" aria-label="{{t "More posts"}}">

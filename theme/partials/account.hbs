@@ -1,8 +1,9 @@
-{{!-- Ghost leaves its sign-in window out when memberships are off, so the link goes too. --}}
+{{!-- Ghost leaves its sign-in window out when memberships are off, so the link goes too. Links to Ghost's windows have
+no `data-portal` anywhere in this theme: with it, Ghost loses a tap that comes before the window is ready. --}}
 {{#if @site.members_enabled}}
     {{#if @member}}
-        <a class="account" href="#/portal/account" data-portal="account">{{t "Account"}}</a>
+        <a class="account" href="#/portal/account">{{t "Account"}}</a>
     {{else}}
-        <a class="account" href="#/portal/signin" data-portal="signin">{{t "Sign in"}}</a>
+        <a class="account" href="#/portal/signin">{{t "Sign in"}}</a>
     {{/if}}
 {{/if}}

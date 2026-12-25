@@ -1,5 +1,5 @@
 import {expect, test} from '@playwright/test';
-import {preview, signIn, siteUrl} from './helpers.mjs';
+import {preview, signIn, siteUrl, tapEarly} from './helpers.mjs';
 
 const PHONE = {width: 390, height: 844};
 const DESKTOP = {width: 1440, height: 900};
@@ -183,4 +183,15 @@ test('the search icon grows with the reader’s text size', async ({page}) => {
   await expect(icon).toHaveCSS('width', '20px');
   await page.addStyleTag({content: 'html { font-size: 200%; }'});
   await expect(icon).toHaveCSS('width', '40px');
+});
+
+test('Sign in and Account open Ghost’s window, however early the tap', async ({page}) => {
+  for (const [email, name, words] of [[null, 'Sign in', 'Continue'], ['free@example.com', 'Account', 'Sign out']]) {
+    if (email) await signIn(page, email);
+    await page.setViewportSize({width: 1440, height: 900});
+    await page.goto('/');
+    await tapEarly(page, page.getByRole('banner').getByRole('link', {name}), words);
+    await page.setViewportSize({width: 390, height: 844});
+    await tapEarly(page, page.locator('#menu').getByRole('link', {name}), words, () => page.getByRole('button', {name: 'Menu'}).click());
+  }
 });

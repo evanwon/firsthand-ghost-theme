@@ -1,5 +1,5 @@
 import {expect, test} from '@playwright/test';
-import {signIn} from './helpers.mjs';
+import {signIn, tapEarly} from './helpers.mjs';
 
 const MEMBERS = {path: '/letters-i-didnt-send/', free: 'nineteen letters', rest: 'This part is for members.', heading: 'This post is for subscribers only'};
 const PAID = {path: '/bicycle-repaired-twice/', free: 'on the hill by the church', rest: 'This part is for paying members.', heading: 'This post is for paying subscribers only'};
@@ -32,17 +32,10 @@ for (const [who, email, article, links] of [
   });
 }
 
-for (const [name, button] of [['Subscribe now', 'Sign up'], ['Sign in', 'Continue']]) {
+for (const [name, words] of [['Subscribe now', 'Sign up'], ['Sign in', 'Continue']]) {
   test(`${name} opens Ghost’s window for it`, async ({page}) => {
-    // Slowly, because Ghost's own `data-portal` loses a tap that comes before its window is ready.
-    await page.route('**/members/api/member/', async route => {
-      await new Promise(done => setTimeout(done, 1000));
-      await route.continue();
-    });
     await page.goto(MEMBERS.path);
-    await expect(page.locator('#ghost-portal-root')).toBeAttached();
-    await gate(page).getByRole('link', {name}).click();
-    await expect(page.frameLocator('#ghost-portal-root iframe').getByRole('button', {name: button, exact: true})).toBeVisible();
+    await tapEarly(page, gate(page).getByRole('link', {name}), words);
   });
 }
 
@@ -59,4 +52,21 @@ test('the message starts at the line and runs to the edge', async ({page}) => {
     const {x, width: across} = await gate(page).boundingBox();
     expect([Math.round(x), Math.round(x + across)]).toEqual([left, width]);
   }
+});
+
+test('the members-only message is the only invitation to subscribe on its page', async ({page}) => {
+  const heading = page.getByRole('heading', {name: 'New posts by email'});
+  for (const [path, forms] of [[MEMBERS.path, 0], [PAID.path, 0], ['/keep-a-notebook/', 1], ['/about/', 1], ['/', 1], ['/page/2/', 1], ['/tag/writing/', 1]]) {
+    await page.goto(path);
+    await expect(page.locator('.foot form'), path).toHaveCount(forms);
+    await expect(heading, path).toHaveCount(forms);
+    await expect(page.locator('.foot').getByRole('link', {name: 'Colophon'}), path).toBeVisible();
+  }
+  // Without it, the footer starts as it does for a member, who never sees the form.
+  const start = () => page.locator('.foot').evaluate(foot => foot.querySelector('nav a').getBoundingClientRect().top - foot.getBoundingClientRect().top);
+  await page.goto(MEMBERS.path);
+  const visitor = await start();
+  await signIn(page, 'free@example.com');
+  await page.goto(MEMBERS.path);
+  expect(await start()).toBe(visitor);
 });

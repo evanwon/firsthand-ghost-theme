@@ -1,3 +1,4 @@
+import {expect} from '@playwright/test';
 import {connect} from './site/ghost.mjs';
 
 export const siteUrl = process.env.SITE_URL || 'http://localhost:2368';
@@ -38,6 +39,27 @@ export async function signIn(page, email) {
   const admin = await owner();
   const {members: [member]} = await admin.request('GET', `members/?filter=${encodeURIComponent(`email:'${email}'`)}`);
   await page.goto(await admin.signInUrl(member.id));
+}
+
+/**
+ * Taps a link to one of Ghost's own windows while Ghost is still getting ready to open it, as on a slow connection.
+ * Then closes the window and taps again. `words` are in the window.
+ */
+export async function tapEarly(page, link, words, before = () => {}) {
+  await page.route('**/members/api/member/', async route => {
+    await new Promise(done => setTimeout(done, 1000));
+    await route.continue();
+  });
+  await page.reload();
+  await expect(page.locator('#ghost-portal-root')).toBeAttached();
+  const inside = page.frameLocator('#ghost-portal-root iframe').getByText(words, {exact: true}).first();
+  for (const time of ['early', 'again']) {
+    await before();
+    await link.click();
+    await expect(inside, time).toBeVisible();
+    await page.frameLocator('#ghost-portal-root iframe').locator('.gh-portal-closeicon').first().click();
+    await expect(inside, time).toBeHidden();
+  }
 }
 
 /** On which side of its first letter the final period of a right-to-left text is, and where the text starts. */

@@ -7,7 +7,7 @@
                 <h2>{{#if @custom.subscribe_heading}}{{@custom.subscribe_heading}}{{else}}{{t "New posts by email"}}{{/if}}</h2>
             {{/if}}
             {{#match @site.members_signup_access "paid"}}
-                <a class="button" href="#/portal/signup" data-portal="signup">{{t "Subscribe"}}</a>
+                <a class="button" href="#/portal/signup">{{t "Subscribe"}}</a>
             {{else}}
                 {{!-- Ghost's script sends the form, adds the class "loading", "success" or "error" to it, and writes the
                 error. subscribe.js puts `data-failed` there instead when Ghost's words don't help. --}}

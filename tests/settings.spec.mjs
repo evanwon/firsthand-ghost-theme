@@ -1,6 +1,6 @@
 // Tests that save site settings, which every other test would notice: they run last, one at a time.
 import {expect, test} from '@playwright/test';
-import {ends, owner} from './helpers.mjs';
+import {ends, owner, tapEarly} from './helpers.mjs';
 import {lexical, p} from './site/lexical.mjs';
 
 /** Saves settings for one test, and puts back what was there however the test ends. */
@@ -27,9 +27,9 @@ test.describe('subscribe forms follow the access setting', () => {
     test(access, ({browser, page}) => withSettings({members_signup_access: access}, async () => {
       await page.goto('/');
       await expect(page.locator('.foot form[data-members-form]')).toHaveCount(forms);
-      await expect(page.locator('.foot a[data-portal="signup"]')).toHaveCount(buttons);
+      await expect(page.locator('.foot a[href="#/portal/signup"]')).toHaveCount(buttons);
       await expect(page.locator('.intro form[data-members-form]')).toHaveCount(forms);
-      await expect(page.locator('.intro a[data-portal="signup"]')).toHaveCount(buttons);
+      await expect(page.locator('.intro a[href="#/portal/signup"]')).toHaveCount(buttons);
       await expect(page.getByRole('heading', {name: 'New posts by email'})).toHaveCount(forms + buttons);
       await expect(page.getByRole('banner').getByRole('link', {name: 'Sign in'})).toHaveCount(signIn);
       await expect(page.locator('.foot').getByRole('link', {name: 'Ghost'})).toBeVisible();
@@ -37,6 +37,12 @@ test.describe('subscribe forms follow the access setting', () => {
       const without = await (await browser.newContext({javaScriptEnabled: false})).newPage();
       await without.goto('/');
       await expect(without.getByRole('heading', {name: 'New posts by email'}), 'without scripts').toBeHidden();
+      for (const name of ['Subscribe', 'Sign in']) await expect(without.getByRole('link', {name}).filter({visible: true}), 'without scripts').toHaveCount(0);
+      if (buttons) {
+        // This site has no plans to sell, so Ghost's window offers only to sign in.
+        await page.goto('/');
+        await tapEarly(page, page.locator('.foot').getByRole('link', {name: 'Subscribe'}), 'Sign in');
+      }
     }));
   }
 });
