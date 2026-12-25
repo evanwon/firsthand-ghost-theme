@@ -3,12 +3,14 @@
   "description": "A Ghost theme for one person who writes",
   "version": "0.1.0",
   "private": true,
+  "license": "MIT",
   "engines": {
     "ghost": ">=6.85.0"
   },
   "author": {
-    "name": "Firsthand",
-    "email": "firsthand@example.com"
+    "name": "Evan Wondrasek",
+    "email": "972799+evanwon@users.noreply.github.com",
+    "url": "https://evanw.com"
   },
   "keywords": [
     "ghost-theme"

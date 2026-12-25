@@ -134,4 +134,8 @@ npm run lint:theme  # run Ghost's theme validator
 npm run locales     # copy Ghost's shared translations into the theme
 ```
 
-[CLAUDE.md](CLAUDE.md) describes the commands and the tests in full, and [docs/design.md](docs/design.md) describes what the theme does and why. The licenses of the fonts are in `theme/assets/fonts/`, and the license of Ghost's translations is in `theme/locales/`.
+[CLAUDE.md](CLAUDE.md) describes the commands and the tests in full, and [docs/design.md](docs/design.md) describes what the theme does and why.
+
+## License
+
+Firsthand is released under the [MIT license](LICENSE), by Evan Wondrasek. The fonts have their own licenses, in `theme/assets/fonts/`, and so do Ghost's translations, in `theme/locales/`.

@@ -1,6 +1,7 @@
 {
   "name": "firsthand-tools",
   "private": true,
+  "license": "MIT",
   "description": "Test tools for the Firsthand theme. The theme itself is in theme/, and none of these packages reach a live site.",
   "type": "module",
   "engines": {
