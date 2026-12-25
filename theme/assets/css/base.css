@@ -170,18 +170,21 @@ button { cursor: pointer; }
   }
 }
 
-#site_menu { position: fixed; inset: 0; width: auto; height: auto; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; outline: 0; background: none; color: inherit; }
+#site_menu { position: fixed; inset: 0; width: auto; height: auto; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: none; color: inherit; }
 #site_menu::backdrop { background: rgb(0 0 0 / .45); }
 #site_menu:popover-open { display: flex; flex-direction: column; }
 .outside { flex: 1 0 44px; border: 0; background: none; cursor: auto; -webkit-tap-highlight-color: transparent; }
 .sheet {
   --end-top: 20px;
   --end-bottom: calc(20px + env(safe-area-inset-bottom));
+  /* Its hidden words scroll with it. Otherwise they would make the whole menu scroll. */
+  position: relative;
   overflow-y: auto;
   overscroll-behavior: contain;
   /* Keeps what has the focus clear of the row at the bottom. */
   scroll-padding-block: 8px calc(var(--end-top) + max(44px, 1lh) + var(--end-bottom) + 6px);
   padding: 28px var(--edge) 0;
+  outline: 0;
   background: var(--bg);
 }
 .sheet nav a { display: block; padding-block: 9px; font-size: 1.75rem; line-height: 1.25; font-weight: 600; letter-spacing: -.015em; }

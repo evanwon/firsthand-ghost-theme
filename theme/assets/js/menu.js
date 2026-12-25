@@ -15,6 +15,8 @@ menu.addEventListener('beforetoggle', ({newState}) => {
   outside = newState === 'open' ? [...document.body.children].filter(element => element !== menu && !element.inert) : [];
   for (const element of outside) element.inert = true;
 });
+// It would open where it was last scrolled to.
+menu.addEventListener('toggle', () => menu.querySelector('.sheet').scrollTop = 0);
 matchMedia('(max-width: 799px)').addEventListener('change', close);
 // A link can lead to Ghost's sign-in window, or the same page.
 menu.addEventListener('click', event => {

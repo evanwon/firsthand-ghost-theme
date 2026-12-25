@@ -1,5 +1,5 @@
 import {expect} from '@playwright/test';
-import {test} from './helpers.mjs';
+import {fingers, test} from './helpers.mjs';
 
 const PHONE = {width: 390, height: 844};
 
@@ -177,6 +177,50 @@ test('a menu too long for the screen scrolls to its last link, and Close stays i
     expect((await last.boundingBox()).y + (await last.boundingBox()).height, where).toBeLessThanOrEqual((await close.boundingBox()).y);
     await expect(close, where).toBeInViewport({ratio: 1});
   }
+});
+
+test('a menu too long for the screen opens at its first link, also after it was scrolled', async ({page}) => {
+  await page.setViewportSize(SHORT[0]);
+  await openWith(page, 24);
+  const first = page.locator('#site_menu nav a').first();
+  await expect(first).toBeInViewport({ratio: 1});
+  await page.locator('#site_menu nav a').last().scrollIntoViewIfNeeded();
+  await expect(first).not.toBeInViewport();
+  await page.getByRole('button', {name: 'Close'}).click();
+  await menuButton(page).click();
+  await expect(first).toBeInViewport({ratio: 1});
+});
+
+test('keys scroll the links of a long menu, not the menu, from the moment it opens', async ({page}) => {
+  for (const size of [...SHORT, PHONE]) {
+    await page.setViewportSize(size);
+    await openWith(page, 24);
+    const where = `${size.width}x${size.height}`;
+    const sheet = page.locator('.sheet');
+    const before = await sheet.boundingBox();
+    for (const key of ['ArrowDown', 'PageDown', 'End']) {
+      const from = await sheet.evaluate(element => element.scrollTop);
+      await page.keyboard.press(key);
+      await expect.poll(() => sheet.evaluate(element => element.scrollTop), `${key}, ${where}`).toBeGreaterThan(from);
+    }
+    await expect(page.locator('#site_menu nav a').last(), where).toBeInViewport({ratio: 1});
+    expect(await page.locator('#site_menu').evaluate(menu => menu.scrollTop), where).toBe(0);
+    expect(await sheet.boundingBox(), where).toEqual(before);
+  }
+});
+
+test('a finger scrolls the links of a long menu, not the menu', {tag: '@chromium'}, async ({browser, baseURL}) => {
+  const page = await (await browser.newContext({baseURL, viewport: PHONE, hasTouch: true, isMobile: true})).newPage();
+  await openWith(page, 24);
+  const {swipe} = await fingers(page);
+  const before = await page.locator('.sheet').boundingBox();
+  await swipe(0, -300);
+  expect(await page.locator('.sheet').evaluate(element => element.scrollTop)).toBeGreaterThan(200);
+  // Past the end, where what is around it would scroll next.
+  for (let i = 0; i < 3; i++) await swipe(0, -300);
+  expect(await page.locator('#site_menu').evaluate(menu => menu.scrollTop)).toBe(0);
+  expect(await page.locator('.sheet').boundingBox()).toEqual(before);
+  await page.context().close();
 });
 
 test('nothing focused in the menu is hidden behind its bottom bar', async ({page}) => {
