@@ -1,10 +1,11 @@
 {{!< default}}
+{{!-- The second page of posts and later. Topics and authors also use this until they have templates of their own. --}}
 <main>
-    {{#foreach posts}}
-        <article class="{{post_class}}">
-            <p><time datetime="{{date format="YYYY-MM-DD"}}">{{date format="D MMM YYYY"}}</time>{{#if primary_tag}} · {{primary_tag.name}}{{/if}}</p>
-            <h2><a href="{{url}}">{{title}}</a></h2>
-            <p>{{excerpt}}</p>
-        </article>
-    {{/foreach}}
+    <section class="posts">
+        <h1>{{#if tag}}{{tag.name}}{{else if author}}{{#with author}}{{name}}{{/with}}{{else}}{{t "Older posts"}}{{/if}}</h1>
+        {{#foreach posts}}
+            {{> "post-row" heading="h2"}}
+        {{/foreach}}
+        {{> "more-posts"}}
+    </section>
 </main>

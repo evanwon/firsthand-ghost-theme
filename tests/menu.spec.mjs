@@ -7,7 +7,8 @@ test.use({viewport: PHONE});
 
 test('the menu closes with Close, Escape and a tap outside, and focus returns to Menu', async ({page}) => {
   await page.setViewportSize(PHONE);
-  await page.goto('/');
+  // On this page, unlike the homepage, a link is high enough to be above the open menu.
+  await page.goto('/page/2/');
   const button = page.getByRole('button', {name: 'Menu'});
   const menu = page.locator('#menu');
   const ways = {
@@ -16,6 +17,7 @@ test('the menu closes with Close, Escape and a tap outside, and focus returns to
     // Straight above the sheet, where the page underneath has a link.
     outside: async () => {
       const box = await page.locator('main a').first().boundingBox();
+      expect(box.y + 10).toBeLessThan((await menu.locator('.sheet').boundingBox()).y);
       await page.mouse.click(box.x + 20, box.y + 10);
     }
   };
@@ -28,7 +30,7 @@ test('the menu closes with Close, Escape and a tap outside, and focus returns to
     await close();
     await expect(menu, way).toBeHidden();
     await expect(button, way).toBeFocused();
-    expect(new URL(page.url()).pathname, way).toBe('/');
+    expect(new URL(page.url()).pathname, way).toBe('/page/2/');
   }
 });
 

@@ -1,6 +1,7 @@
 // Tests that save site settings, which every other test would notice: they run last, one at a time.
 import {expect, test} from '@playwright/test';
 import {owner} from './helpers.mjs';
+import {lexical, p} from './site/lexical.mjs';
 
 /** Saves settings for one test, and puts back what was there however the test ends. */
 async function withSettings(values, run) {
@@ -27,6 +28,8 @@ test.describe('subscribe forms follow the access setting', () => {
       await page.goto('/');
       await expect(page.locator('.foot form[data-members-form]')).toHaveCount(forms);
       await expect(page.locator('.foot a[data-portal="signup"]')).toHaveCount(buttons);
+      await expect(page.locator('.intro form[data-members-form]')).toHaveCount(forms);
+      await expect(page.locator('.intro a[data-portal="signup"]')).toHaveCount(buttons);
       await expect(page.getByRole('heading', {name: 'New posts by email'})).toHaveCount(forms + buttons);
       await expect(page.getByRole('banner').getByRole('link', {name: 'Sign in'})).toHaveCount(signIn);
       await expect(page.locator('.foot').getByRole('link', {name: 'Ghost'})).toBeVisible();
@@ -83,3 +86,49 @@ test('what the owner injects in the footer shows below it', ({page}) => withSett
     if (height === 1400) expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBe(height);
   }
 }));
+
+test('the summary in a list is the writer’s own, or the first two lines of a post without one', async ({page}) => {
+  const admin = await owner();
+  const words = 'The second repair took ten minutes, because by then I had looked at the bicycle before touching it. '.repeat(5);
+  const made = [];
+  const post = async data => made.push(await admin.post({status: 'published', lexical: lexical([p(words)]), ...data}));
+  try {
+    // Ghost empties a post's text, but not the writer's summary, for readers without access.
+    await post({title: 'Letter for members', visibility: 'members', custom_excerpt: 'My own summary.'});
+    await post({title: 'Letter without a summary', visibility: 'members'});
+    await post({title: 'Post without a summary'});
+    await page.goto('/');
+    const row = title => page.locator('main article').filter({has: page.getByRole('link', {name: title})});
+    await expect(row('Letter for members').getByText('My own summary.')).toBeVisible();
+    await expect(row('Letter without a summary').locator('p')).toHaveCount(1);
+    for (const width of [320, 390, 768, 1440]) {
+      await page.setViewportSize({width, height: 900});
+      const {lines, more} = await row('Post without a summary').locator('.summary').evaluate(summary => ({
+        lines: summary.clientHeight / parseFloat(getComputedStyle(summary).lineHeight),
+        more: summary.scrollHeight > summary.clientHeight
+      }));
+      // Cut where the browser adds “…”, not where Ghost stops after 50 words.
+      expect({lines: Math.round(lines), more}, `${width}px`).toEqual({lines: 2, more: true});
+    }
+  } finally {
+    for (const {id} of made) await admin.request('DELETE', `posts/${id}/`);
+  }
+});
+
+test('a site without posts says so', async ({page}) => {
+  const admin = await owner();
+  const {posts} = await admin.request('GET', 'posts/?limit=all&filter=status:published');
+  const save = async (post, status) => {
+    const {posts: [{updated_at}]} = await admin.request('GET', `posts/${post.id}/`);
+    await admin.request('PUT', `posts/${post.id}/`, {posts: [{status, updated_at}]});
+  };
+  try {
+    for (const post of posts) await save(post, 'draft');
+    await page.goto('/');
+    await expect(page.getByRole('main').getByText('No posts yet.')).toBeVisible();
+    await expect(page.getByRole('heading', {level: 1})).toHaveCount(1);
+    await expect(page.getByRole('link', {name: 'Older posts'})).toHaveCount(0);
+  } finally {
+    for (const post of posts) await save(post, 'published');
+  }
+});

@@ -1,0 +1,12 @@
+{{!< default}}
+<main>
+    {{> "intro"}}
+    <section class="posts">
+        {{#foreach posts}}
+            {{> "post-row" heading="h2"}}
+        {{else}}
+            <p>{{t "No posts yet."}}</p>
+        {{/foreach}}
+        {{> "more-posts"}}
+    </section>
+</main>

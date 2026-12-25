@@ -1,4 +1,5 @@
-// The demo writer, Marit Osei, who is fictional: ten posts, a free member and a member with paid access.
+// The demo writer, Marit Osei, who is fictional: an introduction, twelve posts (which fill two pages), a free member
+// and a member with paid access.
 // Dates are fixed so that pictures of the site don't change from day to day.
 import {join} from 'node:path';
 import {card, h2, image, italic, lexical, link, p, paywall, quote, ul} from '../lexical.mjs';
@@ -49,6 +50,17 @@ export default async function seed(admin) {
   ]) {
     await admin.page({slug, title, status: 'published', lexical: lexical([p(body)])});
   }
+
+  // The introduction on the homepage: its title is the headline, and its feature image the portrait.
+  const intro = await admin.page({
+    slug: 'intro',
+    // No line ends on the “I”: a space that doesn't break follows it.
+    title: 'I’m Marit Osei. I\u00a0write essays about work, home, and paying closer attention to both.',
+    status: 'published',
+    feature_image: portrait,
+    feature_image_alt: 'Marit Osei'
+  });
+  await admin.themeSettings({intro_page: intro.slug});
 
   for (const {date, tags, body, ...post} of posts({notebook, stack, shelf, cover})) {
     await admin.post({status: 'published', published_at: `${date}T12:00:00.000Z`, tags: tags.map(name => ({name})), lexical: lexical(body), ...post});
@@ -177,6 +189,28 @@ function posts({notebook, stack, shelf, cover}) {
       body: [
         p('She labeled jam with the month and flour with the word “flour”, in case anyone should be in doubt.'),
         p('The brick by the back door has a paper label under tape. It says “door”.')
+      ]
+    },
+    {
+      slug: 'reading-in-the-bath',
+      title: 'Reading in the bath',
+      custom_excerpt: 'Three drowned paperbacks, and I regret only one of them.',
+      date: '2026-08-06',
+      tags: ['Reading'],
+      body: [
+        p('A paperback survives one fall. It dries on the radiator, twice as thick, and from then on it stays open by itself.'),
+        p('The one I regret was a library book. The librarian held it up by one corner and asked whether it had been good.')
+      ]
+    },
+    {
+      slug: 'desk-by-the-window',
+      title: 'I moved my desk away from the window',
+      custom_excerpt: 'The view was excellent, which was the problem.',
+      date: '2026-07-23',
+      tags: ['Work'],
+      body: [
+        p('For two years I could tell you which boats were out and not what I had written that morning.'),
+        p('The desk faces a wall now. I still get up to look at the boats, but I have to decide to.')
       ]
     }
   ];

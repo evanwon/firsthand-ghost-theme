@@ -1,0 +1,24 @@
+{{!-- The top of the homepage. The page named by the "Intro page" setting supplies the headline, the photo and the
+text. Ghost runs the first `else` when no published page has that slug, and the second when it can't read the slug. --}}
+{{#get "pages" filter="slug:'{{@custom.intro_page}}'" limit="1"}}
+    {{#foreach pages}}
+        <section class="intro">
+            {{#if feature_image}}
+                {{#match @custom.intro_image "Wide"}}
+                    {{> "intro-photo" image=feature_image alt=feature_image_alt wide=true}}
+                {{else match @custom.intro_image "!=" "None"}}
+                    {{> "intro-photo" image=feature_image alt=feature_image_alt}}
+                {{/match}}
+            {{/if}}
+            <div class="intro-text">
+                <h1>{{title}}</h1>
+                {{#if access}}{{#if html}}<div class="intro-content">{{content}}</div>{{/if}}{{/if}}
+                {{> "subscribe" id="intro-email"}}
+            </div>
+        </section>
+    {{else}}
+        {{> "intro-site"}}
+    {{/foreach}}
+{{else}}
+    {{> "intro-site"}}
+{{/get}}

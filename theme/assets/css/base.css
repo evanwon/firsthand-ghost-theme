@@ -253,21 +253,20 @@ button { cursor: pointer; }
 .signup:not(.success) .sent, .signup:not(.error) .failed { display: none; }
 :is(.sent, .failed) svg { flex: none; width: 1.25em; height: 1lh; }
 
-/* Posts ------------------------------------------------------------------------------------------------ */
+/* Articles --------------------------------------------------------------------------------------------- */
 
-/* Just enough for a plain list and a plain article to sit on the grid. */
-main, article, .gh-content { display: grid; grid-template-columns: var(--cols); }
-main > *, article > .gh-content { grid-column: full; }
-article > *, .gh-content > * { grid-column: axis; }
-main { row-gap: 40px; padding-top: 40px; }
-article h1 { font-size: clamp(2.25rem, 10vw, 3rem); line-height: 1.03; font-weight: 600; letter-spacing: -.03em; }
-article h2 { font-size: 1.625rem; line-height: 1.18; font-weight: 600; letter-spacing: -.018em; }
-article h2 a { text-decoration: none; }
-article > p { margin-top: 8px; color: var(--soft); }
-article > h1 + p { margin-top: 16px; }
-article > figure { margin-top: 32px; }
+/* Just enough for a plain article to sit on the grid. */
+main > article, .gh-content { display: grid; grid-template-columns: var(--cols); }
+main > article { padding-top: 40px; }
+main > article > *, .gh-content > * { grid-column: axis; }
+main > article > .gh-content { grid-column: full; }
+main > article h1 { font-size: clamp(2.25rem, 10vw, 3rem); line-height: 1.03; font-weight: 600; letter-spacing: -.03em; }
+main > article > p { margin-top: 8px; color: var(--soft); }
+main > article > h1 + p { margin-top: 16px; }
+main > article > figure { margin-top: 32px; }
 figcaption { margin-top: 10px; color: var(--soft); font: 400 .9375rem/1.45 var(--sans); }
 .gh-content { row-gap: 1.35em; padding-top: 32px; font: 400 1.125rem/1.62 var(--serif); }
+.gh-content h2 { font-size: 1.625rem; line-height: 1.18; font-weight: 600; letter-spacing: -.018em; }
 .gh-content :is(h2, h3) { font-family: var(--sans); }
 .gh-content a { text-decoration: underline 2px var(--accent); text-underline-offset: .18em; }
 .gh-content > :is(.kg-width-wide, .kg-width-full) { grid-column: full; }

@@ -1,0 +1,8 @@
+{{!-- Links to the newer and the older page of a list, when there are any. Not named "pagination": Ghost has a partial
+of that name, and shows it instead of the theme's when requests overlap. --}}
+{{#match pagination.pages ">" 1}}
+    <nav class="more" aria-label="{{t "More posts"}}">
+        {{#if pagination.prev}}<a href="{{page_url "prev"}}" rel="prev">{{t "Newer posts"}}</a>{{/if}}
+        {{#if pagination.next}}<a href="{{page_url "next"}}" rel="next">{{t "Older posts"}}</a>{{/if}}
+    </nav>
+{{/match}}

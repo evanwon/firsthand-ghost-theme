@@ -7,6 +7,7 @@
     {{> "scheme-head"}}
     {{> "fonts"}}
     <link rel="stylesheet" href="{{asset "css/base.css"}}">
+    <link rel="stylesheet" href="{{asset "css/pages.css"}}">
     <style>:root { --accent-contrast: {{contrast_text_color @site.accent_color}}; }</style>
     <script type="module" src="{{asset "js/menu.js"}}"></script>
     <script type="module" src="{{asset "js/subscribe.js"}}"></script>
@@ -14,8 +15,6 @@
 </head>
 {{!-- The settings on <body> are placeholders until the templates use them. --}}
 <body class="{{body_class}}" data-theme-name="firsthand"
-    data-intro-page="{{@custom.intro_page}}"
-    data-intro-image="{{@custom.intro_image}}"
     data-featured="{{@custom.show_featured_posts}}"
     data-contents="{{@custom.show_contents}}">
     {{> "header"}}

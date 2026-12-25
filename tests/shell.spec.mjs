@@ -1,5 +1,5 @@
 import {expect, test} from '@playwright/test';
-import {owner, preview, siteUrl} from './helpers.mjs';
+import {preview, signIn, siteUrl} from './helpers.mjs';
 
 const PHONE = {width: 390, height: 844};
 const DESKTOP = {width: 1440, height: 900};
@@ -107,9 +107,7 @@ test.describe('the subscribe form', () => {
 });
 
 test('a signed-in member sees Account and no form', async ({page}) => {
-  const admin = await owner();
-  const {members: [member]} = await admin.request('GET', `members/?filter=${encodeURIComponent("email:'free@example.com'")}`);
-  await page.goto(await admin.signInUrl(member.id));
+  await signIn(page, 'free@example.com');
   await page.setViewportSize(DESKTOP);
   await page.goto('/');
   await expect(page.getByRole('banner').getByRole('link', {name: 'Account'})).toBeVisible();
@@ -122,7 +120,7 @@ test('without scripts there is nothing that needs them', async ({browser}) => {
   const page = await (await browser.newContext({javaScriptEnabled: false, viewport: PHONE})).newPage();
   await page.goto('/');
   await expect(page.getByRole('button', {name: 'Search this site'})).toBeHidden();
-  await expect(page.locator('form')).toBeHidden();
+  await expect(page.locator('form').filter({visible: true})).toHaveCount(0);
   await page.getByRole('button', {name: 'Menu'}).click();
   await expect(page.locator('#menu').getByRole('link', {name: 'Essays'})).toBeVisible();
   await expect(page.locator('#menu').getByRole('link', {name: 'Sign in'})).toBeHidden();

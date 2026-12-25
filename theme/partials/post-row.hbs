@@ -1,0 +1,19 @@
+{{!-- One post in a list. `heading` is the element for its title, such as "h2". The title's link covers the row. --}}
+<article class="row {{post_class}}">
+    <p class="meta">
+        <time datetime="{{date format="YYYY-MM-DD"}}">{{date format="D MMM YYYY"}}</time>
+        {{#if primary_tag}}<span>{{primary_tag.name}}</span>{{/if}}
+        {{#match visibility "members"}}
+            <span>{{t "Members only"}}</span>
+        {{else match visibility "!=" "public"}}
+            <span>{{t "Paid members only"}}</span>
+        {{/match}}
+    </p>
+    <{{heading}}><a href="{{url}}">{{title}}</a></{{heading}}>
+    {{!-- The writer's own summary in full, or else the first lines of the text. --}}
+    {{#if custom_excerpt}}
+        <p class="summary">{{custom_excerpt}}</p>
+    {{else if this.excerpt}}
+        <p class="summary start">{{excerpt}}</p>
+    {{/if}}
+</article>
