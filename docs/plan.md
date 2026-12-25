@@ -66,6 +66,7 @@ theme/                       everything Ghost receives
   assets/js/scheme.js        light and dark choice
   assets/js/sections.js      heading links, contents, footnote numbering
   assets/js/images.js        full-screen images
+  assets/js/cards.js         names and focus that Ghost's cards leave out
   assets/js/code.js          copy buttons
   assets/js/share.js         share fallback
   assets/fonts/              woff2 files and their OFL texts

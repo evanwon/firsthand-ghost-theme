@@ -107,6 +107,7 @@ const SECTIONS = {
     ['File', media => file(media)],
     ['File with only a long name', media => file(media, {fileTitle: '', fileCaption: '', fileName: 'notebook-template_final_FINAL_two-pages-ready-to-print_2026.pdf'})],
     ['Audio', media => audio(media)],
+    ['Audio without a name', media => audio(media, {title: ''})],
     ['Audio with a cover', media => audio(media, {title: 'What the ferry timetable taught me about deadlines, read aloud on the ferry', thumbnailSrc: media.stapled})]
   ],
   'From other places': [
@@ -125,15 +126,20 @@ const SECTIONS = {
     ['Call to action without a color', ({stack}) => cta({...picture(stack), backgroundColor: 'none'})],
     ['Call to action without a color or lines', () => cta({backgroundColor: 'none', showDividers: false})],
     ...['white', 'green', 'yellow', 'red', 'pink', 'purple'].map(backgroundColor => [`Call to action, ${backgroundColor}`, () => cta({backgroundColor})]),
+    ['Call to action with only words', () => cta({hasSponsorLabel: false, showButton: false})],
     ['Product', ({stapled}) => card('product', {
       productImageSrc: stapled, productImageWidth: 1200, productImageHeight: 1200, productTitle: 'Plain stapled notebook, A5', productDescription: '<p>Forty pages, two staples.</p>',
       productButtonEnabled: true, productButton: 'See the notebook', productUrl: 'https://example.com/notebook', productRatingEnabled: true, productStarRating: 4
     })],
+    ['Product with only a name', () => card('product', {productTitle: 'Plain stapled notebook, A5', productDescription: '', productButtonEnabled: false, productRatingEnabled: false})],
     ['Signup', () => signup()],
     ['Signup, wide', () => signup({layout: 'wide', backgroundColor: '#ffffff', alignment: 'center'})],
     ['Signup, full width', () => signup({layout: 'full', backgroundColor: 'accent', textColor: '#FFFFFF', buttonColor: '#ffffff', buttonTextColor: '#000000'})],
     ['Signup, full width, with a picture', ({cover}) => signup({layout: 'full', backgroundImageSrc: cover, textColor: '#000000'})],
     ['Signup, split', ({portrait}) => signup({layout: 'split', backgroundImageSrc: portrait})],
+    ['Signup without a color', () => signup({backgroundColor: 'transparent', textColor: ''})],
+    ['Signup without a color, full width', () => signup({layout: 'full', backgroundColor: 'transparent', textColor: '', alignment: 'center'})],
+    ['Signup with only a field', () => signup({header: '', subheader: '', disclaimer: ''})],
     ['Header', () => header()],
     ['Header, wide', () => header({layout: 'wide', backgroundColor: '#e9e2d3', textColor: '#000000', buttonColor: 'accent', buttonTextColor: '#FFFFFF'})],
     ['Header, wide, with a picture', ({shelf}) => header({layout: 'wide', backgroundImageSrc: shelf, backgroundImageWidth: 1200, backgroundImageHeight: 1800, alignment: 'center'})],
@@ -142,6 +148,11 @@ const SECTIONS = {
     ['Header, split', ({portrait}) => header({layout: 'split', backgroundImageSrc: portrait, backgroundImageWidth: 1600, backgroundImageHeight: 2000})],
     ['Header, split, picture second', ({notebook}) => header({layout: 'split', swapped: true, backgroundImageSrc: notebook, backgroundImageWidth: 2000, backgroundImageHeight: 1250})],
     ['Header, split, whole picture', ({stapled}) => header({layout: 'split', backgroundSize: 'contain', backgroundImageSrc: stapled, backgroundImageWidth: 1200, backgroundImageHeight: 1200, backgroundColor: '#dfe5e8', textColor: '#000000'})],
+    // White, which Ghost keeps when an owner takes the color away, can't be read on a light page.
+    ['Header without a color', () => header({backgroundColor: 'transparent', buttonColor: 'accent', buttonTextColor: '#FFFFFF'})],
+    ['Header without a color, full width', () => header({layout: 'full', backgroundColor: 'transparent'})],
+    ['Header without a color, split', ({portrait}) => header({layout: 'split', backgroundColor: 'transparent', backgroundImageSrc: portrait, backgroundImageWidth: 1600, backgroundImageHeight: 2000})],
+    ['Header without a button', () => header({subheader: '', buttonEnabled: false})],
     ['Header from an old post, dark', () => oldHeader('dark')],
     ['Header from an old post, light', () => oldHeader('light')],
     ['Header from an old post, accent', () => oldHeader('accent')],

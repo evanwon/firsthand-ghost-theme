@@ -42,6 +42,20 @@ const color = (page, name) => page.evaluate(name => {
   return color;
 }, name);
 
+/** How far apart in lightness two colors are, by WCAG's measure, whatever way they are written. */
+const contrast = (page, one, other) => page.evaluate(colors => {
+  const canvas = Object.assign(document.createElement('canvas'), {width: 1, height: 1}).getContext('2d', {willReadFrequently: true});
+  const [dark, light] = colors.map(color => {
+    canvas.fillStyle = color;
+    canvas.fillRect(0, 0, 1, 1);
+    const [red, green, blue] = [...canvas.getImageData(0, 0, 1, 1).data].map(value => (value / 255 <= .04045 ? value / 255 / 12.92 : ((value / 255 + .055) / 1.055) ** 2.4));
+    return .2126 * red + .7152 * green + .0722 * blue;
+  }).sort((a, b) => a - b);
+  return (light + .05) / (dark + .05);
+}, [one, other]);
+
+const largeText = page => page.addStyleTag({content: ':root { font-size: 200% !important }'});
+
 /** What reaches past the window or its card, or past the box it is cut off by. Ghost cuts a bookmark's publisher off with "…". */
 const outside = page => page.evaluate(() => {
   const found = [];
@@ -52,6 +66,18 @@ const outside = page => page.evaluate(() => {
     const card = (element.closest('.kg-card') ?? document.documentElement).getBoundingClientRect();
     if (width && (left < Math.max(0, card.left) - 1 || right > Math.min(innerWidth, card.right) + 1)) found.push(`${element.localName}.${element.className} ends at ${Math.round(right)}`);
     if (element.scrollWidth > element.clientWidth + 1 && getComputedStyle(element).overflowX !== 'visible') found.push(`${element.localName}.${element.className} cuts off ${element.scrollWidth - element.clientWidth}px`);
+  }
+  // A player's controls, each by its words where it has some.
+  for (const player of within.querySelectorAll('.kg-audio-player, .kg-video-player')) {
+    const controls = [...player.children].filter(element => element.checkVisibility()).map(element => {
+      const range = document.createRange();
+      range.selectNodeContents(element);
+      return [element.className, (element.localName === 'input' ? element : range).getBoundingClientRect()];
+    });
+    for (const [index, [name, {left, top}]] of controls.entries()) {
+      const [before, {right, bottom}] = controls[index - 1] ?? ['', {}];
+      if (left < right - 1 && top < bottom - 1) found.push(`${name} is over ${before}`);
+    }
   }
   if (document.documentElement.scrollWidth > innerWidth) found.push('the page scrolls sideways');
   return found;
@@ -66,6 +92,46 @@ test('every card is there, and nothing in it is cut off or leaves the window', a
       expect(wide * height, `${name} at ${width}px`).toBeGreaterThan(0);
     }
     expect(await outside(page), `${width}px`).toEqual([]);
+  }
+});
+
+test('long words and addresses stay in their card, with large text too', async ({page}) => {
+  test.slow();
+  const word = 'Selbstständigkeitserklärung';
+  const address = 'https://example.com/things-my-grandmother-labeled/a_file_name_with_no_spaces_in_it';
+  const {posts: [{lexical: made}]} = await (await owner()).request('GET', 'posts/slug/cards/?formats=lexical');
+  const blocks = JSON.parse(made).root.children;
+  const having = (name, fields) => ({...blocks[blocks.findIndex(({children}) => children?.[0]?.text === name) + 1], ...fields});
+  const both = {header: word, subheader: address, buttonText: `${word} ${address}`};
+  const cards = [
+    ...['Header', 'Header, wide', 'Header, full width', 'Header, split', 'Header, split, picture second', 'Header without a color', 'Header from an old post, dark'].map(name => having(name, both)),
+    ...['Signup', 'Signup, wide', 'Signup, full width', 'Signup, split', 'Signup without a color'].map(name => having(name, {...both, disclaimer: address})),
+    having('File', {fileTitle: address, fileCaption: address}),
+    having('Button', {buttonText: address}),
+    having('Call to action', {buttonText: address, textValue: `<p>${address}</p>`, sponsorLabel: `<p>${address}</p>`}),
+    having('Product', {productTitle: address, productDescription: `<p>${address}</p>`, productButton: address}),
+    having('Toggle', {heading: address, content: `<p>${address}</p><ul><li>${address}</li></ul>`}),
+    having('Callout, grey', {calloutText: address}),
+    having('Audio', {title: address})
+  ];
+  await withArticle({lexical: lexical(cards)}, async path => {
+    for (const width of [320, 390, 900]) {
+      await page.setViewportSize({width, height: 900});
+      await open(page, path);
+      expect(await outside(page), `${width}px`).toEqual([]);
+      await largeText(page);
+      expect(await outside(page), `${width}px, with large text`).toEqual([]);
+    }
+  });
+});
+
+test('with large text every card stays in the window', async ({page}) => {
+  for (const width of [320, 390, 900]) {
+    await page.setViewportSize({width, height: 900});
+    await open(page);
+    await largeText(page);
+    expect(await outside(page), `${width}px`).toEqual([]);
+    for (const picture of await page.locator('.kg-layout-split picture').all()) expect((await box(picture)).width, `${width}px`).toBeGreaterThan(100);
   }
 });
 
@@ -110,6 +176,7 @@ test('colors the owner picked are the same in light and dark, and the rest is re
     await open(page);
     picked.push(await page.evaluate(() => (
       [...document.querySelectorAll(':is(.kg-signup-card, .kg-header-card):not(.kg-style-accent), :is(.kg-signup-card, .kg-header-card):not(.kg-style-accent) :is(h2, h3, p, a, input, button), .kg-cta-button:not(.kg-style-accent)')]
+        .filter(element => !element.closest('[style*="background-color: transparent"]'))
         .map(element => `${element.className} ${getComputedStyle(element).backgroundColor} ${getComputedStyle(element).color}`)
     )));
     await page.evaluate(AXE);
@@ -120,6 +187,55 @@ test('colors the owner picked are the same in light and dark, and the rest is re
   }
   expect(picked[0].length).toBeGreaterThan(40);
   expect(picked[1]).toEqual(picked[0]);
+});
+
+test('a signup or header without a color of its own follows the page', async ({page}) => {
+  for (const colorScheme of ['light', 'dark']) {
+    await page.emulateMedia({colorScheme});
+    await open(page);
+    const [ink, bg, fill] = await Promise.all(['--ink', '--bg', '--fill'].map(name => color(page, name)));
+    for (const name of ['Signup without a color', 'Signup without a color, full width', 'Header without a color', 'Header without a color, full width', 'Header without a color, split']) {
+      const found = named(page, name);
+      expect(await style(found, 'backgroundColor'), name).toEqual({backgroundColor: 'rgba(0, 0, 0, 0)'});
+      for (const words of await found.locator('h2, p').filter({visible: true}).all()) {
+        expect(await style(words, 'color'), `${name} ${await words.innerText()}`).toEqual({color: ink});
+      }
+      if (!/^Signup/.test(name)) continue;
+      expect(await style(found.locator('input[type=email]'), 'color', 'backgroundColor')).toEqual({color: ink, backgroundColor: fill});
+      expect(await contrast(page, ink, bg)).toBeGreaterThan(7);
+      await found.locator('input[type=email]').fill('reader@example.com');
+      await expect(found.locator('input[type=email]')).toHaveValue('reader@example.com');
+    }
+  }
+  for (const [size, line] of [[PHONE, 20], [DESKTOP, 432]]) {
+    await page.setViewportSize(size);
+    for (const name of ['Signup without a color', 'Header without a color', 'Header without a color, full width']) {
+      expect((await box(named(page, name).locator('h2'))).left, name).toBe(line);
+    }
+  }
+});
+
+// axe says nothing about white words on white.
+test('the words on what has the accent color can be read, whatever the accent is', async ({page}) => {
+  test.slow();
+  for (const accent of ['#ffffff', '#000000', '#fff7b0']) {
+    await page.unrouteAll({behavior: 'wait'});
+    await preview(page, {c: accent});
+    for (const colorScheme of ['light', 'dark']) {
+      await page.emulateMedia({colorScheme});
+      await page.goto('/cards/');
+      await expect(page.locator('.kg-signup-card').first()).toBeVisible();
+      const looks = await page.locator('.gh-content').locator('.kg-btn-accent, .kg-style-accent, .kg-product-card-btn-accent, .kg-callout-card-accent, .kg-style-light .kg-header-card-button').evaluateAll(elements => elements.flatMap(element => {
+        const words = [element, ...element.querySelectorAll('h2, h3, p, .kg-callout-text')];
+        return words.map(each => [`${element.className} > ${each.localName}`, getComputedStyle(element).backgroundColor, getComputedStyle(each).color]);
+      }));
+      expect(looks.length).toBeGreaterThan(20);
+      for (const [name, back, front] of looks) expect(await contrast(page, back, front), `${name} with ${accent}, ${colorScheme}`).toBeGreaterThanOrEqual(4.5);
+      await page.evaluate(AXE);
+      const {violations} = await page.evaluate(() => window.axe.run('.gh-content', {runOnly: ['color-contrast']}));
+      expect(violations.flatMap(({nodes}) => nodes.map(({target, any}) => `${target} ${any[0]?.message}`)), `${accent}, ${colorScheme}`).toEqual([]);
+    }
+  }
 });
 
 test('icons and player controls follow the scheme', async ({page}) => {
@@ -224,6 +340,62 @@ test('a toggle opens by mouse and keyboard, and hides its links until then', asy
   await expect(link).toHaveCount(0);
 });
 
+test('screen readers hear a toggle’s name and whether it is open', async ({page}) => {
+  await open(page);
+  const button = page.getByRole('button', {name: 'What if I spill something on it?', exact: true});
+  await expect(button).toHaveAttribute('aria-expanded', 'false');
+  await button.press('Enter');
+  await expect(button).toHaveAttribute('aria-expanded', 'true');
+  await page.locator('.kg-toggle-card h4').click();
+  await expect(button).toHaveAttribute('aria-expanded', 'false');
+});
+
+test('the sliders of sound and film have names', async ({page}) => {
+  await open(page);
+  for (const [kind, name] of [['audio', 'Audio'], ['video', 'Video']]) {
+    await expect(named(page, name).getByRole('slider', {name: 'Position', exact: true})).toHaveClass(`kg-${kind}-seek-slider`);
+    await expect(named(page, name).getByRole('slider', {name: 'Volume', exact: true})).toHaveClass(`kg-${kind}-volume-slider`);
+  }
+});
+
+test('the keyboard’s focus stays in the player when a button gives way to another', async ({page}) => {
+  await open(page);
+  for (const [kind, name] of [['audio', 'Audio'], ['video', 'Video']]) {
+    const button = which => named(page, name).locator(`.kg-${kind}-${which}-icon`);
+    for (const [from, to] of [['play', 'pause'], ['pause', 'play'], ['unmute', 'mute'], ['mute', 'unmute'], ...(kind === 'video' ? [['large-play', 'pause']] : [])]) {
+      if (from === 'large-play') await page.reload();
+      await button(from).focus();
+      await page.keyboard.press('Enter');
+      await expect(button(to), `${kind}, ${from}`).toBeFocused();
+    }
+  }
+  // The mouse isn't over the film, and Ghost hides its controls then.
+  const controls = named(page, 'Video').locator('.kg-video-player-container');
+  await named(page, 'Video').hover();
+  await page.mouse.move(0, 0);
+  await expect(controls).toHaveCSS('opacity', '1');
+  // At the end of the sound.
+  const sound = named(page, 'Audio');
+  await sound.locator('.kg-audio-play-icon').press('Enter');
+  await sound.locator('audio').evaluate(audio => { audio.currentTime = audio.duration - .2; });
+  await expect(sound.locator('.kg-audio-play-icon')).toBeFocused();
+});
+
+test('a narrow window has buttons for the volume, and a phone doesn’t need them', async ({page, browser}) => {
+  const controls = ['.kg-audio-unmute-icon', '.kg-audio-volume-slider', '.kg-video-volume-slider'];
+  for (const width of [420, 560, 645, 760]) {
+    await page.setViewportSize({width, height: 900});
+    await open(page);
+    for (const control of controls) await expect(page.locator(control).first(), `${control} at ${width}px`).toBeVisible();
+    expect(await outside(page), `${width}px`).toEqual([]);
+  }
+  const context = await browser.newContext({viewport: {width: 844, height: 390}, hasTouch: true, isMobile: true});
+  const phone = await context.newPage();
+  await open(phone);
+  for (const control of controls) await expect(phone.locator(control).first(), control).toBeHidden();
+  await context.close();
+});
+
 test('a toggle is open without scripts', async ({browser}) => {
   const context = await browser.newContext({javaScriptEnabled: false});
   const page = await context.newPage();
@@ -274,6 +446,31 @@ test('what an owner pastes in an HTML card stays in the text column', async ({pa
   }
 }));
 
+test('a wide or full card of a kind the theme doesn’t know keeps to the text column', async ({page}) => withArticle({lexical: lexical([
+  p('Before.'),
+  ...['wide', 'full'].map(width => card('html', {html: `<div class="kg-card kg-later-card kg-width-${width}">A kind of card that Ghost adds next year.</div>`}))
+])}, async path => {
+  for (const [size, left, right] of [[PHONE, 20, 370], [DESKTOP, 432, 1072]]) {
+    await page.setViewportSize(size);
+    await page.goto(path);
+    for (const width of ['wide', 'full']) expect(await box(page.locator(`.kg-later-card.kg-width-${width}`)), width).toMatchObject({left, right});
+  }
+}));
+
+test('a file with only a name has no empty line, and its size starts where the name does', async ({page}) => {
+  await page.setViewportSize(PHONE);
+  await open(page);
+  const file = named(page, 'File with only a long name');
+  const [all, details] = [await box(file.locator('.kg-file-card-contents')), await box(file.locator('.kg-file-card-metadata'))];
+  expect(all.height).toBe(details.height);
+  const start = await file.locator('.kg-file-card-filesize').evaluate(element => {
+    const range = document.createRange();
+    range.selectNodeContents(element);
+    return Math.round(range.getBoundingClientRect().left);
+  });
+  expect(start).toBe(details.left);
+});
+
 test('cards sit well first, last, beside the contents and next to each other', async ({page}) => {
   const {posts: [{lexical: made}]} = await (await owner()).request('GET', 'posts/slug/cards/?formats=lexical');
   const blocks = JSON.parse(made).root.children;
@@ -323,9 +520,11 @@ test('cards, footnotes and code in the introduction stay in its column and look 
       expect(beyond, `${size.width}px`).toEqual([]);
       // Words keep clear of the edge of their box.
       for (const kind of ['header', 'signup']) {
-        const inside = await page.locator(`.kg-${kind}-card.kg-v2, .kg-signup-card`).evaluateAll(cards => cards.map(card => card.querySelector('h2').getBoundingClientRect().left - card.getBoundingClientRect().left));
+        const inside = await page.locator(`.kg-${kind}-card.kg-v2, .kg-signup-card`).evaluateAll(cards => cards.filter(card => card.querySelector('h2') && !card.matches('[style*="background-color: transparent"]')).map(card => card.querySelector('h2').getBoundingClientRect().left - card.getBoundingClientRect().left));
         expect(Math.min(...inside), `${kind} at ${size.width}px`).toBeGreaterThanOrEqual(20);
       }
+      await expect(page.locator('.kg-audio-seek-slider').first()).toHaveAttribute('aria-label', 'Position');
+      await expect(page.locator('.kg-toggle-card button')).toHaveAttribute('aria-expanded', 'false');
       const accent = await color(page, '--accent');
       expect(await style(page.locator('.intro-content .footnote-ref a'), 'color', 'textDecorationLine')).toEqual({color: accent, textDecorationLine: 'none'});
       expect(await style(page.locator('.intro-content .footnote-backref'), 'color', 'textDecorationLine')).toEqual({color: accent, textDecorationLine: 'none'});

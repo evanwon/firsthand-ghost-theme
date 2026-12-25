@@ -1,12 +1,9 @@
-/* Firsthand: fonts, colors, the page grid, and what every page has: header, menu, footer and forms.
-   One vertical line runs through every page. What you read hangs to its right, and the writer, dates and
-   captions sit to its left. On a phone the line is the left edge of the text. */
+/* Firsthand: fonts, colors, the page grid, header, menu, footer and forms.
+   One vertical line runs through every page: text to its right, the writer, dates and captions to its left. On a phone it is the left edge. */
 
-/* Fonts ------------------------------------------------------------------------------------------------ */
+/* Fonts */
 
-/* partials/fonts.hbs loads Schibsted Grotesk and Literata. Until they arrive, these stand in: fonts the
-   device already has, scaled to take the same room so that the text doesn't move. Georgia and Arial are on
-   Apple and Windows devices, Noto Serif and Roboto on Android. scripts/fonts.py --fallback prints the values. */
+/* Stand-ins on the device until the fonts load, scaled to take the same room. scripts/fonts.py --fallback prints the values. */
 @font-face { font-family: "Sans fallback"; font-weight: 400 500; src: local("Arial"), local("ArialMT"), local("Liberation Sans"); size-adjust: 104.6%; ascent-override: 93.4%; descent-override: 24.6%; line-gap-override: 0%; }
 @font-face { font-family: "Sans fallback"; font-weight: 600 800; src: local("Arial Bold"), local("Arial-BoldMT"), local("Liberation Sans Bold"); size-adjust: 99.8%; ascent-override: 97.8%; descent-override: 25.8%; line-gap-override: 0%; }
 @font-face { font-family: "Sans fallback Android"; src: local("Roboto"); size-adjust: 104.9%; ascent-override: 93.1%; descent-override: 24.6%; line-gap-override: 0%; }
@@ -19,9 +16,9 @@
   --serif: var(--gh-font-body, Literata, "Serif fallback", "Serif fallback Android"), Georgia, serif;
 }
 
-/* Colors ----------------------------------------------------------------------------------------------- */
+/* Colors */
 
-/* Older browsers get the light colors and the owner's accent as it is. default.hbs sets --accent-contrast. */
+/* Older browsers get the light colors and the accent as it is. default.hbs sets --accent-contrast. */
 :root {
   --bg: #fff;
   --ink: #000;
@@ -43,7 +40,7 @@
   :root[data-scheme=dark] { color-scheme: dark; }
 }
 
-/* Any accent stays readable: its hue is kept and its lightness is limited. */
+/* Any accent stays readable: same hue, limited lightness. */
 @supports (color: light-dark(#000, #fff)) and (color: oklch(from #000 min(l, .5) c h)) {
   :root {
     --accent: light-dark(oklch(from var(--ghost-accent-color) min(l, .51) c h), oklch(from var(--ghost-accent-color) max(l, .78) min(c, .14) h));
@@ -51,10 +48,9 @@
   }
 }
 
-/* The grid --------------------------------------------------------------------------------------------- */
+/* The grid */
 
-/* Use it with `display: grid; grid-template-columns: var(--cols)`. `full` is the whole window, `margin` is
-   left of the line (it has no width on a phone), and `axis` is the text, which starts at the line. */
+/* For `grid-template-columns: var(--cols)`. `margin` is left of the line (nothing on a phone), `axis` is the text. */
 :root {
   --safe: max(env(safe-area-inset-left), env(safe-area-inset-right));
   --edge: max(20px, var(--safe));
@@ -70,15 +66,14 @@
   }
 }
 
-/* Words read in their own direction, so an Arabic title ends with its period on the left even on an English site.
-   They still start at the line, as `text-align: start` alone wouldn't. Chrome knows only the prefixed value. */
+/* Words read in their own direction but still start at the line. Chrome knows only the prefixed value. */
 .intro h1, .opening h1, .row :is(h2, h3), .summary, .nearby a, .picks a, .facts li, .recommendation :is(h5, p), :is(.intro-content, .gh-content) :is(p, h1, h2, h3, h4, h5, h6, li, blockquote, td, th), figcaption { unicode-bidi: plaintext; text-align: -webkit-match-parent; text-align: match-parent; }
 
-/* Basics ----------------------------------------------------------------------------------------------- */
+/* Basics */
 
 *, ::before, ::after { box-sizing: border-box; }
 html { -webkit-text-size-adjust: none; text-size-adjust: none; }
-/* The page fills the window: main takes any room to spare, so a short page still ends with the footer. */
+/* main takes the room to spare, so a short page still ends with the footer. */
 body {
   display: flex;
   flex-direction: column;
@@ -108,7 +103,7 @@ button { cursor: pointer; }
   .scheme, .signup, h2:has(+ .signup), .foot h2:has(+ .button), .account, .button[href^="#/portal/"], .gate p, .share, .comments, .recs .more, [data-ghost-search] { display: none !important; }
 }
 
-/* Header, menu and footer ------------------------------------------------------------------------------ */
+/* Header, menu and footer */
 
 :is(.top, .foot) a, .sheet a { text-decoration: none; }
 @media (hover: hover) {
@@ -117,7 +112,7 @@ button { cursor: pointer; }
 :is(.top, .foot, .sheet) ul { padding: 0; list-style: none; }
 .nav-icon { display: inline-block; height: 1.25em; margin-inline-end: .4em; vertical-align: -.25em; }
 
-/* Every item is one 44px row with its text in the middle, so the first lines share a baseline. */
+/* Every item is a 44px row, so the first lines share a baseline. */
 .top {
   display: flex;
   justify-content: space-between;
@@ -141,12 +136,12 @@ button { cursor: pointer; }
   .top nav ul { display: flex; flex-wrap: wrap; gap: 0 24px; }
   .top nav a { display: block; }
   .actions { margin-inline: auto 0; gap: 16px; }
-  /* Without Sign in beside it, the icon itself lines up with the edge. */
+  /* Without Sign in beside it, the icon lines up with the edge. */
   .search:not(:has(+ .account)) { margin-inline-end: -12px; }
   .menu-button { display: none !important; }
 }
 
-/* The logo for dark replaces the normal one, or the name, whenever the page is dark. */
+/* Replaces the normal logo, or the name, on a dark page. */
 .dark-logo { display: none; }
 @supports (color: light-dark(#000, #fff)) {
   :root[data-scheme=dark] .dark-logo { display: block; }
@@ -166,22 +161,22 @@ button { cursor: pointer; }
   --end-bottom: calc(20px + env(safe-area-inset-bottom));
   overflow-y: auto;
   overscroll-behavior: contain;
-  /* What has the keyboard's focus, and its outline, stays clear of the row at the bottom. */
+  /* Keeps what has the focus clear of the row at the bottom. */
   scroll-padding-block: 8px calc(var(--end-top) + max(44px, 1lh) + var(--end-bottom) + 6px);
   padding: 28px var(--edge) 0;
   background: var(--bg);
 }
 .sheet nav a { display: block; padding-block: 9px; font-size: 1.75rem; line-height: 1.25; font-weight: 600; letter-spacing: -.015em; }
 .sheet .scheme { margin-top: 20px; }
-/* Stays in view when there are more links than the screen has room for. */
+/* Stays in view when the links don't fit. */
 .sheet-end { position: sticky; bottom: 0; display: flex; justify-content: space-between; padding-block: var(--end-top) var(--end-bottom); background: var(--bg); }
 .sheet-end > * { display: flex; align-items: center; min-height: 44px; padding: 0; border: 0; background: none; }
 .sheet-end button { margin-inline-start: auto; }
-/* menu.js adds this when moving the rows closer together makes room for what is below the links. */
+/* menu.js adds this when it makes everything fit. */
 .tight { padding-top: 8px; }
 .tight nav a { padding-block: calc((44px - 1lh) / 2); }
 .tight .scheme { margin-top: 0; }
-/* A phone on its side: two columns, and every row as low as a finger allows. */
+/* A phone on its side. */
 @media (max-height: 500px) {
   .sheet { --end-top: 4px; --end-bottom: calc(8px + env(safe-area-inset-bottom)); padding-top: 8px; }
   .sheet nav ul { display: grid; grid-template-columns: 1fr 1fr; column-gap: 24px; }
@@ -189,7 +184,7 @@ button { cursor: pointer; }
   .sheet .scheme { margin-top: 0; }
 }
 @media (max-width: 799px) {
-  /* The background is for the room menu.js keeps where a scrollbar was: as dim as the page beside it. */
+  /* The background is for where the scrollbar was: as dim as the page. */
   :root:has(#site_menu:popover-open) { overflow: hidden; background: color-mix(in srgb, var(--bg), #000 45%); }
 }
 @media (min-width: 800px) {
@@ -229,7 +224,6 @@ button { cursor: pointer; }
   .foot .legal { grid-column: margin; grid-row: 1 / span 2; padding-block: 10px; }
 }
 
-/* Light or dark: three words, the current one underlined like a link. */
 .scheme { display: flex; flex-wrap: wrap; gap: 0 24px; margin: 0; padding: 0; border: 0; }
 .scheme label { position: relative; display: flex; align-items: center; min-height: 44px; color: var(--soft); cursor: pointer; }
 .scheme input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: inherit; }
@@ -240,10 +234,10 @@ button { cursor: pointer; }
 }
 ::view-transition-old(root), ::view-transition-new(root) { animation-duration: .18s; }
 
-/* Forms ------------------------------------------------------------------------------------------------ */
+/* Forms */
 
 .button { display: inline-flex; align-items: center; justify-content: center; min-height: 52px; padding: 0 20px; border: 0; border-radius: 4px; background: var(--accent); color: var(--on-accent); font-weight: 600; text-decoration: none; }
-/* The button moves under the field when that would leave too little of the address in view. */
+/* The button moves under the field when the address would get too little room. */
 .signup { max-width: 28rem; }
 .signup div { display: flex; flex-wrap: wrap; gap: 8px; }
 .signup input { flex: 999 1 12rem; min-width: 0; height: 52px; padding: 0 16px; border: 0; border-radius: 4px; background: var(--fill); }

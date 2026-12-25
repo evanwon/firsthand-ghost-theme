@@ -25,6 +25,9 @@
     <script type="module" src="{{asset "js/menu.js"}}"></script>
     <script type="module" src="{{asset "js/subscribe.js"}}"></script>
     {{#is "post"}}<script type="module" src="{{asset "js/share.js"}}"></script>{{/is}}
+    {{#is "home, post, page"}}
+        <script type="module" src="{{asset "js/cards.js"}}" data-seek="{{t "Position"}}" data-volume="{{t "Volume"}}"></script>
+    {{/is}}
     {{#is "post, page"}}
         <script type="module" src="{{asset "js/sections.js"}}"></script>
         <script type="module" src="{{asset "js/code.js"}}"></script>
