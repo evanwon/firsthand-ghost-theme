@@ -1,8 +1,9 @@
 {{!< default}}
-{{!-- The second page of posts and later. --}}
+{{!-- The second page of posts and later. Also the first, on a site whose routes.yaml has the posts, or a selection of them,
+at another address than the homepage's. --}}
 <main>
     <header class="opening">
-        <h1>{{t "Older posts"}}</h1>
+        <h1>{{#is "paged"}}{{t "Older posts"}}{{else}}{{t "Latest"}}{{/is}}</h1>
     </header>
     {{> "post-list"}}
 </main>

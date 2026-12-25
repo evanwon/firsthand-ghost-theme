@@ -2,6 +2,7 @@
 <main>
     {{> "intro"}}
     {{#if @custom.show_featured_posts}}{{> "featured"}}{{/if}}
-    {{> "post-list"}}
+    {{!-- Not when an owner's routes.yaml has the posts at another address. --}}
+    {{#if pagination}}{{> "post-list"}}{{/if}}
     {{#if @site.recommendations_enabled}}{{> "recommended"}}{{/if}}
 </main>

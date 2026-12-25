@@ -165,6 +165,55 @@ test('a site without posts says so', async ({page}) => {
   }
 });
 
+// An owner can upload a routes.yaml that moves the posts to another address, and gives some a list of their own.
+test('posts that aren’t at the site’s root are listed where they are, and the homepage isn’t', async ({page}) => {
+  const admin = await owner();
+  const upload = async yaml => {
+    const form = new FormData();
+    form.set('routes', new Blob([yaml], {type: 'application/yaml'}), 'routes.yaml');
+    await admin.request('POST', 'settings/routes/yaml/', form);
+  };
+  const before = await admin.request('GET', 'settings/routes/yaml/');
+  const heading = page.getByRole('heading', {level: 1});
+  const rows = page.getByRole('main').locator('.row');
+  try {
+    await upload(`
+routes:
+  /: home
+  /essays/:
+    controller: channel
+    filter: tag:writing
+collections:
+  /blog/:
+    permalink: /{slug}/
+    template: index
+taxonomies:
+  tag: /tag/{slug}/
+  author: /author/{slug}/
+`);
+    for (const path of ['/blog/', '/essays/']) {
+      await page.goto(path);
+      await expect(heading, path).toHaveText('Latest');
+      await expect(rows.first(), path).toBeVisible();
+    }
+    await page.goto('/blog/page/2/');
+    await expect(heading).toHaveText('Older posts');
+    await expect(rows.first()).toBeVisible();
+
+    for (const [intro_page, words] of [['intro', /^I’m Marit Osei/], ['', /^Essays about work/]]) {
+      await preview(page, {custom: {intro_page}});
+      await page.goto('/');
+      await expect(heading).toHaveText(words);
+      await expect(page.locator('.posts')).toHaveCount(0);
+      await expect(page.getByText('No posts yet.')).toHaveCount(0);
+    }
+  } finally {
+    await upload(before);
+  }
+  await page.goto('/');
+  await expect(rows.first()).toBeVisible();
+});
+
 // Only what a new Ghost has, and less: no menu, description or cover, and no posts, whoever may sign up.
 test('a site with nothing on it is whole', {tag: '@new'}, async ({page}) => {
   test.slow();

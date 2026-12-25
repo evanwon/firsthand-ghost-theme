@@ -119,6 +119,8 @@ From top to bottom:
 3. **Posts**, newest first: date and main tag, title, summary. The list has no images, because feature images on personal sites vary too much in style and shape to sit well together, and titles are what people scan. The whole row is tappable. Posts limited to members or paying members say so beside the date.
 4. A link to older posts. The second page and later show the list without the introduction.
 
+An owner's `routes.yaml` can give the posts, or a selection of them, another address, such as `/blog/`. The list there opens with the heading "Latest", and a homepage without posts of its own shows no list.
+
 **The introduction is a normal Ghost page.** The owner writes a page in the editor and puts its slug in the "Intro page" setting. The page's title becomes the headline, its feature image the photo, its content the text. This gives owners the real editor, with links and any card, instead of a one-line settings box.
 
 Until a page is chosen, or if the slug matches no published page, the introduction uses what Ghost already has: the site description as the headline (or the site title if there is no description), and the publication cover as a wide image. A new install looks finished with no setup.
