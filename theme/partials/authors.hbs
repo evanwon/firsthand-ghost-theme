@@ -3,7 +3,7 @@
     {{#if bio}}
         <section class="author">
             <h2><a href="{{url}}">{{name}}</a></h2>
-            <p>{{bio}}</p>
+            <p{{> "letters" text=bio}}>{{bio}}</p>
         </section>
     {{/if}}
 {{/foreach}}

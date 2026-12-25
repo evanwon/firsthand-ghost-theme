@@ -1,4 +1,7 @@
-// What Ghost's toggle, sound and video cards leave out for screen readers and the keyboard.
+// What Ghost's cards leave out for screen readers and the keyboard.
+for (const image of document.querySelectorAll('.kg-nft-image')) image.alt = '';
+// Safari's keyboard scrolls only what can have focus.
+for (const table of document.querySelectorAll('.gh-content table')) if (table.scrollWidth > table.clientWidth) table.tabIndex = 0;
 for (const card of document.querySelectorAll('.kg-toggle-card')) {
   const button = card.querySelector('button');
   const tell = () => { button.ariaExpanded = card.dataset.kgToggleState !== 'close'; };

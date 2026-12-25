@@ -4,7 +4,7 @@
         {{#match @custom.intro_image "!=" "None"}}{{> "intro-photo" image=@site.cover_image wide=true}}{{/match}}
     {{/if}}
     <div class="intro-text">
-        <h1>{{#if @site.description}}{{@site.description}}{{else}}{{@site.title}}{{/if}}</h1>
+        {{#if @site.description}}<h1 dir="auto"{{> "letters" text=@site.description}}>{{@site.description}}</h1>{{else}}<h1 dir="auto"{{> "letters" text=@site.title}}>{{@site.title}}</h1>{{/if}}
         {{> "subscribe" id="intro-email"}}
     </div>
 </section>

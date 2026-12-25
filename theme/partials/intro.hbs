@@ -11,8 +11,8 @@ text. Ghost runs the first `else` when no published page has that slug, and the 
                 {{/match}}
             {{/if}}
             <div class="intro-text">
-                <h1>{{title}}</h1>
-                {{#if access}}{{#if html}}<div class="intro-content">{{content}}</div>{{/if}}{{/if}}
+                <h1 dir="auto"{{> "letters" text=title}}>{{title}}</h1>
+                {{#if access}}{{#if html}}<div class="intro-content"{{> "letters" text=html}}>{{content}}</div>{{/if}}{{/if}}
                 {{> "subscribe" id="intro-email"}}
             </div>
         </section>

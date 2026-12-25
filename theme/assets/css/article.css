@@ -13,12 +13,14 @@
   :is(ul, ol):not([class]) { padding-inline-start: 1.2em; }
   li + li, li > :is(ul, ol) { margin-top: .35em; }
   li > p + p, li > :is(pre, .code) { margin-top: .6em; }
-  :is(code, pre) { font-family: ui-monospace, Menlo, Consolas, monospace; }
+  /* These scripts have no italics. */
+  blockquote:is(:dir(rtl), :lang(zh, ja, ko)) { font-style: normal !important; }
+  :is(code, pre) { font-family: ui-monospace, Menlo, Consolas, monospace; direction: ltr; unicode-bidi: isolate; text-align: left; }
   :not(pre) > code { padding: .15em .35em; border-radius: 3px; background: var(--fill); font-size: .875em; }
   pre { padding: 18px; border-radius: 4px; background: var(--fill); font-size: .9375rem; line-height: 1.55; font-style: normal; }
   :is(pre, table) { overflow-x: auto; }
   table { display: block; border-collapse: collapse; font: 400 1rem/1.4 var(--sans); }
-  :is(td, th) { padding: 10px 20px 10px 0; border-bottom: 1px solid color-mix(in srgb, var(--ink) 16%, transparent); font-weight: 400; }
+  :is(td, th) { padding-block: 10px; padding-inline: 0 20px; border-bottom: 1px solid color-mix(in srgb, var(--ink) 16%, transparent); font-weight: 400; }
   th { font-weight: 600; }
   hr { height: 1px; border: 0; background: color-mix(in srgb, var(--ink) 22%, transparent); }
   mark { background: color-mix(in srgb, var(--accent) 22%, transparent); color: inherit; }
@@ -75,7 +77,6 @@ main > :is(article, .opening) { display: flow-root; padding-top: 28px; }
 .opening .contents summary::after { content: ""; width: 9px; height: 9px; margin-inline-start: 16px; border: solid; border-width: 0 2px 2px 0; rotate: 45deg; translate: 0 -2px; }
 .opening .contents[open] summary::after { rotate: 225deg; translate: 0 2px; }
 .opening .contents ul { padding: 8px 16px 0; list-style: none; }
-.opening .contents li { unicode-bidi: plaintext; text-align: -webkit-match-parent; text-align: match-parent; }
 .opening .contents a { display: block; padding-block: 11px; line-height: 1.4; text-decoration: none; }
 
 /* Text */
@@ -177,7 +178,7 @@ main > :is(article, .opening) { display: flow-root; padding-top: 28px; }
   .gh-content pre:has(> code) { padding-top: 8px; border: solid transparent; border-width: 44px 0 0; }
 }
 /* Side by side, so the button never covers the code. */
-.code { display: flex; flex-direction: column-reverse; border-radius: 4px; background: var(--fill); font-size: .9375rem; }
+.code { direction: ltr; display: flex; flex-direction: column-reverse; border-radius: 4px; background: var(--fill); font-size: .9375rem; }
 .gh-content .code > pre { flex: 1; min-width: 0; border: 0; }
 .code button { flex: none; align-self: flex-end; min-height: 44px; padding: 0 18px; border: 0; background: none; color: var(--soft); font: 400 .9375rem/1.4 var(--sans); white-space: nowrap; }
 @media (hover: hover) {
@@ -202,6 +203,7 @@ main > :is(article, .opening) { display: flow-root; padding-top: 28px; }
   margin-inline-start: clamp(0px, 100vw - var(--widest), var(--edge));
   object-fit: contain;
   object-position: 0 0;
+  &:dir(rtl) { object-position: 100% 0; }
 }
 /* An image without other sizes is a small one. It stays small, lined up with the text. */
 .gh-content > .kg-image-card:not(.kg-width-wide, .kg-width-full, :has([srcset])) {

@@ -68,8 +68,21 @@
   }
 }
 
-/* Words read in their own direction but still start at the line. Chrome knows only the prefixed value. */
-.intro h1, .opening h1, .row :is(h2, h3), .summary, .nearby a, .picks a, .facts li, .recommendation :is(h5, p), :is(.intro-content, .gh-content) :is(p, h1, h2, h3, h4, h5, h6, li, blockquote, td, th), figcaption { unicode-bidi: plaintext; text-align: -webkit-match-parent; text-align: match-parent; }
+/* Other languages */
+
+/* Words read in their own direction but still start at the line, on a site in either. Chrome knows only the prefixed value. */
+h1, h2, h3, h4, h5, h6, p, li, blockquote, td, th, figcaption, .nearby a { unicode-bidi: var(--bidi, plaintext); text-align: -webkit-match-parent; text-align: match-parent; }
+/* The box itself stays as it is. */
+[dir=auto] { direction: inherit; }
+/* The first letter decides, except in Arabic or Hebrew on a site in it (partials/letters.hbs). */
+:dir(rtl) [data-rtl] { --bidi: normal; direction: rtl; }
+/* Letters that join or fill a square can't be as close together. Titles have dir="auto", for one that isn't in the site's language. */
+:is(:dir(rtl), :dir(rtl) [data-rtl], :lang(zh, ja, ko)) {
+  letter-spacing: 0 !important;
+  &:is(h1, h2, h3, h4, h5, h6, .picks a, .nearby a) { line-height: 1.35 !important; }
+}
+/* Urdu's own style of writing slopes down along the line. */
+:lang(ur):is(h1, h2, h3, h4, h5, h6, p, li, .picks a, .nearby a) { line-height: 2 !important; }
 
 /* Basics */
 

@@ -10,7 +10,7 @@
                 {{#if @last}}</ul>{{/if}}
             {{/social_accounts}}
         </nav>
-        <p class="legal">© {{date format="YYYY"}} {{@site.title}}. {{{t "Published with {ghost}" ghost="<a href=\"https://ghost.org/\">Ghost</a>"}}}.</p>
+        <p class="legal">© {{date format="YYYY"}} {{@site.title}}. <bdi>{{{t "Published with {ghost}" ghost="<a href=\"https://ghost.org/\">Ghost</a>"}}}.</bdi></p>
         {{> "scheme" place="foot"}}
     </div>
 </footer>

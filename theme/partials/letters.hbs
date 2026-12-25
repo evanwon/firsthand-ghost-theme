@@ -1,0 +1,9 @@
+{{!-- For an element with `text`: ` data-rtl` when there is Arabic or Hebrew in it, told by the commonest letters. A browser
+goes by the first letter alone, so on a site in Arabic it would lay out a sentence that starts with a Latin name from left
+to right. base.css doesn't let it. --}}
+{{~#match text "~" "ا"}} data-rtl
+{{~else match text "~" "ل"}} data-rtl
+{{~else match text "~" "ي"}} data-rtl
+{{~else match text "~" "ו"}} data-rtl
+{{~else match text "~" "י"}} data-rtl
+{{~/match~}}

@@ -1,4 +1,4 @@
-// A Copy button on every block of code. article.css has kept room for it.
+// A Copy button on every block of code.
 import {copy, say} from 'share';
 
 const {codeCopy, codeCopied, codeFailed} = document.querySelector('main > article > [role=status]').dataset;
@@ -16,12 +16,11 @@ for (const code of document.querySelectorAll('.gh-content pre > code')) {
   button.type = 'button';
   button.textContent = codeCopy;
   block.append(pre, button);
-  // Safari's keyboard scrolls only what can have focus.
+  // See cards.js.
   pre.tabIndex = 0;
 
   button.addEventListener('click', async () => {
     const result = await copy(text);
-    // For the browser's own Copy.
     if (result === 'failed') getSelection().selectAllChildren(block.firstChild);
     say(result, result === 'copied' ? codeCopied : codeFailed, word => button.textContent = word ?? codeCopy);
   });

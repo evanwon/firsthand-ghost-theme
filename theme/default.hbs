@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="{{@site.locale}}"{{#match @custom.color_scheme "Light"}} data-scheme="light"{{else match @custom.color_scheme "Dark"}} data-scheme="dark"{{/match}}>
+<html lang="{{@site.locale}}"{{> "direction" language=@site.locale}}{{#match @custom.color_scheme "Light"}} data-scheme="light"{{else match @custom.color_scheme "Dark"}} data-scheme="dark"{{/match}}>
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
