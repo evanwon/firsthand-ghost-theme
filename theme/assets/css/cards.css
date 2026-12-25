@@ -203,3 +203,13 @@
 :is(.gh-content, .intro-content) iframe[width][height]:not([width$="%"]) { width: 100%; height: auto; max-height: 100svh; aspect-ratio: 16 / 9; aspect-ratio: attr(width type(<number>), 16) / attr(height type(<number>), 9); }
 
 .gh-content > .kg-card.kg-nft-card { margin-inline: var(--axis) var(--end); }
+
+@media print {
+  .kg-card.kg-card.kg-card {
+    break-inside: avoid;
+    .kg-header-card-text { padding-inline: 20px !important; }
+    .kg-product-card-image { justify-self: start; width: 5cm; }
+    &:is(.kg-signup-card, .kg-button-card), a:is(.kg-cta-button, .kg-product-card-button, .kg-header-card-button), .kg-audio-player, .kg-video-player, .kg-video-overlay, .kg-toggle-card-icon, .kg-file-card-icon { display: none !important; }
+    .kg-toggle-content { visibility: visible !important; height: auto; padding: 0 20px 20px !important; opacity: 1; }
+  }
+}

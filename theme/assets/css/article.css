@@ -372,3 +372,20 @@ main > :is(article, .opening) { display: flow-root; padding-top: 28px; }
   .nearby { margin-top: 72px; }
   .comments + .nearby { margin-top: 24px; }
 }
+
+/* Print */
+
+/* The words, images, captions and notes, dark on white. The addresses of links are left out: Ghost makes them long. */
+@media print {
+  /* Browsers leave backgrounds out to save ink, and white words on one would be lost. */
+  :root { --edge: 0px; color-scheme: light !important; font-size: 10pt; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body { display: block; }
+  body > :not(main), .share, .opening .contents, .signup, .button, .gate p, .more, .tags, .author, .comments, .nearby, .recs, .viewer, .zoom, .code button, .footnote-backref, .gh-content iframe { display: none !important; }
+  .section-link::before, .section-link::after, .arrived::before { content: none !important; }
+  main > :is(article, .opening), .intro { padding-top: 0; }
+  p, li { orphans: 3; widows: 3; }
+  h1, h2, h3, h4, h5, h6 { break-after: avoid; }
+  figure, .kg-gallery-row, .writer, .footnote-item, blockquote, tr { break-inside: avoid; }
+  :is(.gh-content > .kg-image-card, .feature, .kg-nft-card) img { width: auto; max-height: 13cm; }
+  :is(.gh-content, .intro-content) pre { overflow: visible; padding-block: 12px; border: 0; white-space: pre-wrap; }
+}
