@@ -1,7 +1,10 @@
 // Draws the fixtures' photographs from the drawings in art/, with grain and uneven light so that
-// cropping and layout can be judged. JPEG, because Ghost makes no resized copies of SVG.
+// cropping and layout can be judged. JPEG, because Ghost makes no resized copies of SVG. Also a silent video of three
+// seconds, in which the ferry of cover.svg goes by.
 // Run after changing a drawing, in the Playwright container:
 //   node tests/site/fixtures/images/make.mjs
+import {spawnSync} from 'node:child_process';
+import {globSync} from 'node:fs';
 import {readFile} from 'node:fs/promises';
 import {join} from 'node:path';
 import {chromium} from '@playwright/test';
@@ -33,4 +36,19 @@ for (const [name, art, width, height] of PICTURES) {
   await page.screenshot({path: join(import.meta.dirname, `${name}.jpg`), type: 'jpeg', quality: 80});
   await page.close();
 }
+
+const page = await browser.newPage({viewport: {width: 640, height: 360}});
+await page.setContent(`<style>body { margin: 0; overflow: hidden; } svg { display: block; width: 960px; height: 540px; }</style>
+  ${await readFile(join(import.meta.dirname, 'art', 'cover.svg'), 'utf8')}`);
+const frames = [];
+for (let at = 0; at < 30; at++) {
+  await page.evaluate(x => document.querySelector('svg').style.translate = `${-x}px -120px`, at * 8);
+  frames.push(await page.screenshot({type: 'jpeg', quality: 95}));
+}
 await browser.close();
+// Playwright's own ffmpeg, which only makes WebM.
+const [ffmpeg] = globSync('/ms-playwright/ffmpeg-*/ffmpeg-linux');
+const {status, stderr} = spawnSync(ffmpeg, [
+  '-y', '-f', 'image2pipe', '-c:v', 'mjpeg', '-r', '10', '-i', 'pipe:0', '-c:v', 'libvpx-vp9', '-b:v', '200k', '-an', join(import.meta.dirname, 'ferry.webm')
+], {input: Buffer.concat(frames)});
+if (status !== 0) throw new Error(`${stderr}`);

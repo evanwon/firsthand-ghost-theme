@@ -106,7 +106,7 @@ export function fixtureHash(name) {
     .filter(entry => entry.isFile())
     .map(entry => relative(root, join(entry.parentPath, entry.name)).replaceAll('\\', '/'))
     .sort();
-  for (const file of [`tests/site/fixtures/${name}.mjs`, ...files('tests/site/fixtures/images'), 'tests/site/ghost.mjs', 'tests/site/lexical.mjs', 'theme/package.json', ...files('theme/locales')]) {
+  for (const file of [`tests/site/fixtures/${name}.mjs`, 'tests/site/fixtures/cards.mjs', ...files('tests/site/fixtures/images'), 'tests/site/ghost.mjs', 'tests/site/lexical.mjs', 'theme/package.json', ...files('theme/locales')]) {
     hash.update(file).update(readFileSync(join(root, file)));
   }
   // Ghost notices a new or removed template only when the theme is activated.

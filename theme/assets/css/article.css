@@ -38,6 +38,9 @@ main > :is(article, .opening) { display: flow-root; padding-top: 28px; }
 
 /* Ghost makes some cards as wide as what they are in, which the margins above would push out of the window. */
 .gh-content > .kg-card { width: auto; }
+.gh-content > :not(.kg-card, .gate) { max-width: calc(100% - var(--axis) - var(--end)); }
+/* As far from the text as paragraphs are, whatever the size of the type in the card. */
+.gh-content > * + .kg-card { margin-top: 1.52rem; }
 
 /* Opening ------------------------------------------------------------------------------------------------ */
 
@@ -147,7 +150,7 @@ main > :is(article, .opening) { display: flow-root; padding-top: 28px; }
    own, and the invisible character in front of it doesn't let it start a line. */
 .footnote-ref { font: 500 .75em/0 var(--sans); letter-spacing: .04em; white-space: nowrap; }
 .footnote-ref::before { content: "\2060" / ""; }
-.gh-content .footnote-ref a { position: relative; color: var(--accent); text-decoration: none; }
+:is(.gh-content, .intro-content) .footnote-ref a { position: relative; color: var(--accent); text-decoration: none; }
 /* Not over the period before it. */
 .footnote-ref .arrived::before { inset-inline: 0 -4px; }
 /* Without scripts, about the middle of the window. sections.js knows better. */
@@ -159,14 +162,14 @@ main > :is(article, .opening) { display: flow-root; padding-top: 28px; }
   .footnote-ref + .footnote-ref a::after { inset-inline-start: 0; }
   :is(h1, h2, h3, h4, h5, h6) .footnote-ref a::after { inset-inline-end: 0; }
 }
-.gh-content .footnotes-sep { width: 4rem; }
-.gh-content > .footnotes-sep + .footnotes { margin-top: 1.25rem; }
+:is(.gh-content, .intro-content) .footnotes-sep { width: 4rem; }
+:is(.gh-content, .intro-content) > .footnotes-sep + .footnotes { margin-top: 1.25rem; }
 .footnotes { font: 400 1rem/1.5 var(--sans); }
 .footnotes-list { padding-inline-start: 1.75em; }
 .footnote-item { position: relative; scroll-margin-top: 30svh; }
 .footnote-item::marker { color: var(--accent); font-weight: 600; }
 /* As far apart as two fingers on "Back" need, when each note is one line. */
-.gh-content .footnote-item + .footnote-item { margin-top: 20px; }
+:is(.gh-content, .intro-content) .footnote-item + .footnote-item { margin-top: 20px; }
 .footnote-item.arrived::before { inset-inline-start: calc(-1.75em - 6px); }
 /* The accent is not readable on the highlight with every accent an owner can pick. */
 .arrived::marker, .gh-content .footnote-ref a.arrived, .gh-content .arrived :is(.footnote-ref a, .footnote-backref) { color: var(--ink); }
@@ -175,7 +178,7 @@ main > :is(article, .opening) { display: flow-root; padding-top: 28px; }
 /* On a line of its own, under a note that ends with a list or code. */
 .footnote-item > .footnote-backref { margin-top: 0; }
 @media (hover: hover) {
-  .gh-content :is(.footnote-ref a, .footnote-backref):hover { text-decoration: underline 1px; text-underline-offset: .18em; }
+  :is(.gh-content, .intro-content) :is(.footnote-ref a, .footnote-backref):hover { text-decoration: underline 1px; text-underline-offset: .18em; }
 }
 
 /* Code --------------------------------------------------------------------------------------------------- */
@@ -198,11 +201,12 @@ main > :is(article, .opening) { display: flow-root; padding-top: 28px; }
 
 /* Images and captions ------------------------------------------------------------------------------------ */
 
-/* Edge to edge on a phone. On a desktop from the line: as wide as the text, or to the edge of the window. */
+/* Edge to edge on a phone. On a desktop from the line: as wide as the text, or to the edge of the window. Videos go where
+   images do, and so does every wide or full-width card. */
 .feature { margin-top: 32px; }
-.gh-content > :is(.kg-image-card, .kg-gallery-card) { margin-block: 2em; margin-inline: 0; }
+.gh-content > :is(.kg-image-card, .kg-gallery-card, .kg-video-card, .kg-width-wide, .kg-width-full) { margin-block: 2em; margin-inline: 0; }
 :is(.gh-content > .kg-image-card, .feature) { & img, & > a { display: block; width: 100%; } }
-:is(.gh-content > :is(.kg-image-card, .kg-gallery-card), .feature) figcaption { padding-inline: var(--edge); }
+:is(.gh-content > :is(.kg-image-card, .kg-gallery-card, .kg-video-card), .feature) figcaption { padding-inline: var(--edge); }
 /* Never cropped, never taller than the window, and never enlarged so much that it looks rough. */
 .feature img {
   --widest: calc(var(--own-width, 9999px) * 1.5);
@@ -228,8 +232,8 @@ main > :is(article, .opening) { display: flow-root; padding-top: 28px; }
   figcaption { flex: 1 0 100%; }
 }
 
-/* The room above the text is enough for an image that comes first. */
-.gh-content > .kg-card:is(.kg-image-card, .kg-gallery-card):first-child { margin-top: 0; }
+/* The room above the text is enough for a card that comes first. */
+.gh-content > .kg-card:first-child { margin-top: 0; }
 
 /* Ghost makes the rows and the room between them, and its script gives each image in a row the width that makes them all
    as high. Without it they are as wide. */
@@ -340,6 +344,7 @@ main > :is(article, .opening) { display: flow-root; padding-top: 28px; }
 
   .gh-content { padding-top: 52px; font-size: 1.1875rem; line-height: 1.68; }
   .gh-content > * + * { margin-top: 1.6em; }
+  .gh-content > * + .kg-card { margin-top: 1.9rem; }
   .gh-content > h1 { font-size: 2rem; }
   .gh-content > h2 { font-size: 1.75rem; }
   .gh-content > h4 { font-size: 1.1875rem; }
@@ -352,28 +357,27 @@ main > :is(article, .opening) { display: flow-root; padding-top: 28px; }
   .code button { align-self: flex-start; margin-top: 7px; }
 
   .feature { margin-top: 52px; }
-  .feature, .gh-content > :is(.kg-image-card, .kg-gallery-card) { margin-inline: var(--axis) 0; }
-  .gh-content > :is(.kg-image-card, .kg-gallery-card) { margin-block: 2.4em; }
-  .gh-content > .kg-image-card:not(.kg-width-wide, .kg-width-full) { margin-inline-end: var(--end); }
+  .feature, .gh-content > :is(.kg-image-card, .kg-gallery-card, .kg-video-card, .kg-width-wide) { margin-inline: var(--axis) 0; }
+  .gh-content > :is(.kg-image-card, .kg-gallery-card, .kg-video-card, .kg-width-wide, .kg-width-full) { margin-block: 2.4em; }
+  .gh-content > :is(.kg-image-card, .kg-video-card):not(.kg-width-wide, .kg-width-full) { margin-inline-end: var(--end); }
   .gh-content > .kg-image-card::before { display: none; }
-  :is(.gh-content > :is(.kg-image-card, .kg-gallery-card), .feature) figcaption { padding-inline: 0; }
+  :is(.gh-content > :is(.kg-image-card, .kg-gallery-card, .kg-video-card), .feature) figcaption { padding-inline: 0; }
   .feature img { margin-inline-start: 0; }
-  .gh-content > .kg-width-full { clear: both; }
-  .gh-content > .kg-image-card.kg-width-full { margin-inline-start: 0; }
+  .gh-content > .kg-width-full { clear: both; margin-inline-start: 0; }
   .gh-content > .kg-width-full figcaption { margin-inline: var(--axis) var(--end); }
 
   /* The caption is in the margin, level with the bottom of its image. The two share a line that starts at the margin.
      Beside the floating author that line starts further in, so it has no room for both, and the caption goes on a line
      of its own, under the image. `--image` is a little less than the image's width, which then grows to fill. */
   .feature, .kg-width-wide { --image: calc(100vw - var(--axis) - 60px); }
-  .kg-image-card:not(.kg-width-wide) { --image: calc(min(40rem, 100vw - var(--axis) - var(--edge)) - 60px); }
-  .feature:has(figcaption), .gh-content > .kg-gallery-card:has(figcaption), .gh-content > .kg-image-card:is(.kg-width-wide, :has([srcset])):not(.kg-width-full):has(figcaption) {
+  :is(.kg-image-card, .kg-video-card):not(.kg-width-wide) { --image: calc(min(40rem, 100vw - var(--axis) - var(--edge)) - 60px); }
+  .feature:has(figcaption), .gh-content > .kg-gallery-card:has(figcaption), .gh-content > :is(.kg-image-card, .kg-video-card):is(.kg-width-wide, .kg-video-card, :has([srcset])):not(.kg-width-full):has(figcaption) {
     display: flex;
     flex-flow: row-reverse wrap;
     align-items: flex-end;
     justify-content: flex-end;
     margin-inline-start: var(--edge);
-    & > :is(img, a, .kg-gallery-container) { flex: 9999 1 var(--image); min-width: 0; }
+    & > :is(img, a, .kg-gallery-container, .kg-video-container) { flex: 9999 1 var(--image); min-width: 0; }
     figcaption { flex: 1 0 calc(var(--axis) - var(--edge)); max-width: 40rem; padding-inline-end: 40px; }
   }
 

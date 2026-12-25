@@ -1,26 +1,180 @@
-/* Firsthand: the editor's cards, on top of Ghost's own styles for them (cards.min.css). That file comes after this
-   one, so each selector here starts with `.kg-card` to win over it. */
+/* Firsthand: the editor's cards, on top of Ghost's own styles for them (cards.min.css). That file comes after this one,
+   and the repeated class makes the selectors here win over it. Images, videos' places, code and tables are in
+   article.css. */
 
-/* Callout. The tints an owner can pick are Ghost's. */
-.kg-card.kg-callout-card { padding: 18px; border-radius: 4px; font: 400 1rem/1.5 var(--sans); }
-.kg-card.kg-callout-card-grey { background: var(--fill); }
-/* White means no box: it reads as a note in the text's own column. */
-.kg-card.kg-callout-card-white { padding: 0; box-shadow: none; }
-.kg-card.kg-callout-card-accent { background: var(--accent); color: var(--on-accent); }
-.kg-card.kg-callout-card-accent a { color: inherit; text-decoration-color: currentColor; }
-.kg-card.kg-callout-card div.kg-callout-emoji { padding-inline: 0 12px; font-size: 1.125rem; line-height: 1.5rem; }
-.kg-card.kg-callout-card div.kg-callout-text { min-width: 0; font-size: 1rem; line-height: 1.5; }
+.kg-card.kg-card.kg-card {
+  box-shadow: none;
 
-/* Product */
-.kg-card .kg-product-card-container { max-width: none; padding: 20px; grid-row-gap: 0; border-radius: 4px; background: var(--fill); color: var(--ink); box-shadow: none; font: 400 .9375rem/1.45 var(--sans); }
-.kg-card .kg-product-card-image { width: 100%; margin-bottom: 18px; }
-.kg-card.kg-product-card h4.kg-product-card-title { font: 600 1.0625rem/1.3 var(--sans); }
-.kg-product-card-description { padding-top: 4px; }
-.kg-card.kg-product-card .kg-product-card-description :is(p, ul, ol) { color: var(--soft); font-size: inherit; line-height: inherit; opacity: 1; }
-.kg-card.kg-product-card a.kg-product-card-button { justify-self: start; width: auto; height: auto; min-height: 44px; margin-top: 18px; padding: 8px 20px; border-radius: 4px; font: 600 1rem/1.2 var(--sans); }
-.kg-card.kg-product-card a.kg-product-card-btn-accent { background: var(--accent); color: var(--on-accent); }
-@media (min-width: 800px) {
-  /* The picture takes a column of its own, beside the words. */
-  .kg-card .kg-product-card-container:has(> img) { position: relative; min-height: 190px; align-content: center; padding: 24px; padding-inline-start: 224px; }
-  .kg-card .kg-product-card-image { position: absolute; grid-area: auto; inset-block: 0; inset-inline-start: 0; width: 200px; height: 100%; margin: 0; border-start-start-radius: 4px; border-end-start-radius: 4px; object-fit: cover; }
+  /* What cards share ------------------------------------------------------------------------------------- */
+
+  /* A box. */
+  &:is(.kg-audio-card, .kg-toggle-card), a:is(.kg-bookmark-container, .kg-file-card-container, .kg-nft-card-container), .kg-product-card-container, .kg-transistor-placeholder { max-width: none; border: 0; border-radius: 4px; background: var(--fill); color: var(--ink); box-shadow: none; font: 400 .9375rem/1.45 var(--sans); }
+  &:is(.kg-callout-card, .kg-cta-card), .kg-audio-thumbnail, .kg-cta-image-container img { border-radius: 4px; }
+  /* Its title, and what is said about it. */
+  :is(.kg-bookmark-title, .kg-file-card-title, .kg-audio-title, .kg-toggle-heading-text, .kg-nft-title, .kg-product-card-title, .kg-transistor-title) { margin: 0; color: inherit; font: 600 1.0625rem/1.3 var(--sans); overflow-wrap: anywhere; }
+  :is(.kg-bookmark-description, .kg-bookmark-metadata > span, .kg-file-card-caption, .kg-file-card-filename, .kg-file-card-filesize, .kg-audio-current-time, .kg-audio-time, .kg-video-current-time, .kg-video-time, .kg-nft-creator, .kg-nft-description, .kg-transistor-description, .kg-cta-sponsor-label, .kg-cta-sponsor-label > *, .kg-product-card-description :is(p, ul, ol)) { color: var(--soft); font: 400 .9375rem/1.45 var(--sans); opacity: 1; }
+  /* A button. */
+  a:is(.kg-btn, .kg-cta-button, .kg-product-card-button, .kg-header-card-button), button.kg-signup-card-button { height: auto; min-height: 44px; max-width: 100%; padding: 8px 20px; border-radius: 4px; font: 600 1rem/1.2 var(--sans); letter-spacing: 0; white-space: normal; }
+  /* Ghost writes white on the buttons themselves, which can't be read on a light accent. */
+  :is(.kg-btn-accent, .kg-style-accent, .kg-product-card-btn-accent), &.kg-style-light a.kg-header-card-button { background: var(--accent); color: var(--on-accent) !important; }
+  &:is(.kg-callout-card-accent, .kg-style-accent) { background: var(--accent); color: var(--on-accent); }
+
+  /* Callout. The tints an owner can pick, here and in a call to action, are Ghost's. ---------------------- */
+
+  &.kg-callout-card { padding: 18px; font: 400 1rem/1.5 var(--sans); }
+  &:is(.kg-callout-card-grey, .kg-cta-bg-grey) { background: var(--fill); }
+  /* White means no box: it reads as a note in the text's own column. */
+  &.kg-callout-card-white { padding: 0; }
+  &.kg-callout-card-accent a { color: inherit; text-decoration-color: currentColor; }
+  .kg-callout-emoji { padding-inline: 0 12px; font-size: 1.125rem; line-height: 1.5rem; }
+  .kg-callout-text { min-width: 0; font-size: 1rem; line-height: 1.5; }
+
+  /* Toggle ------------------------------------------------------------------------------------------------ */
+
+  &.kg-toggle-card { padding: 0; }
+  .kg-toggle-heading { align-items: center; gap: 12px; padding-block: 12px; padding-inline: 20px 8px; }
+  .kg-toggle-card-icon { flex: none; width: 44px; height: 44px; margin: 0; }
+  .kg-toggle-heading svg { color: inherit; transition: none; }
+  .kg-toggle-content { top: 0; padding: 0 20px 20px; font-size: 1rem; line-height: 1.5; transition: opacity .2s; }
+  .kg-toggle-content > :is(p, ul, ol) { font-size: inherit; line-height: inherit; }
+  .kg-toggle-content > :first-child { margin-top: 0; }
+  /* Without scripts it can't be opened, so it is open. */
+  @media (scripting: enabled) {
+    &[data-kg-toggle-state=close] .kg-toggle-content { visibility: hidden; padding-block: 0; }
+  }
+  @media (scripting: none) {
+    .kg-toggle-content { height: auto; opacity: 1; }
+    .kg-toggle-card-icon { display: none; }
+  }
+
+  /* Bookmark and file ------------------------------------------------------------------------------------- */
+
+  .kg-bookmark-author { overflow: hidden; text-overflow: ellipsis; }
+  .kg-file-card-filename { overflow-wrap: anywhere; }
+  .kg-file-card-contents { justify-content: center; }
+  .kg-file-card-title + .kg-file-card-caption { flex-grow: 0; }
+  .kg-file-card-icon { justify-content: end; height: auto; padding-inline-end: 8px; color: var(--accent); }
+  .kg-file-card-icon svg { color: inherit; }
+  .kg-file-card-icon::before { display: none; }
+
+  /* Audio and video --------------------------------------------------------------------------------------- */
+
+  .kg-audio-thumbnail.placeholder, .kg-video-large-play-icon { background: var(--accent); color: var(--on-accent); }
+  :is(.kg-audio-thumbnail, .kg-video-card button) svg { fill: currentColor; }
+  .kg-audio-player-container { min-width: 0; }
+  .kg-audio-player { padding-block: 0; }
+  .kg-video-player { padding-block: 4px; background: var(--fill); color: var(--ink); }
+  :is(.kg-audio-player, .kg-video-player) {
+    & button { bottom: 0; justify-content: center; min-width: 44px; min-height: 44px; padding: 0; color: inherit; font: 600 .9375rem/1 var(--sans); }
+    & button svg { fill: currentColor; }
+    /* The drawing lines up with the title above it. */
+    & :is(.kg-audio-play-icon, .kg-audio-pause-icon, .kg-video-play-icon, .kg-video-pause-icon) { margin-inline-start: -15px; }
+    & :is(span, div) { width: auto; min-width: 0; padding-inline: 4px 0; font-variant-numeric: tabular-nums; }
+    & input { height: 44px; }
+    & [class*=seek-slider] { flex: 1 1 0; min-width: 0; margin-inline: 12px 4px; }
+    & input::before { top: calc(50% - 2px); background: currentColor; }
+    & input::-webkit-slider-runnable-track { background: color-mix(in srgb, currentColor 25%, transparent); }
+    & input::-moz-range-track { background: color-mix(in srgb, currentColor 25%, transparent); }
+    & input::-webkit-slider-thumb { background: currentColor; box-shadow: none; }
+    & input::-moz-range-thumb { background: currentColor; box-shadow: none; }
+  }
+  .kg-video-player :is(.kg-video-play-icon, .kg-video-pause-icon) { margin-inline-start: -10px; }
+  .kg-video-overlay, .kg-video-player-container { background: none; }
+  .kg-video-large-play-icon { border-radius: 4px; }
+  /* Ghost's script gives the video its room. Its own shape does too, before that and beside a caption. */
+  .kg-video-container { height: auto; padding: 0 !important; }
+  .kg-video-container video { position: static; height: auto; }
+  @media (max-width: 799px) {
+    /* A phone has buttons for these. */
+    .kg-audio-volume-slider, .kg-video-volume-slider, .kg-audio-unmute-icon, .kg-audio-mute-icon { display: none; }
+  }
+
+  /* From other sites -------------------------------------------------------------------------------------- */
+
+  /* Only old posts have one of these. */
+  &.kg-nft-card { align-items: stretch; }
+  .kg-nft-image { border-radius: 4px 4px 0 0; }
+  .kg-nft-creator span { color: inherit; font-weight: inherit; }
+  .kg-nft-description { margin-top: 12px; }
+  /* Drawn for a white page, from Ghost's server. */
+  .kg-nft-opensea-logo { display: none; }
+
+  /* Ghost's editor shows this in place of the podcasts. */
+  .kg-transistor-icon { border-radius: 4px; background: var(--accent); color: var(--on-accent); }
+
+  /* Call to action ---------------------------------------------------------------------------------------- */
+
+  &.kg-cta-link-accent :is(.kg-cta-text, .kg-cta-sponsor-label) a { color: var(--accent); }
+  .kg-cta-sponsor-label { text-transform: none; }
+  .kg-cta-sponsor-label-wrapper { padding-block: 10px; }
+  &.kg-cta-bg-white {
+    .kg-cta-sponsor-label-wrapper { margin-inline: 0; }
+    .kg-cta-content { padding-inline: 0; }
+  }
+
+  /* Product ----------------------------------------------------------------------------------------------- */
+
+  .kg-product-card-container { grid-row-gap: 0; }
+  .kg-product-card-image { width: 100%; margin-bottom: 18px; }
+  .kg-product-card-rating { margin-block: 2px; }
+  .kg-product-card-description { padding-top: 4px; }
+  a.kg-product-card-button { justify-self: start; width: auto; margin-top: 18px; }
+  @media (min-width: 800px) {
+    /* The picture takes a column of its own, beside the words. */
+    .kg-product-card-container:has(> img) { position: relative; min-height: 190px; align-content: center; padding: 24px; padding-inline-start: 224px; }
+    .kg-product-card-image { position: absolute; grid-area: auto; inset-block: 0; inset-inline-start: 0; width: 200px; height: 100%; margin: 0; border-start-start-radius: 4px; border-end-start-radius: 4px; object-fit: cover; }
+  }
+
+  /* Signup and header ------------------------------------------------------------------------------------- */
+
+  &:is(.kg-signup-card, .kg-header-card) {
+    font-family: var(--sans);
+    /* The owner picks colors for one look, so these keep it when the page is dark. */
+    &:not(.kg-style-accent), .kg-signup-card-fields { color-scheme: light; color: var(--ink); }
+    &.kg-style-accent:not(:has(> picture)) :is(h2, h3, p, .kg-signup-card-success, .kg-signup-card-error) { color: inherit !important; }
+    &:not(.gh-content > *), &:not(.kg-width-wide, .kg-width-full) { overflow: clip; border-radius: 4px; }
+    & h2 { font: 600 clamp(1.875rem, 5vw, 2.5rem)/1.12 var(--sans); letter-spacing: -.02em; }
+    &:is(.kg-width-wide, .kg-width-full) h2 { font-size: clamp(1.875rem, 5vw, 3.25rem); }
+    & [class*=card-subhead] { margin-top: 12px; font: 400 clamp(1.125rem, 2vw, 1.375rem)/1.4 var(--sans); }
+    & :is(h2, h3, p) a { color: inherit; text-decoration-color: currentColor; }
+    & [class*=card-text] { padding: 40px 20px; }
+    /* The words start at the line, as all others do. */
+    .gh-content > &:is(.kg-width-wide, .kg-width-full) [class*=card-text] { padding-inline: var(--edge); }
+    @media (min-width: 800px) {
+      & [class*=card-text] { padding: 56px 40px; }
+      .gh-content > &:is(.kg-width-wide, .kg-width-full) [class*=card-text] { padding: clamp(72px, 8vw, 120px) 40px; }
+      .gh-content > &.kg-width-full [class*=card-text]:not(.kg-align-center) { padding-inline: var(--axis) var(--end); }
+      /* The picture is in the margin, or after the words. */
+      .gh-content > &.kg-layout-split.kg-layout-split {
+        & [class*=card-content] { grid-template-columns: calc(var(--axis) - 40px) minmax(0, 1fr); }
+        & [class*=card-text] { padding-inline: 40px; }
+        &.kg-swapped [class*=card-content] { grid-template-columns: minmax(calc(var(--axis) + 20rem), 1.4fr) 1fr; }
+        &.kg-swapped [class*=card-text] { padding-inline-start: var(--axis); }
+      }
+    }
+  }
+  .kg-signup-card-fields { flex-wrap: wrap; gap: 4px; max-width: 28rem; padding: 4px; border: 0; box-shadow: none; }
+  .kg-signup-card-input { flex: 999 1 9.5rem; width: auto; min-width: 0; height: auto; min-height: 44px; margin: 0; padding: 0 12px; border-radius: 4px; color: inherit; font-size: 1rem; }
+  .kg-signup-card-input::placeholder { color: var(--soft); opacity: 1; }
+  .kg-signup-card-button { flex: 1 0 auto; justify-content: center; }
+  /* On a white card a white field would be lost. Ghost's script shows the card, which writes its color this way. */
+  &.kg-signup-card[style*="255, 255, 255"] :is(.kg-signup-card-fields, .kg-signup-card-input) { background: var(--fill); }
+  .kg-signup-card-form { flex-wrap: wrap; }
+  .kg-signup-card-success { height: auto; min-height: 52px; font-size: 1.125rem; }
+  .kg-signup-card-error { position: static; width: 100%; margin-top: 12px; }
+  .kg-signup-card-disclaimer { font-size: .9375rem; line-height: 1.45; }
+  /* Old posts have a header card without the parts that new ones do. */
+  &.kg-header-card:not(.kg-v2) { padding-inline: var(--edge); }
+  &.kg-style-image::before { background: rgb(0 0 0 / .4); }
+
+  /* Focus, where Ghost takes the outline away or the accent can't be seen. The color is the one of the words. */
+  &:is(.kg-signup-card, .kg-header-card, .kg-callout-card-accent) :is(a, button, input):focus-visible, .kg-video-large-play-icon:focus-visible { outline: 2px solid; }
+  &:is(.kg-signup-card, .kg-header-card) :is(a[class], button, input):focus-visible, .kg-video-large-play-icon:focus-visible { outline-offset: -5px; }
+  input[type=range]:focus-visible { outline: 2px solid var(--accent); outline-offset: 0; }
 }
+
+/* Embeds. A video fills the text column in its own shape, or in the usual one where browsers can't read that. */
+:is(.gh-content, .intro-content) iframe { border: 0; }
+:is(.gh-content, .intro-content) iframe[width][height]:not([width$="%"]) { width: 100%; height: auto; max-height: 100svh; aspect-ratio: 16 / 9; aspect-ratio: attr(width type(<number>), 16) / attr(height type(<number>), 9); }
+
+.gh-content > .kg-card.kg-nft-card { margin-inline: var(--axis) var(--end); }

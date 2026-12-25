@@ -1,8 +1,9 @@
-// The demo writer, Marit Osei, who is fictional: an introduction, sixteen posts (which fill two pages), a free member,
+// The demo writer, Marit Osei, who is fictional: an introduction, seventeen posts (which fill two pages), a free member,
 // a member with paid access, and comments. Two posts have a guest: one is by two people, and one by somebody without a
 // photo. Two posts are featured, two topics have a description, one of them an image, and there are seven recommendations.
 // Dates are fixed so that pictures of the site don't change from day to day.
 import {join} from 'node:path';
+import {cardsArticle} from './cards.mjs';
 import {card, code, h2, image, italic, lexical, link, p, paywall, quote, ul} from '../lexical.mjs';
 
 const picture = name => join(import.meta.dirname, 'images', `${name}.jpg`);
@@ -74,10 +75,15 @@ export default async function seed(admin) {
   await admin.tag({name: 'Writing', slug: 'writing', description: 'On getting words down, and on leaving them alone afterward.'});
   await admin.tag({name: 'Reading', slug: 'reading', description: 'Books, good and bad, and where to read them.', feature_image: stack});
 
+  const cards = cardsArticle(admin, {portrait, cover, notebook, stack, shelf, stapled, harbor, stamp});
   const made = {};
   for (const {date, tags, body, ...post} of posts({notebook, stack, shelf, stapled, cover, harbor, stamp, marit, ines, jonas})) {
     made[post.slug] = await admin.post({status: 'published', published_at: `${date}T12:00:00.000Z`, tags: tags.map(name => ({name})), lexical: lexical(body), ...post});
   }
+  await admin.post({
+    slug: 'cards', title: 'Every kind of thing I can put on a page', custom_excerpt: 'A specimen sheet, mostly for my own use.',
+    status: 'published', published_at: '2026-05-14T12:00:00.000Z', tags: [{name: 'Making'}], lexical: await cards
+  });
 
   await recommended;
 

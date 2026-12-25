@@ -140,6 +140,15 @@ export async function connect(url, {email, password, name = 'Marit Osei'}) {
       form.set('ref', basename(filePath));
       const {images: [image]} = await request('POST', 'images/upload/', form);
       return image.url;
+    },
+
+    /** Uploads a File, such as a sound, a video or a PDF, and returns its address. */
+    async file(file) {
+      const kind = /^(audio|video)\//.test(file.type) ? 'media' : 'files';
+      const form = new FormData();
+      form.set('file', file);
+      const {[kind]: [{url: address}]} = await request('POST', `${kind}/upload/`, form);
+      return address;
     }
   };
 }
