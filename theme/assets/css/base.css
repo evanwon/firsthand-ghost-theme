@@ -268,3 +268,8 @@ button { cursor: pointer; }
 .sent, .failed { display: flex; gap: .5em; margin-top: 12px; }
 .signup:not(.success) .sent, .signup:not(.error) .failed { display: none; }
 :is(.sent, .failed) svg { flex: none; width: 1.25em; height: 1lh; }
+
+/* High contrast modes take the backgrounds away. */
+@media (forced-colors: active) {
+  .button, .signup input { border: 1px solid; }
+}

@@ -227,7 +227,7 @@ Seven, so an owner can understand all of them in one visit. Ghost allows 20.
 
 ## Quality bar
 
-- **Accessibility:** WCAG 2.2 AA. Everything works by keyboard and with a screen reader. Text can be enlarged to 200%.
+- **Accessibility:** WCAG 2.2 AA. Everything works by keyboard and with a screen reader. Text can be enlarged to 200%. In a high contrast mode of the device, buttons, fields, icons and sliders can still be seen.
 - **Browsers:** the current and previous major versions of Safari, Chrome, Edge and Firefox. Older browsers get a readable page.
 - **Weight:** the theme's own CSS is at most 20 KB and its JavaScript at most 10 KB, both compressed. Ghost's own scripts are not counted.
 - **Stability:** layout shift under 0.1 on every page, including when the contents list is added. Ghost's announcement bar is not counted, because the theme can't know it is coming.

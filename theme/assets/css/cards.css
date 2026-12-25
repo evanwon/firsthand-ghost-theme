@@ -188,6 +188,13 @@
   &:is(.kg-signup-card, .kg-header-card, .kg-callout-card-accent) :is(a, button, input):focus-visible, .kg-video-large-play-icon:focus-visible { outline: 2px solid; }
   &:is(.kg-signup-card, .kg-header-card) :is(a[class], button, input):focus-visible, .kg-video-large-play-icon:focus-visible { outline-offset: -5px; }
   input[type=range]:focus-visible { outline: 2px solid var(--accent); outline-offset: 0; }
+
+  /* High contrast modes take the backgrounds away, which the sliders are made of. */
+
+  @media (forced-colors: active) {
+    a:is(.kg-btn, .kg-cta-button, .kg-product-card-button, .kg-header-card-button), .kg-signup-card-button, .kg-signup-card-fields { border: 1px solid; }
+    input[type=range] { forced-color-adjust: none; color: CanvasText; }
+  }
 }
 
 /* Embeds. A video keeps its shape, or the usual one where browsers can't read it. */

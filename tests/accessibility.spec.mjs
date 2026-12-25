@@ -36,6 +36,32 @@ for (const {name, site, path} of PAGES) {
   });
 }
 
+// A high contrast mode takes the backgrounds away. axe doesn't notice.
+test('in high contrast, fields and buttons have edges, and what is drawn with a background shows', async ({page}) => {
+  await page.emulateMedia({forcedColors: 'active', colorScheme: 'dark'});
+  const styles = (selector, property, part) => page.locator(selector).filter({visible: true}).evaluateAll((all, [property, part]) => (
+    [...new Set(all.map(element => getComputedStyle(element, part)[property]))]
+  ), [property, part]);
+
+  await page.setViewportSize({width: 1440, height: 900});
+  await page.goto('/');
+  expect(await styles('.button, .signup input', 'borderTopWidth')).toEqual(['1px']);
+  await page.goto('/cards/');
+  await expect(page.locator('.kg-signup-card-fields').first()).toBeVisible();
+  expect(await styles('.kg-btn, .kg-cta-button, .kg-product-card-button, .kg-header-card-button, .kg-signup-card-button, .kg-signup-card-fields, hr', 'borderTopWidth')).toEqual(['1px']);
+  expect(await styles('.kg-audio-seek-slider, .kg-video-seek-slider', 'forcedColorAdjust')).toEqual(['none']);
+
+  await page.goto('/sections/');
+  const [background] = await styles('body', 'backgroundColor');
+  await page.locator('.section-link').first().hover();
+  // A clear border joins "Copy link" to its heading.
+  expect(await styles('.section-link:not(:empty)', 'borderRightColor', '::before')).toEqual([background]);
+  await page.setViewportSize({width: 390, height: 844});
+  const icons = await styles('.section-link:not(:empty)', 'backgroundColor', '::after');
+  expect(icons).toHaveLength(1);
+  expect(icons).not.toContain(background);
+});
+
 test.describe('open over the page', () => {
   test.use({viewport: {width: 390, height: 844}, hasTouch: true, isMobile: true, userAgent: devices['Pixel 7'].userAgent});
   const OPEN = [

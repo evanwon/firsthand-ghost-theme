@@ -22,7 +22,7 @@
   table { display: block; border-collapse: collapse; font: 400 1rem/1.4 var(--sans); }
   :is(td, th) { padding-block: 10px; padding-inline: 0 20px; border-bottom: 1px solid color-mix(in srgb, var(--ink) 16%, transparent); font-weight: 400; }
   th { font-weight: 600; }
-  hr { height: 1px; border: 0; background: color-mix(in srgb, var(--ink) 22%, transparent); }
+  hr { border: 0; border-top: 1px solid color-mix(in srgb, var(--ink) 22%, transparent); }
   mark { background: color-mix(in srgb, var(--accent) 22%, transparent); color: inherit; }
 }
 figcaption { margin-top: 10px; color: var(--soft); font: 400 .9375rem/1.45 var(--sans); }
@@ -127,6 +127,12 @@ main > :is(article, .opening) { display: flow-root; padding-top: 28px; }
   :is(:hover > .section-link, .section-link:focus-visible, .section-link[data-said])::before { visibility: visible; }
   .section-link:empty:focus-visible { outline: 0; }
   .section-link:empty:focus-visible::before { text-decoration: underline 2px var(--accent); text-underline-offset: .18em; }
+}
+
+/* High contrast modes would paint the icon like the page, and the clear border like the words. */
+@media (forced-colors: active) {
+  .section-link::after { forced-color-adjust: none; --soft: LinkText; --accent: LinkText; }
+  .section-link:not([data-said=failed])::before { border-color: Canvas; }
 }
 
 .arrived { isolation: isolate; }
