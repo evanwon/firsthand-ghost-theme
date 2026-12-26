@@ -9,9 +9,9 @@
   /* The button is under the field here. */
   .intro-photo { --rest: 26rem; }
 }
-/* A phone on its side: a strip would show only a forehead. */
+/* A phone on its side: a strip would show only a forehead. The photo lines up with the text, as on a desktop. */
 @media (max-width: 799px) and (max-height: 500px) {
-  .intro-photo:not(.wide) { justify-self: start; width: auto; height: 52svh; max-height: none; }
+  .intro-photo:not(.wide) { justify-self: start; width: auto; height: 52svh; max-height: none; margin-inline-start: var(--edge); border-radius: 4px; }
 }
 .intro-photo.wide { aspect-ratio: 1.4; object-position: 50% 28%; }
 .intro-text { grid-column: axis; padding-top: 24px; }

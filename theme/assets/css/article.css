@@ -189,11 +189,10 @@ main > :is(article, .opening) { display: flow-root; padding-top: 28px; }
 .gh-content > :is(.kg-image-card, .kg-gallery-card, .kg-video-card, :where(.kg-signup-card, .kg-header-card):is(.kg-width-wide, .kg-width-full)) { margin-block: 2em; margin-inline: 0; }
 :is(.gh-content > .kg-image-card, .feature) { & img, & > a { display: block; width: 100%; } }
 :is(.gh-content > :is(.kg-image-card, .kg-gallery-card, .kg-video-card), .feature) figcaption { padding-inline: var(--edge); }
-/* Never cropped, taller than the window, or enlarged until it looks rough. */
+/* Never cropped, or enlarged until it looks rough. */
 .feature img {
   --widest: calc(var(--own-width, 9999px) * 1.5);
   max-width: min(100%, var(--widest));
-  max-height: 100svh;
   margin-inline-start: clamp(0px, 100vw - var(--widest), var(--edge));
   object-fit: contain;
   object-position: 0 0;
@@ -333,7 +332,8 @@ main > :is(article, .opening) { display: flow-root; padding-top: 28px; }
   .gh-content > :is(.kg-image-card, .kg-video-card):not(.kg-width-wide, .kg-width-full) { margin-inline-end: var(--end); }
   .gh-content > .kg-image-card::before { display: none; }
   :is(.gh-content > :is(.kg-image-card, .kg-gallery-card, .kg-video-card), .feature) figcaption { padding-inline: 0; }
-  .feature img { margin-inline-start: 0; }
+  /* No taller than the window. On a phone that would leave a gap beside it. */
+  .feature img { max-height: 100svh; margin-inline-start: 0; }
   .gh-content > .kg-width-full:where(.kg-image-card, .kg-video-card, .kg-signup-card, .kg-header-card) { clear: both; margin-inline-start: 0; }
   .gh-content > .kg-width-full figcaption { margin-inline: var(--axis) var(--end); }
 
