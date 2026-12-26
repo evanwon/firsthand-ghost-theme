@@ -119,9 +119,9 @@ From top to bottom:
 
 An owner's `routes.yaml` can give the posts, or a selection of them, another address, such as `/blog/`. The list there opens with the heading "Latest", and a homepage without posts of its own shows no list.
 
-**The introduction is a normal Ghost page.** The owner writes a page in the editor and puts its slug in the "Intro page" setting. The page's title becomes the headline, its feature image the photo, its content the text. This gives owners the real editor, with links and any card, instead of a one-line settings box.
+**The introduction is a normal Ghost page.** The owner writes a page in the editor and puts its slug in the "Intro page" setting. The page's title becomes the headline, its feature image the photo, its content the text. This gives owners the real editor, with links and any card, instead of a one-line settings box. The headline is meant for a name or a greeting, and the README says so: large type suits a few words, while a whole sentence in it competes with the photo and pushes the first post off a phone's first screen.
 
-Until a page is chosen, or if the slug matches no published page, the introduction uses what Ghost already has: the site description as the headline (or the site title if there is no description), and the publication cover as a wide image. A new install looks finished with no setup.
+Until a page is chosen, or if the slug matches no published page, the introduction uses what Ghost already has: the site title as the headline, the site description as the text, and the publication cover as a wide image. A new install looks finished with no setup.
 
 The introduction page also keeps its own address. The theme's README tells owners to set that page's canonical URL to the homepage, so search engines show one of them.
 

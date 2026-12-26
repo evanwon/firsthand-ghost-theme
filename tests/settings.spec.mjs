@@ -200,7 +200,7 @@ taxonomies:
     await expect(heading).toHaveText('Older posts');
     await expect(rows.first()).toBeVisible();
 
-    for (const [intro_page, words] of [['intro', /^I’m Marit Osei/], ['', /^Essays about work/]]) {
+    for (const [intro_page, words] of [['intro', /^I’m Marit Osei/], ['', /^Marit Osei$/]]) {
       await preview(page, {custom: {intro_page}});
       await page.goto('/');
       await expect(heading).toHaveText(words);
