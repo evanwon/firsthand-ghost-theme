@@ -1,6 +1,6 @@
 {{!-- After the article: what each author says about themselves, and the way to subscribe. For one author they are one block, with
-the photo, and the bio is the reason to subscribe. An author without a bio is already named at the top. The members-only
-message already asks readers without access to subscribe. --}}
+the photo, and the bio is the reason to subscribe. Without a bio, the form's heading takes its place. Of several authors, those
+without a bio are already named at the top. The members-only message already asks readers without access to subscribe. --}}
 {{#has author="count:>1"}}
     {{#foreach authors}}
         {{#if bio}}
@@ -13,18 +13,18 @@ message already asks readers without access to subscribe. --}}
     {{#match access "!=" false}}{{> "subscribe" id="end-email" heading=true}}{{/match}}
 {{else}}
     {{#foreach authors}}
-        {{#if bio}}
-            <section class="author signed">
-                {{#if profile_image}}
-                    <img src="{{img_url profile_image size="s"}}" srcset="{{img_url profile_image size="xs"}} 160w, {{img_url profile_image size="s"}} 320w, {{img_url profile_image size="m"}} 640w"
-                        sizes="150px" width="120" height="150" alt="" loading="lazy">
-                {{/if}}
-                <h2><a href="{{url}}">{{name}}</a></h2>
+        <section class="author signed">
+            {{#if profile_image}}
+                <img src="{{img_url profile_image size="s"}}" srcset="{{img_url profile_image size="xs"}} 160w, {{img_url profile_image size="s"}} 320w, {{img_url profile_image size="m"}} 640w"
+                    sizes="150px" width="120" height="150" alt="" loading="lazy">
+            {{/if}}
+            <h2><a href="{{url}}">{{name}}</a></h2>
+            {{#if bio}}
                 <p>{{bio}}</p>
                 {{#match ../access "!=" false}}{{> "subscribe" id="end-email" heading=@custom.subscribe_heading}}{{/match}}
-            </section>
-        {{else}}
-            {{#match ../access "!=" false}}{{> "subscribe" id="end-email" heading=true}}{{/match}}
-        {{/if}}
+            {{else}}
+                {{#match ../access "!=" false}}{{> "subscribe" id="end-email" heading=true}}{{/match}}
+            {{/if}}
+        </section>
     {{/foreach}}
 {{/has}}

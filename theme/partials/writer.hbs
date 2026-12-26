@@ -1,4 +1,4 @@
-{{!-- Who wrote the article, when, and Share. The link around a photo and a name opens the author's page. --}}
+{{!-- Who wrote the article, when, about what, and Share. The link around a photo and a name opens the author's page. --}}
 <div class="writer{{#has author="count:>1"}} several{{/has}}">
     {{#foreach authors}}
         <a class="by" href="{{url}}">
@@ -10,6 +10,11 @@
         </a>
     {{/foreach}}
     <time datetime="{{date format="YYYY-MM-DD"}}">{{date format="D MMM YYYY"}}</time>
+    {{#foreach tags}}
+        {{#if @first}}<ul class="tags" aria-label="{{t "Topics"}}">{{/if}}
+        <li><a href="{{url}}">{{name}}</a></li>
+        {{#if @last}}</ul>{{/if}}
+    {{/foreach}}
     {{!-- Ghost's share window opens for this address. article.js steps in when Ghost isn't there to open it. --}}
     <a class="share" href="#/share">{{t "Share"}}</a>
 </div>

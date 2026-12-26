@@ -596,10 +596,11 @@ test('the title comes first in the page, and the keyboard goes in the order thin
   expect(await page.evaluate(() => document.querySelector('h1').compareDocumentPosition(document.querySelector('.writer')) & Node.DOCUMENT_POSITION_FOLLOWING)).toBeTruthy();
   for (const size of [PHONE, DESKTOP]) {
     await page.setViewportSize(size);
-    const tops = await page.locator('main article').locator('a, summary').evaluateAll(all => all
+    const seen = await page.locator('main article').locator('a, summary').evaluateAll(all => all
       .filter(element => element.checkVisibility({visibilityProperty: true}) && element.closest('.opening'))
-      .map(element => element.getBoundingClientRect().top));
-    expect(tops.length).toBeGreaterThan(2);
-    expect(tops).toEqual([...tops].sort((a, b) => a - b));
+      .map(element => ({text: element.textContent.trim(), ...element.getBoundingClientRect().toJSON()})));
+    expect(seen.length).toBeGreaterThan(2);
+    // Each is lower than the one before, or to the right of it: Share is beside the topics on a phone.
+    expect(seen.filter((next, i) => i && next.top < seen[i - 1].top && next.left < seen[i - 1].right).map(({text}) => text)).toEqual([]);
   }
 });
