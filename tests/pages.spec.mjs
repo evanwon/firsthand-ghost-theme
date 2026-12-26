@@ -192,9 +192,14 @@ test.describe('an author', () => {
       expect(Math.round(name.left)).toBe(line);
       if (size === PHONE) expect([photo.left, photo.right, photo.bottom < name.top]).toEqual([0, 390, true]);
       else {
-        // In the margin, level with the name.
+        // In the margin, and the text ends level with it.
         expect([photo.left, photo.width, photo.height].map(Math.round)).toEqual([46, 192, 240]);
-        expect(Math.abs(photo.top - name.top)).toBeLessThan(2);
+        const facts = await page.locator('.facts li').last().evaluate(item => {
+          const {top, bottom} = item.getBoundingClientRect();
+          return (top + bottom) / 2 + parseFloat(getComputedStyle(item).lineHeight) / 2;
+        });
+        expect(Math.abs(photo.top + photo.height - facts)).toBeLessThan(2);
+        expect(name.top).toBeGreaterThan(photo.top);
       }
       await expect(page.locator('.row')).toHaveCount(10);
     }

@@ -1,5 +1,5 @@
 import {expect} from '@playwright/test';
-import {copied, owner, test, withArticle, withClipboard} from './helpers.mjs';
+import {copied, owner, sites, test, withArticle, withClipboard} from './helpers.mjs';
 import {aside, card, code, h, h2, image, italic, lexical, link, p, quote} from './site/lexical.mjs';
 
 const PHONE = {width: 390, height: 844};
@@ -52,9 +52,19 @@ test('on a desktop the author is in the margin, beside the title', async ({page}
   expect(round([photo.left, name.left, date.left, share.left])).toEqual([EDGE, EDGE, EDGE, EDGE]);
   expect(round([photo.width, photo.height])).toEqual([120, 120]);
   expect(photo.bottom < name.top && name.bottom <= date.top + 1 && date.bottom <= share.top + 1).toBe(true);
-  for (const part of ['h1', '.opening .summary', '.gh-content > p', '.tags a', '.author h2', '.comments h2', '.nearby a']) {
+  for (const part of ['h1', '.opening .summary', '.gh-content > p', '.tags a', '.author p', '.comments-area']) {
     expect(Math.round((await box(page.locator(part).first())).left), part).toBe(LINE);
   }
+  // After the article too, what each part is stands in the margin.
+  for (const part of ['.author h2', '.comments h2', '.nearby span']) {
+    expect(Math.round((await box(page.locator(part).first())).left), part).toBe(EDGE);
+  }
+  const nextTitle = await page.locator('.nearby a').first().evaluate(link => {
+    const range = document.createRange();
+    range.selectNodeContents(link.lastChild);
+    return range.getBoundingClientRect().left;
+  });
+  expect(Math.round(nextTitle)).toBe(LINE);
   const title = await box(page.locator('h1'));
   expect(Math.abs(title.top - photo.top)).toBeLessThan(2);
 });
@@ -277,10 +287,24 @@ test('the author’s name after the article is easy to tap', async ({page}) => {
     const [name, bio, next] = await Promise.all(['.author h2', '.author p', '.author:last-child h2'].map(part => box(page.locator(part).first())));
     for (const link of await page.locator('.author a').all()) expect((await box(link)).height).toBeGreaterThanOrEqual(44);
     // The room for a finger is not seen: the words are as far apart as their margins say.
-    expect(name.height).toBeCloseTo(26, 0);
-    expect(bio.top - name.bottom).toBeCloseTo(4, 0);
-    expect(next.top - bio.bottom).toBeCloseTo(20, 0);
+    if (size === PHONE) {
+      expect(name.height).toBeCloseTo(26, 0);
+      expect(bio.top - name.bottom).toBeCloseTo(4, 0);
+      expect(next.top - bio.bottom).toBeCloseTo(20, 0);
+    } else {
+      expect(name.right).toBeLessThanOrEqual(LINE - 40);
+      expect(Math.abs((name.top + name.bottom) / 2 - (bio.top + bio.bottom) / 2)).toBeLessThan(3);
+    }
   }
+});
+
+test('a long name after the article wraps in the margin, and the text starts level with its first line', {tag: '@difficult'}, async ({page}) => {
+  await page.setViewportSize({width: 800, height: 900});
+  await page.goto(`${sites.difficult.url}/patience/`);
+  const [name, bio] = await Promise.all(['.author h2', '.author p'].map(part => box(page.locator(part))));
+  expect(name.height).toBeGreaterThan(40);
+  expect(name.right).toBeLessThanOrEqual(260 - 40);
+  expect(Math.abs(bio.top - name.top)).toBeLessThan(8);
 });
 
 test('headings step down in size, and sit nearer to what follows than to what comes before', async ({page}) => withArticle({

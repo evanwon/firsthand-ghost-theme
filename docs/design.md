@@ -111,7 +111,7 @@ The owner can pick others in Ghost's own font settings, as in Ghost's Source the
 
 From top to bottom:
 
-1. **Introduction.** The photo, the headline, a short text and the subscribe form. On a phone the photo comes first, square, edge to edge, up to 52% of the screen height. On a phone on its side it is a smaller square, lined up with the text. On desktop it fills the margin column at 4:5, with its left edge under the site name and above the dates. Running off the left edge of the window there, with space above and below it, looked like a mistake.
+1. **Introduction.** The photo, the headline, a short text and the subscribe form. On a phone the photo comes first, square, edge to edge, up to 52% of the screen height. On a phone on its side it is a smaller square, lined up with the text. On desktop it fills the margin column at 4:5, with its left edge under the site name and above the dates. Running off the left edge of the window there, with space above and below it, looked like a mistake. The words end level with the bottom of the photo, so that the form leads straight to the posts. Level with its top instead, they left an empty block above the posts, larger on wider screens. An introduction longer than the photo starts level with it.
 2. **Featured posts**, if the owner turns them on: up to four titles in a compact list under the heading "Featured". They also stay in their normal place below.
 3. **Posts**, newest first: date and main tag, title, summary. The list has no images, because feature images on personal sites vary too much in style and shape to sit well together, and titles are what people scan. The whole row is tappable. Posts limited to members or paying members say so beside the date.
 4. A link to older posts. The second page and later show the list without the introduction.
@@ -129,11 +129,13 @@ Until the owner fills them in, the introduction uses the site's title and descri
 - Without a profile photo, the name and details line up with the text on their own. A post with several authors shows each one's photo and name.
 - The feature image with its caption. The image keeps its own shape, never cropped. It runs edge to edge on phones, however tall that makes it. On desktop it runs from the line off the right edge, like a wide image, and is no taller than the window.
 - The article.
-- All public tags. They appear only here, and the comment count only with the comments, so nothing at the top is repeated further down.
+- All public tags, in the text color, because they are links. They appear only here, and the comment count only with the comments, so nothing at the top is repeated further down.
 - Each author's name and bio, linked to their author page.
 - Comments, when they are on.
 - The next and previous posts.
 - The footer.
+
+On desktop the margin has the same job after the article as in the lists of posts: each author's name, "Comments", "Next post" and "Previous post" stand in it, and what they are about starts at the line.
 
 ### Other pages
 

@@ -65,6 +65,31 @@ test('on a desktop the photo fills the margin and what is read starts at the lin
   }
 });
 
+test('on a desktop the intro ends level with the photo, also when the form answers', async ({page}) => {
+  for (const width of [800, 1440, 2200]) {
+    await page.setViewportSize({width, height: 900});
+    await page.goto('/');
+    const [portrait, form, title] = await Promise.all([photo(page), page.locator('.intro form'), headline(page)].map(box));
+    expect(form.bottom, `${width}px`).toBeCloseTo(portrait.bottom, 0);
+    expect(title.top, `${width}px`).toBeGreaterThan(portrait.top);
+    // Ghost adds this class when the email is on its way.
+    await page.locator('.intro form').evaluate(element => element.classList.add('success'));
+    expect((await box(headline(page))).top, `${width}px`).toBe(title.top);
+    const sent = await box(page.locator('.intro .sent'));
+    expect(sent.height).toBeGreaterThan(0);
+    expect(sent.bottom, `${width}px`).toBeLessThan((await box(page.locator('.row').first())).top);
+  }
+});
+
+test('on a desktop an intro longer than the photo starts level with it', async ({page}) => {
+  await preview(page, {custom: {intro_text: 'I write about books and everyday things. '.repeat(20)}});
+  await page.setViewportSize({width: 800, height: 900});
+  await page.goto('/');
+  const [portrait, title, form, row] = await Promise.all([photo(page), headline(page), page.locator('.intro form'), page.locator('.row').first()].map(box));
+  expect(Math.abs(title.top - portrait.top)).toBeLessThan(2);
+  expect(form.bottom).toBeLessThan(row.top);
+});
+
 test('the photo comes first, in the size the screen needs', async ({page}) => {
   await page.goto('/');
   await expect(photo(page)).toHaveAttribute('fetchpriority', 'high');
