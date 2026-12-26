@@ -22,6 +22,26 @@ test('the header has the site name, navigation, search and Sign in', async ({pag
   await expect(header.getByRole('link', {name: 'Sign in'})).toBeHidden();
 });
 
+test('the footer has the owner’s social accounts as icons, in a row below the navigation', async ({page}) => {
+  for (const [size, line] of [[PHONE, 20], [DESKTOP, 432]]) {
+    await page.setViewportSize(size);
+    await page.goto('/about/');
+    const footer = page.getByRole('contentinfo');
+    const {y, height} = await footer.getByRole('link', {name: 'Colophon'}).boundingBox();
+    const accounts = footer.locator('a[rel~="me"]');
+    expect(await accounts.evaluateAll(links => links.map(link => link.href))).toEqual(['https://bsky.app/profile/evanfirsthand.example.com', 'https://example.social/@evan']);
+    for (const [index, name] of ['Bluesky', 'Mastodon'].entries()) {
+      // The icon has no words, so the link has the name for a screen reader.
+      const link = footer.getByRole('link', {name, exact: true});
+      await expect(link).toHaveText('');
+      const [area, icon] = [await link.boundingBox(), await link.locator('svg').boundingBox()];
+      expect(area.y, name).toBeGreaterThanOrEqual(y + height);
+      expect(Math.min(area.width, area.height), name).toBeGreaterThanOrEqual(44);
+      if (index === 0) expect(Math.round(icon.x), 'the first icon is on the line').toBe(line);
+    }
+  }
+});
+
 test('Search opens Ghost’s own window', async ({page}) => {
   await page.goto('/');
   await page.waitForLoadState('networkidle');

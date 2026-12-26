@@ -5,8 +5,9 @@
         <nav aria-label="{{t "Footer"}}">
             {{navigation type="secondary"}}
             {{#social_accounts @site}}
-                {{#if @first}}<ul>{{/if}}
-                <li><a href="{{href}}" rel="me noopener">{{name}}</a></li>
+                {{#if @first}}<ul class="accounts">{{/if}}
+                {{!-- A platform that Ghost adds later has no icon here yet, and shows its name. --}}
+                <li><a href="{{href}}" rel="me noopener" aria-label="{{name}}">{{#> (concat "social/" type)}}{{name}}{{/undefined}}</a></li>
                 {{#if @last}}</ul>{{/if}}
             {{/social_accounts}}
         </nav>

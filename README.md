@@ -117,4 +117,4 @@ Issues and pull requests are welcome.
 
 ## Copyright & License
 
-Copyright (c) 2026 Evan Wondrasek - Released under the [MIT license](LICENSE). The fonts and Ghost's translations have their own licenses, included in `theme/assets/fonts/` and `theme/locales/`.
+Copyright (c) 2026 Evan Wondrasek - Released under the [MIT license](LICENSE). The fonts, Ghost's translations and Ghost's social icons have their own licenses, included in `theme/assets/fonts/`, `theme/locales/` and `theme/partials/social/`.
