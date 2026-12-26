@@ -11,7 +11,7 @@ const SIZES = [...Object.values(theme.config.image_sizes).map(({width}) => width
  * Signs in at `url` with {email, password}. A Ghost that has no owner yet gets one with these
  * credentials, and has the firsthand theme activated.
  */
-export async function connect(url, {email, password, name = 'Marit Osei'}) {
+export async function connect(url, {email, password, name = 'Evan Firsthand'}) {
   let cookie = '';
 
   async function request(method, path, body) {

@@ -49,7 +49,7 @@ test.describe('subscribe forms follow the access setting', () => {
 });
 
 test('a long name and ten links wrap instead of overlapping or hiding', ({page}) => withSettings({
-  title: 'The Collected Letters and Occasional Weather Reports of Marit Osei',
+  title: 'The Collected Letters and Occasional Weather Reports of Evan Firsthand',
   navigation: Array.from({length: 10}, (_, index) => ({label: `Section number ${index + 1}`, url: `/section-${index + 1}/`}))
 }, async () => {
   for (const width of [320, 390, 800, 1024, 1440]) {
@@ -191,7 +191,7 @@ taxonomies:
     await expect(heading).toHaveText('Older posts');
     await expect(rows.first()).toBeVisible();
 
-    for (const [custom, words] of [[{intro_headline: 'Hello.'}, 'Hello.'], [{intro_headline: ''}, 'Marit Osei']]) {
+    for (const [custom, words] of [[{intro_headline: 'Hello.'}, 'Hello.'], [{intro_headline: ''}, 'Evan Firsthand']]) {
       await preview(page, {custom});
       await page.goto('/');
       await expect(heading).toHaveText(words);

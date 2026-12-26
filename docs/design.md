@@ -1,10 +1,8 @@
 # Firsthand: the design of a Ghost theme
 
-Searches of the web, Ghost's theme directory, GitHub and WordPress.org found no other theme called Firsthand. The name stays, because Ghost stores a theme's settings under it and a rename loses them.
-
 ## What this is and why
 
-Firsthand is a Ghost theme for one person who writes. It should read as a role model for a Ghost theme in 2026, as if the Ghost team had made it: calm, minimal, excellent to read, with the writer present from the first screen. It exists because the good minimal Ghost themes are mass-produced, and a personal site should look like someone chose it.
+Firsthand is a clean, minimal Ghost theme for long-form writing on a personal site. It should read as a role model for a Ghost theme in 2026, as if the Ghost team had made it: calm, minimal, excellent to read, with the writer present from the first screen. It exists because the good minimal Ghost themes are mass-produced, and a personal site should look like someone chose it.
 
 It is designed for any writer, not around one site's content. The demo content is a fictional writer. evanw.com is the first site to use it, and one of several test cases.
 
@@ -22,9 +20,9 @@ It is designed for any writer, not around one site's content. The demo content i
 - Languages read from right to left. Their articles work, but the page around them isn't mirrored.
 - Magazine or news layouts, and features built for publications with many writers. Several authors on a post still display correctly.
 - Reading progress bars, back-to-top buttons, pop-ups on selected text, text-size controls and infinite scrolling. They are overused, or the browser already does the job.
-- Built-in syntax highlighting. Owners who want it can add a highlighter with Ghost's code injection.
+- Built-in syntax highlighting. Owners who want it can add a highlighter with Ghost's code injection, and the README has one with colors for light and dark.
 - Selling the theme or submitting it to Ghost's marketplace.
-- Footnotes in the margin, for the first version. They are the hardest part of the layout to get right, and Ghost offers footnotes only inside its Markdown card.
+- Footnotes in the margin, for now. They are the hardest part of the layout to get right, and Ghost offers footnotes only inside its Markdown card.
 
 ## What would make it a failure
 
@@ -120,7 +118,7 @@ From top to bottom:
 
 An owner's `routes.yaml` can give the posts, or a selection of them, another address, such as `/blog/`. The list there opens with the heading "Latest", and a homepage without posts of its own shows no list.
 
-**The introduction is written in the theme's settings**, where owners of Ghost's own themes expect it: a headline, a short text that can have links, and Ghost's publication cover as the photo. The headline is meant for a name or a greeting, and the README says so: large type suits a few words, while a whole sentence in it competes with the photo and pushes the first post off a phone's first screen.
+**The introduction is written in the theme's settings**, where owners of Ghost's own themes expect it: a headline, a short text that can have links, and Ghost's publication cover as the photo. The headline is meant for a name or a greeting: large type suits a few words, while a whole sentence in it competes with the photo and pushes the first post off a phone's first screen.
 
 Until the owner fills them in, the introduction uses the site's title and description, so a new install looks finished with no setup.
 
@@ -159,7 +157,7 @@ All of these are additions made by small scripts. Without them, every article st
 - If copying fails, the address bar still has the link and the message says "Copy the link from the address bar".
 - Ghost already makes repeated headings unique, except inside Markdown cards. Where two still share an address, the theme gives the later one the next free number and leaves every other address alone.
 
-Ghost builds these addresses from the heading's words, so rewording a heading breaks links to it. The README says so. The theme can't fix it.
+Ghost builds these addresses from the heading's words, so rewording a heading breaks links to it. The theme can't fix it.
 
 ### Contents
 
@@ -171,7 +169,7 @@ A script fills the list once the article has arrived, and the article doesn't wa
 
 Ghost supports footnotes only inside its Markdown card. They appear as a small list where Ghost places it, at the end of the card. Tapping a number goes to its note, the note is highlighted, and the word "Back" after it leads to the number the reader came from. An article can have several Markdown cards with notes, and Ghost restarts the numbering in each, so the theme makes sure every number leads to the note in its own card.
 
-The README has a footnote example to copy, and explains that only the passage with footnotes needs to be in a Markdown card.
+Only the passage with footnotes has to be in a Markdown card. The README links to Ghost's Markdown guide, which shows how to write them.
 
 ### Images
 
@@ -196,7 +194,7 @@ The portrait, contents and captions share the desktop margin and must never over
 | Announcement bar | Ghost places it above the header; it pushes the page down when it loads, and nothing in the theme covers it |
 | Search | Search button on every page |
 | Sign in, account, subscribe, plans, gifts | Ghost's own windows, opened from the theme's links |
-| Floating subscribe button | Works if the owner has it on. The README suggests turning it off, because the homepage and every article already have a form |
+| Floating subscribe button | Works if the owner has it on |
 | Share | Opens Ghost's share window. Ghost leaves that window out when memberships, tips and recommendations are all off; Share then opens the device's share sheet, or copies the link |
 | Members-only and paid posts | The free part, then Ghost's own message with subscribe, sign-in or upgrade links |
 | Comments and comment counts | Ghost's comments, matching the light or dark scheme. They keep the room of an empty comment box free until they load, so what follows them moves only when there are comments |
@@ -237,7 +235,7 @@ Tests run against a real local Ghost at the version the theme supports, loaded w
 
 **Fixture sites**
 
-- A fictional writer, Marit Osei, with a portrait.
+- A fictional writer, Evan Firsthand, with a portrait.
 - An empty new Ghost site with no theme settings changed.
 - A difficult site: long name, nine navigation items, no images, yellow accent, very long titles, German words that don't fit a line.
 - One article containing every editor card, one with many footnotes and headings, one for each access level.

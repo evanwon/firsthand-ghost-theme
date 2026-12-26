@@ -8,14 +8,14 @@ test('the header has the site name, navigation, search and Sign in', async ({pag
   await page.setViewportSize(DESKTOP);
   await page.goto('/keep-a-notebook/');
   const header = page.getByRole('banner');
-  await expect(header.getByRole('link', {name: 'Marit Osei'})).toHaveAttribute('href', baseURL);
+  await expect(header.getByRole('link', {name: 'Evan Firsthand'})).toHaveAttribute('href', baseURL);
   await expect(header.getByRole('link', {name: 'Essays'})).toBeVisible();
   await expect(header.getByRole('button', {name: 'Search this site'})).toBeVisible();
   await expect(header.getByRole('link', {name: 'Sign in'})).toBeVisible();
   await expect(page.getByRole('button', {name: 'Menu'})).toBeHidden();
 
   await page.setViewportSize(PHONE);
-  await expect(header.getByRole('link', {name: 'Marit Osei'})).toBeVisible();
+  await expect(header.getByRole('link', {name: 'Evan Firsthand'})).toBeVisible();
   await expect(header.getByRole('button', {name: 'Search this site'})).toBeVisible();
   await expect(header.getByRole('button', {name: 'Menu'})).toBeVisible();
   await expect(header.getByRole('link', {name: 'Essays'})).toBeHidden();

@@ -3,7 +3,7 @@ import {preview, test} from './helpers.mjs';
 
 const PHONE = {width: 390, height: 844};
 const DESKTOP = {width: 1440, height: 900};
-const DESCRIPTION = 'Essays about work, home, and paying closer attention to both.';
+const DESCRIPTION = 'Books, everyday things, and paying closer attention to both.';
 const FEW_WORDS = 'I live by the sea with too many notebooks. Start with the one about ruining them.';
 
 const headline = page => page.getByRole('heading', {level: 1});
@@ -30,7 +30,7 @@ test.describe('a phone shows the writer, the intro and the form without scrollin
   }
 
   test('with a sentence as the headline and a few words under it', async ({page}) => {
-    await preview(page, {custom: {intro_headline: 'I’m Marit Osei. I write essays about work, home, and paying closer attention to both.', intro_text: FEW_WORDS}});
+    await preview(page, {custom: {intro_headline: 'I’m Evan Firsthand. I write about books, everyday things, and paying closer attention to both.', intro_text: FEW_WORDS}});
     await page.setViewportSize(PHONE);
     await page.goto('/');
     for (const part of [photo(page), headline(page), page.getByText(FEW_WORDS), page.locator('.intro form')]) await expect(part).toBeInViewport({ratio: 1});
@@ -50,7 +50,7 @@ test('on a desktop the photo fills the margin and what is read starts at the lin
     for (const part of [headline(page), page.locator('.intro input'), row.locator('h2'), row.locator('p').last(), page.getByRole('link', {name: 'Older posts'})]) {
       expect((await box(part)).left, at).toBeCloseTo(line, 0);
     }
-    const name = await box(page.getByRole('banner').getByRole('link', {name: 'Marit Osei'}));
+    const name = await box(page.getByRole('banner').getByRole('link', {name: 'Evan Firsthand'}));
     expect((await box(row.locator('time'))).left, at).toBeCloseTo(name.left, 0);
     expect((await box(row.locator('p').last())).right, at).toBeLessThanOrEqual(line + 640 + 1);
   }
@@ -59,7 +59,7 @@ test('on a desktop the photo fills the margin and what is read starts at the lin
 test('the photo comes first, in the size the screen needs', async ({page}) => {
   await page.goto('/');
   await expect(photo(page)).toHaveAttribute('fetchpriority', 'high');
-  await expect(photo(page)).toHaveAttribute('alt', 'Marit Osei');
+  await expect(photo(page)).toHaveAttribute('alt', 'Evan Firsthand');
   // 392px wide on a 1440px desktop.
   await page.setViewportSize(DESKTOP);
   await page.reload();
@@ -78,7 +78,7 @@ test('until the owner writes an introduction, the site’s title and description
   for (const size of [PHONE, DESKTOP]) {
     await page.setViewportSize(size);
     await page.goto('/');
-    await expect(headline(page)).toHaveText('Marit Osei');
+    await expect(headline(page)).toHaveText('Evan Firsthand');
     await expect(page.locator('.intro-content')).toHaveText(DESCRIPTION);
     // The description is a sentence, so it has the size of text.
     expect(await page.locator('.intro-content').evaluate(text => parseFloat(getComputedStyle(text).fontSize))).toBeLessThan(24);
@@ -89,15 +89,15 @@ test('until the owner writes an introduction, the site’s title and description
 test('without a description or a cover, the site’s title introduces it', async ({page}) => {
   await preview(page, {d: '', cover: '', custom: {intro_headline: '', intro_text: ''}});
   expect((await page.goto('/')).status()).toBe(200);
-  await expect(headline(page)).toHaveText('Marit Osei');
+  await expect(headline(page)).toHaveText('Evan Firsthand');
   await expect(page.locator('.intro-content')).toHaveCount(0);
   await expect(photo(page)).toHaveCount(0);
 });
 
 test('a link in the introduction works, and a headline is only words', async ({page}) => {
-  await preview(page, {custom: {intro_headline: 'Hi! I’m <b>Marit</b> & “friends” 👋', intro_text: 'I write <a href="/tag/writing/">essays</a>.'}});
+  await preview(page, {custom: {intro_headline: 'Hi! I’m <b>Evan</b> & “friends” 👋', intro_text: 'I write <a href="/tag/writing/">essays</a>.'}});
   await page.goto('/');
-  await expect(headline(page)).toHaveText('Hi! I’m <b>Marit</b> & “friends” 👋');
+  await expect(headline(page)).toHaveText('Hi! I’m <b>Evan</b> & “friends” 👋');
   await expect(page.locator('.intro-content')).toHaveText('I write essays.');
   await page.locator('.intro').getByRole('link', {name: 'essays'}).click();
   await expect(page).toHaveURL(/\/tag\/writing\/$/);
@@ -230,7 +230,7 @@ test('the link to older posts is there however many people open the page at once
 });
 
 test('every page has one main heading', async ({page}) => {
-  for (const path of ['/', '/page/2/', '/tag/writing/', '/author/marit/', '/keep-a-notebook/', '/about/']) {
+  for (const path of ['/', '/page/2/', '/tag/writing/', '/author/evan/', '/keep-a-notebook/', '/about/']) {
     await page.goto(path);
     await expect(headline(page), path).toHaveCount(1);
   }

@@ -40,7 +40,7 @@ const callout = backgroundColor => card('callout', {backgroundColor, calloutEmoj
 const toggle = (heading, content) => card('toggle', {heading, content});
 const bookmark = (media, fields) => card('bookmark', {
   url: 'https://example.com/ferry', caption: '',
-  metadata: {title: 'What the ferry timetable taught me about deadlines', description: 'A boat leaves whether or not you are ready, and that turns out to be a kindness.', author: 'Marit Osei', publisher: 'Harbor Notes', icon: media.stamp, thumbnail: media.cover, ...fields}
+  metadata: {title: 'What the ferry timetable taught me about deadlines', description: 'A boat leaves whether or not you are ready, and that turns out to be a kindness.', author: 'Evan Firsthand', publisher: 'Harbor Notes', icon: media.stamp, thumbnail: media.cover, ...fields}
 });
 const file = (media, fields) => card('file', {src: media.template, fileTitle: 'Notebook template', fileCaption: 'Two pages, ready to print', fileName: 'template.pdf', fileSize: 86_016, ...fields});
 const audio = (media, fields) => card('audio', {src: media.note, title: 'Soup, read aloud', duration: 20, mimeType: 'audio/wav', thumbnailSrc: '', ...fields});

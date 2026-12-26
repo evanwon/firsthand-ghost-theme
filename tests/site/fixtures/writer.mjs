@@ -1,4 +1,4 @@
-// The demo writer, Marit Osei, who is fictional: an introduction, seventeen posts (which fill two pages), a free member,
+// The demo writer, Evan Firsthand, who has the owner’s photo and is otherwise fictional: an introduction, seventeen posts (which fill two pages), a free member,
 // a member with paid access, and comments. Two posts have a guest: one is by two people, and one by somebody without a
 // photo. Two posts are featured, two topics have a description, one of them an image, and there are seven recommendations.
 // Dates are fixed so that pictures of the site don't change from day to day.
@@ -7,22 +7,22 @@ import {cardsArticle} from './cards.mjs';
 import {card, code, h2, image, italic, lexical, link, p, paywall, quote, ul} from '../lexical.mjs';
 
 const picture = name => join(import.meta.dirname, 'images', `${name}.jpg`);
-const BIO = 'Marit writes essays about work, home, and paying closer attention to both.';
+const BIO = 'Evan writes about books, everyday things, and paying closer attention to both.';
 
 export default async function seed(admin) {
   await admin.empty();
 
-  const [portrait, guest, cover, notebook, stack, shelf, stapled, harbor, stamp] = await Promise.all(
-    ['portrait', 'guest', 'cover', 'notebook', 'stack', 'shelf', 'stapled', 'harbor', 'stamp'].map(name => admin.image(picture(name)))
+  const [portrait, guest, cover, notebook, stack, shelf, stapled, harbor, bookshelf, stamp] = await Promise.all(
+    ['portrait', 'guest', 'cover', 'notebook', 'stack', 'shelf', 'stapled', 'harbor', 'bookshelf', 'stamp'].map(name => admin.image(picture(name)))
   );
 
   await admin.owner({
-    name: 'Marit Osei', bio: BIO, profile_image: portrait,
-    location: 'Bergen, Norway', website: 'https://maritosei.example', bluesky: 'maritosei.example.com', mastodon: 'example.social/@marit'
+    name: 'Evan Firsthand', bio: BIO, profile_image: portrait,
+    location: 'California', website: 'https://evanfirsthand.example', bluesky: 'evanfirsthand.example.com', mastodon: 'example.social/@evan'
   });
   await admin.settings({
-    title: 'Marit Osei',
-    description: 'Essays about work, home, and paying closer attention to both.',
+    title: 'Evan Firsthand',
+    description: 'Books, everyday things, and paying closer attention to both.',
     accent_color: '#0b57d0',
     cover_image: portrait,
     // The floating button would cover the text in every picture, and the theme has its own forms.
@@ -40,16 +40,16 @@ export default async function seed(admin) {
     // A new Ghost has its own Facebook and X accounts filled in.
     facebook: null,
     twitter: null,
-    bluesky: 'maritosei.example.com',
-    mastodon: 'example.social/@marit',
+    bluesky: 'evanfirsthand.example.com',
+    mastodon: 'example.social/@evan',
     comments_enabled: 'all'
   });
-  const {users: [marit]} = await admin.request('GET', 'users/me/');
+  const {users: [evan]} = await admin.request('GET', 'users/me/');
   const ines = await admin.author({name: 'Ines Halloran', slug: 'ines', bio: 'Ines repairs books, and reads the ones that come in.', profile_image: guest});
-  const jonas = await admin.author({name: 'Jonas Field', slug: 'jonas', bio: 'Jonas keeps the horse on Marit’s path.'});
+  const jonas = await admin.author({name: 'Jonas Field', slug: 'jonas', bio: 'Jonas keeps the horse on Evan’s path.'});
 
   for (const [slug, title, body] of [
-    ['about', 'About', 'I’m Marit Osei. I write essays about work, home, and paying closer attention to both.'],
+    ['about', 'About', 'I’m Evan Firsthand. I write about books, everyday things, and paying closer attention to both.'],
     ['contact', 'Contact', 'Letters are welcome. I answer slowly, but I do answer.'],
     ['colophon', 'Colophon', 'Written by hand first, then typed up in the evenings.']
   ]) {
@@ -58,8 +58,8 @@ export default async function seed(admin) {
 
   // The introduction on the homepage. Its photo is the publication cover.
   await admin.themeSettings({
-    intro_headline: 'I’m Marit Osei.',
-    intro_text: 'I write essays about <a href="tag/writing/">work, home</a>, and paying closer attention to both.'
+    intro_headline: 'I’m Evan Firsthand.',
+    intro_text: 'I write about books, <a href="tag/writing/">everyday things</a>, and paying closer attention to both.'
   });
 
   const recommended = recommend(admin);
@@ -68,7 +68,7 @@ export default async function seed(admin) {
 
   const cards = cardsArticle(admin, {portrait, cover, notebook, stack, shelf, stapled, harbor, stamp});
   const made = {};
-  for (const {date, tags, body, ...post} of posts({notebook, stack, shelf, stapled, cover, harbor, stamp, marit, ines, jonas})) {
+  for (const {date, tags, body, ...post} of posts({notebook, stack, shelf, stapled, cover, bookshelf, stamp, evan, ines, jonas})) {
     made[post.slug] = await admin.post({status: 'published', published_at: `${date}T12:00:00.000Z`, tags: tags.map(name => ({name})), lexical: lexical(body), ...post});
   }
   await admin.post({
@@ -81,11 +81,11 @@ export default async function seed(admin) {
   const ada = await admin.member({name: 'Ada Lind', email: 'free@example.com'});
   const tomasz = await admin.member({name: 'Tomasz Wren', email: 'paid@example.com', paid: true});
   // Ghost's comments are written by members, the author's answers too.
-  const herself = await admin.member({name: 'Marit Osei', email: 'marit@example.com'});
+  const writer = await admin.member({name: 'Evan Firsthand', email: 'evan@example.com'});
   const post_id = made['keep-a-notebook'].id;
   await admin.comment(ada.id, {post_id, html: '<p>Bought a gray one on the way home. Page one is a drawing of my own thumb.</p>'});
   const shelfComment = await admin.comment(tomasz.id, {post_id, html: '<p>I have the same shelf. Mine is all fountain pen paper I was saving for a better thought.</p>'});
-  await admin.comment(herself.id, {post_id, parent_id: shelfComment.id, html: '<p>The better thought is never coming, Tomasz. Use the paper.</p>'});
+  await admin.comment(writer.id, {post_id, parent_id: shelfComment.id, html: '<p>The better thought is never coming, Tomasz. Use the paper.</p>'});
 }
 
 async function recommend(admin) {
@@ -104,7 +104,7 @@ async function recommend(admin) {
   }
 }
 
-function posts({notebook, stack, shelf, stapled, cover, harbor, stamp, marit, ines, jonas}) {
+function posts({notebook, stack, shelf, stapled, cover, bookshelf, stamp, evan, ines, jonas}) {
   return [
     {
       slug: 'keep-a-notebook',
@@ -122,7 +122,7 @@ function posts({notebook, stack, shelf, stapled, cover, harbor, stamp, marit, in
       tags: ['Work'],
       featured: true,
       feature_image: cover,
-      feature_image_alt: 'A small ferry crossing gray water toward a headland',
+      feature_image_alt: 'A small ferry crossing calm gray water',
       feature_image_caption: 'The 7:40, which waits for nobody.',
       body: [
         p('The first winter here I missed the morning boat four times. It isn’t a dramatic thing to miss. You stand on the slip with your bag and watch it get smaller.'),
@@ -176,7 +176,7 @@ function posts({notebook, stack, shelf, stapled, cover, harbor, stamp, marit, in
     },
     {
       slug: 'finishing-bad-books',
-      authors: [marit, ines].map(({id}) => ({id})),
+      authors: [evan, ines].map(({id}) => ({id})),
       title: 'The case for finishing bad books',
       custom_excerpt: 'I used to quit by page fifty. I think I was missing the useful part.',
       date: '2026-09-29',
@@ -222,7 +222,7 @@ function posts({notebook, stack, shelf, stapled, cover, harbor, stamp, marit, in
       date: '2026-08-20',
       tags: ['Life'],
       feature_image: shelf,
-      feature_image_alt: 'Three wooden shelves of glass jars and tins, each with a handwritten label',
+      feature_image_alt: 'Pantry shelves of glass jars, each with a label',
       feature_image_caption: 'The pantry, as she left it.',
       body: [
         p('She labeled jam with the month and flour with the word “flour”, in case anyone should be in doubt.'),
@@ -311,30 +311,30 @@ function posts({notebook, stack, shelf, stapled, cover, harbor, stamp, marit, in
       // Pictures of every shape: a very wide one, a tall one, one smaller than a phone's screen, one with a link in its
       // caption, one that is itself a link, and a gallery of five.
       slug: 'images',
-      title: 'Nine pictures from a week without a telephone',
-      custom_excerpt: 'I took a camera instead. It can’t ring.',
+      title: 'The second reading',
+      custom_excerpt: 'A good book doesn’t change between readings, so whatever feels different is you.',
       date: '2026-05-28',
       tags: ['Life'],
       body: [
-        p('The telephone went in for repair on a Monday. By Tuesday I had started looking at things, mostly out of habit, because my hand kept coming up with nothing in it.'),
-        image({src: harbor, width: 1980, height: 660, cardWidth: 'wide', alt: 'A row of painted houses along a harbor, and one fishing boat', caption: 'The harbor on Tuesday. Every window that is lit belongs to somebody I owe a letter.'}),
-        p('On Wednesday it rained, so I stayed in and photographed the pantry. It has kept its own order since my grandmother’s day, and I am only allowed to add to the end.'),
-        image({src: shelf, width: 1200, height: 1800, alt: 'Three wooden shelves of glass jars and tins, each with a handwritten label', caption: 'The pantry. I wrote about <a href="/things-my-grandmother-labeled/">the labels</a> last summer, and about the brick.'}),
-        p('The smallest picture of the week is of a stamp that came on a card for the people who lived here before.'),
+        p('Every winter I take down one book I have already read. The first time through, I read to find out what happens. The second time I know what happens, so I can finally watch how it’s done.'),
+        image({src: bookshelf, width: 1980, height: 660, cardWidth: 'wide', alt: 'Wooden shelves of books, with pots of pencils and a plant between them', caption: 'The shelf by my desk. I have read everything on it once, and about a third of it deserves a second go.'}),
+        p('My own pencil marks are the strangest part. At twenty-five I underlined the big declarations. Now I stop at the plain sentences in between, the ones that hold the big ones up. My grandmother read her cookbooks this way, and corrected them as she went.'),
+        image({src: shelf, width: 1200, height: 1800, alt: 'Pantry shelves of glass jars, each with a label', caption: 'Her pantry shelves. I wrote about <a href="/things-my-grandmother-labeled/">the labels</a> last summer, and about the brick.'}),
+        p('I don’t own a bookmark. This stamp fell out of a secondhand novel, and has kept my place ever since.'),
         image({src: stamp, width: 320, height: 400, alt: 'A postage stamp with a sailing boat on it', caption: 'Actual size, more or less.'}),
-        p('Then five of the desk, on five mornings.'),
+        p('This year I kept notes as I went, and took a picture on each of five mornings.'),
         card('gallery', {
           images: [
-            [notebook, 2000, 1250, 'An open notebook with crossed-out writing and a sketch'],
+            [notebook, 2000, 1250, 'An open notebook full of handwriting, and a fountain pen'],
             [shelf, 1200, 1800, 'The pantry shelves, seen from the desk'],
-            [stapled, 1200, 1200, 'A gray stapled notebook, closed'],
-            [cover, 2000, 1125, 'A small ferry crossing gray water toward a headland'],
-            [stack, 1800, 1200, 'Four notebooks in a stack, held by an elastic band']
+            [stapled, 1200, 1200, 'A gray notebook on top of a black one'],
+            [cover, 2000, 1125, 'A small ferry crossing calm gray water'],
+            [stack, 1800, 1200, 'Three notebooks in a stack, with ribbons to keep the place']
           ].map(([src, width, height, alt], index) => ({src, width, height, alt, row: Math.floor(index / 3), fileName: `${index}.jpg`})),
-          caption: 'Monday to Friday. The ferry is what the desk used to look at.'
+          caption: 'The notes, the pantry, a new notebook, the ferry, and the notebooks that came before.'
         }),
-        p('The telephone came back on Saturday. The last picture is of the notebook I had filled by then, and it leads to the one I bought next.'),
-        image({src: stapled, width: 1200, height: 1200, href: '/keep-a-notebook/', alt: 'A gray notebook with a stapled spine'})
+        p('The rest of the notes are in the gray notebook, which has a story of its own.'),
+        image({src: stapled, width: 1200, height: 1200, href: '/keep-a-notebook/', alt: 'A gray notebook on top of a black one'})
       ]
     }
   ];
@@ -378,7 +378,7 @@ function notebookEssay({notebook, stack, stapled}) {
   return [
     p('I own eleven beautiful notebooks. Nine of them have writing on the first page only, in my best hand, followed by nothing. They were too good to use badly, and using something badly is how anybody starts.'),
     p('Last spring I bought the cheapest notebook in the shop, a gray thing with a ', link('stapled spine', 'https://example.com/stapled-spine'), ', and wrote “this one doesn’t count” on the cover. I filled it in seven weeks.'),
-    image({src: notebook, width: 2000, height: 1250, cardWidth: 'wide', alt: 'An open notebook with crossed-out writing and a sketch, and a pencil beside it', caption: 'Page thirty-one: two false starts and a drawing of a wheel.'}),
+    image({src: notebook, width: 2000, height: 1250, cardWidth: 'wide', alt: 'An open notebook full of handwriting, with a fountain pen lying across it', caption: 'Page thirty-one: a list, two false starts, and the wrong pen for the paper.'}),
     h2('Permission is a material'),
     p('Paper decides what you’ll put on it. Heavy cream paper asks for conclusions. Thin gray paper will take a shopping list, half an argument, a phone number and a drawing of the neighbor’s dog, all on the same page, and ', italic('the half argument is the part you came back for'), '.'),
     card('callout', {calloutEmoji: '✏️', backgroundColor: 'grey', calloutText: 'If you want to try this, write something wrong on page one. A misspelled word will do. The notebook is now safe to use.'}),
@@ -390,8 +390,8 @@ function notebookEssay({notebook, stack, stapled}) {
     p('Mostly lists. Then, somewhere in the second week, a sentence that wasn’t a list, and the next day another one under it. I didn’t notice the essay starting. I noticed that the shopping was getting shorter.'),
     p('People ask whether an app would do. It might. But an app opens on the newest thing, and a notebook falls open wherever it was left, which is how I keep meeting ideas I’d already given up on.'),
     h2('What happened to the beautiful ones'),
-    p('I gave seven away. The people who took them have, as far as I know, written on the first page.'),
-    image({src: stack, width: 1800, height: 1200, alt: 'Four notebooks in a stack, held by an elastic band', caption: 'The four I kept, for reasons I can’t defend.'}),
+    p('I gave eight away. The people who took them have, as far as I know, written on the first page.'),
+    image({src: stack, width: 1800, height: 1200, alt: 'Three notebooks in a stack, with ribbons to keep the place', caption: 'The three I kept, for reasons I can’t defend.'}),
     card('product', {
       productImageSrc: stapled, productImageWidth: 1200, productImageHeight: 1200,
       productTitle: 'Plain stapled notebook, A5',

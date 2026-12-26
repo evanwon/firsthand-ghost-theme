@@ -1,84 +1,75 @@
 # Firsthand
 
-A [Ghost](https://ghost.org/) theme for one person who writes. The homepage opens with your photo and an introduction in your own words, and every article opens with your name and photo. It has light and dark colors, links to the sections of an article, footnotes, and pictures that open full screen.
+Firsthand is a clean, minimal theme for [Ghost](https://github.com/TryGhost/Ghost) that is built for long-form writing. Its typography is set with the care of a well-made book, so even your longest articles are comfortable to read, on both mobile devices and desktop.
 
-<img src="tests/pictures/home-1440-light.png" width="640" alt="The homepage of a fictional writer on a desktop: her portrait, a sentence about what she writes, an email form, and her posts"> <img src="tests/pictures/home-390-dark.png" width="185" alt="The same homepage on a phone, in dark colors">
+![An article in Firsthand on a phone and on a desktop](docs/images/article.png)
 
-## Installing the theme
+**Live site: https://evanw.com**
 
-Firsthand needs Ghost 6.85 or later. On Ghost(Pro), the [Starter plan](https://ghost.org/pricing/) can't use uploaded themes; the other plans can.
+## Features
 
-1. On this repository's page on GitHub, choose **Code**, then **Download ZIP**, and unpack the file.
-2. Find the folder `theme` in it and rename it to `firsthand`.
-3. Compress that folder to a file called `firsthand.zip`. On Windows 11, right-click it and choose **Compress to**, then **ZIP File**; on Windows 10, **Send to**, then **Compressed (zipped) folder**. On a Mac, right-click it and choose **Compress “firsthand”**.
-4. In Ghost Admin, go to **Settings → Theme → Change theme → Upload theme**, choose `firsthand.zip`, then **Activate theme**.
+- **Thoughtful typography.** Articles are set in Literata, which was made for reading books on screens, with headings in Schibsted Grotesk. Text size, line height and spacing are tuned separately for phones and desktops.
+- **Photos that take up the page.** Wide photos run off the edge of the window on a desktop. Tapping any photo opens it full screen, and swiping moves through a gallery.
+- **A table of contents without any setup.** Longer articles get one automatically from their headings. It sits beside the text on a desktop and folds away under the title on a phone.
+- **Readers can share the exact part they liked.** Tapping a heading on a phone opens the share menu with a link to that section, and clicking it on a computer copies the link. Whoever opens the link lands on that section, with its heading highlighted.
+- **Your accent color works in light and dark.** Firsthand adjusts its brightness for each, so buttons and links stay readable whichever color you choose. Readers can match their device or pick light or dark themselves.
+- **Tested every week with the newest Ghost.** Automated tests open every kind of page on a real Ghost site, at phone and desktop sizes, to catch problems that a Ghost update could cause.
+- **Footnotes that keep your reader's place.** Tapping a number leads to the note, and **Back** returns to the sentence they were reading.
 
-To update the theme, upload a newer `firsthand.zip` and let Ghost overwrite the one it has. Your settings stay.
+![An article with a table of contents, in dark mode, on a phone and on a desktop](docs/images/contents.png)
 
-Don't change the name `firsthand`. Ghost names a theme after its zip file and stores the theme's settings under that name, so under another name they start out empty. Check the file's name before you upload it: with an older `firsthand.zip` in the same folder, your computer may call the new file `firsthand (2).zip`, which Ghost installs as a separate theme.
+## Installation
 
-## Writing your introduction
+Firsthand requires Ghost 6.85 or later.
 
-The introduction at the top of the homepage has a photo, a headline and a sentence or two.
+1. [Download this theme](https://github.com/evanwon/firsthand-ghost-theme/archive/main.zip)
+2. In Ghost Admin, go to **Settings → Theme → Change theme → Upload theme**, upload the zip file, and activate the theme
 
-1. Go to **Settings → Design & branding → Customize**.
-2. On the **Brand** tab, upload your photo as **Publication cover**. The theme shows it upright on wide screens and square on phones, so choose one with room around your face.
-3. On the **Theme** tab, write your name or a short greeting in **Intro headline**. The headline is large, so a few words look best.
-4. Write a sentence or two about yourself in **Intro text**, and save. A link in it is written in HTML with its full address: `I write <a href="https://example.com/tag/essays/">essays</a>.`
+To update, download the theme again and upload it under the same file name. Ghost replaces the old version and keeps your settings.
 
-If a box is empty, the homepage shows your site's title or description instead. Without a publication cover, it shows no photo.
+Ghost's guide to [installing a theme](https://ghost.org/help/installing-a-theme/) has more details.
 
-## Settings
+## Customization
 
-All seven are in Ghost Admin under **Settings → Design & branding → Customize → Theme**.
+Everything is in Ghost Admin under **Settings → Design & branding → Customize**.
 
-| Setting | What it does |
+### Your introduction
+
+The homepage opens with a photo, a headline and a sentence or two about you.
+
+![The homepage on a phone and on a desktop](docs/images/homepage.png)
+
+1. On the **Brand** tab, upload a photo of yourself as the **Publication cover**. It is cropped to a portrait on wide screens and to a square on phones, so leave some room around your face.
+2. On the **Theme** tab, write your name or a short greeting in **Intro headline**, and a sentence or two about yourself in **Intro text**.
+
+Until you fill these in, the homepage shows your site's title and description. The photo on your articles is your profile photo, under **Settings → Staff**.
+
+### Theme settings
+
+| Setting | Description |
 |---|---|
-| Color scheme | **Match device** follows each reader's device and lets readers choose light or dark themselves. **Light** and **Dark** show everybody the same. |
-| Dark logo | A logo for dark pages. Without one, they show your normal logo. |
-| Subscribe heading | The heading above the email form at the bottom of the page. If it is empty, the heading is “New posts by email”. |
-| Intro headline | The large words at the top of the homepage. If it is empty, they are your site's title. |
-| Intro text | The words under the headline. If it is empty, they are your site's description. |
-| Show featured posts | Lists up to four posts that you marked with **Feature this post** above the others. |
-| Show contents | Lists the sections of an article beside it, or under its title on a phone. Only articles with three or more second-level headings (**Heading 2** in the editor) have the list. |
+| Color scheme | Match each reader's device, or always show the site in light or dark |
+| Dark logo | A version of your logo for dark backgrounds |
+| Subscribe heading | The heading above the email form at the bottom of every page |
+| Intro headline | The large heading at the top of the homepage |
+| Intro text | The text under the headline. Links are written in HTML: `<a href="https://example.com/about/">About me</a>` |
+| Show featured posts | List up to four featured posts at the top of the homepage |
+| Show contents | Show a table of contents in articles with three or more second-level headings |
 
-The accent color, logo, publication cover and fonts are on the **Brand** tab. The heading font you choose there is used for your site's name, headings and titles, and the body font for everything else.
+Your accent color, logo and fonts are on the **Brand** tab, as in any Ghost theme. See Ghost's guide to [design settings](https://ghost.org/help/design-settings/).
 
-## Writing articles
+### Footnotes
 
-**Your photo.** Each article opens with its author's profile photo, which you add under **Settings → Staff**.
+Write footnotes in a Markdown card, as Ghost's [Markdown guide](https://ghost.org/help/using-markdown) shows.
 
-**Summary.** What you write in **Excerpt** in a post's settings shows under its title, and in lists of posts.
+### Syntax highlighting
 
-**Links to sections.** Clicking a heading copies a link to that section. On a phone, tapping it opens the share menu. Ghost makes the link from the words of the heading, so rewording a heading breaks the links that people already have.
+You can color code blocks that have a language set with [Prism](https://prismjs.com/). These colors work in both light and dark.
 
-**Footnotes.** Ghost has footnotes only in its Markdown card. Type `/markdown` on an empty line, press Enter, and paste this example into the card:
+<details>
+<summary>Show the code to add</summary>
 
-```markdown
-The shop closed in 1994.[^1] Nobody told the regulars.[^2]
-
-[^1]: The sign stayed up until 1999.
-[^2]: Two of them still meet outside on Fridays.
-```
-
-Only the passage with footnotes has to be in the card; the rest of the article can stay in the normal editor. The notes appear at the end of the card. If an article has several such cards, the numbers start at 1 again in each, and every number still leads to its own note.
-
-**Pictures.** Clicking a picture in an image or gallery card opens it full screen. A picture that you made a link opens the link.
-
-If you have a script of your own that enlarges pictures, both open at once. Remove yours, or add this under **Settings → Code injection → Site footer** so that the theme leaves clicks on pictures to your script:
-
-```html
-<script>
-document.addEventListener('click', event => {
-  const picture = event.target.matches('.kg-image-card img, .kg-gallery-card img');
-  if (picture && !event.target.closest('a')) event.preventDefault();
-});
-</script>
-```
-
-**Sound and film.** On phones, audio and video cards have a play and pause button but no slider to skip ahead, as in Ghost's own themes.
-
-**Code.** Blocks of code have a Copy button. The code is in one color, and you can add a highlighter with Ghost's code injection. This example uses [Prism](https://prismjs.com/), which your readers' browsers load from jsDelivr, a public file server. It colors code blocks that have a language set in the editor. Under **Settings → Code injection**, add this to **Site header**:
+In **Settings → Code injection**, add this to **Site header**:
 
 ```html
 <style>
@@ -89,52 +80,41 @@ document.addEventListener('click', event => {
 </style>
 ```
 
-And this to **Site footer**:
+Add this to **Site footer**:
 
 ```html
 <script src="https://cdn.jsdelivr.net/npm/prismjs@1.30.0/components/prism-core.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/prismjs@1.30.0/plugins/autoloader/prism-autoloader.min.js"></script>
 ```
 
-**Without scripts.** The theme's scripts are files at your site's address and a few lines in the pages themselves. If your site has a content security policy, its `script-src` needs `'self'` and `'unsafe-inline'` for these, beside what Ghost itself needs. Where a policy or a very old browser stops the scripts, articles stay readable, without section links, the contents list, full-screen pictures or Copy buttons.
+</details>
 
-## Subscribing
+### Languages
 
-Readers who aren't signed in see an email form on the homepage and at the bottom of each page. On an article for members, Ghost's own message with a subscribe button takes its place. The forms follow **Settings → Access**: if only paying members can subscribe, a button opens your plans instead, and if nobody can, there is no form.
+Firsthand uses Ghost's [shared theme translations](https://github.com/TryGhost/Themes/tree/main/packages/theme-translations). Choose your language in **Settings → Publication language**. Text that hasn't been translated yet appears in English.
 
-Ghost's floating subscribe button repeats these forms and covers part of the text on a phone. To turn it off, go to **Settings → Signup portal → Customize → Look & feel** and switch off **Show portal button**.
+## Development
 
-## Languages
-
-Choose your site's language under **Settings → Publication language**. Firsthand comes with Ghost's own translations for Chinese (simplified and traditional), Dutch, French, German, Irish, Italian, Portuguese (Brazil), Scottish Gaelic, Swedish, Swiss German, Turkish, Ukrainian and Vietnamese. For Irish, choose **Other...** and enter `ga`. Words that Ghost hasn't translated, and every other language, appear in English.
-
-You can improve these translations for all of Ghost's themes in [Ghost's shared translations](https://github.com/TryGhost/Themes/tree/main/packages/theme-translations).
-
-To translate the remaining words on your own site:
-
-1. Go to **Settings → Theme → Change theme → Installed**, open the menu beside Firsthand, and choose **Edit code**.
-2. Open the folder `locales`. `en.json` has all the words, and the other files are named after their languages, such as `de.json` for German.
-3. Copy the lines that your language lacks from `en.json` into its file, and translate the part after the colon. Every line but the last ends with a comma, and words in braces, such as `{number}`, stay as they are. If you translate all of them, change `"en": "en"` to your language's code, as in `"en": "de"`.
-4. Choose **Save**, then **Replace theme**.
-
-If your language has no file, add one named after its code, such as `locales/pl.json` for Polish. Keep a copy of your file: updating the theme replaces it.
-
-## Working on the theme's code
-
-`theme/` is everything Ghost receives: templates, CSS and JavaScript as they are written, with no build step. The rest of the repository tests it. You need [Node](https://nodejs.org/) 24.2 or later and [Docker](https://www.docker.com/).
+The theme is in `theme/`. Its templates, CSS and JavaScript are served as written, so there is no build step. You'll need [Node](https://nodejs.org/) 24.2 or later and [Docker](https://www.docker.com/) to run it on a local Ghost.
 
 ```bash
-npm ci              # install the test tools
-npm run site        # keep a Ghost with the theme and a demo writer at http://localhost:2368
-npm test            # run every test against real Ghosts
-npm run lint:theme  # run Ghost's theme validator
-npm run locales     # copy Ghost's shared translations into the theme
+# Install the development tools
+npm ci
+
+# Run Ghost with the theme and demo content at http://localhost:2368
+npm run site
+
+# Run the tests
+npm test
+
+# Check the theme with Ghost's validator
+npm run lint:theme
 ```
 
-[CLAUDE.md](CLAUDE.md) describes the commands and the tests in full, and [docs/design.md](docs/design.md) describes what the theme does and why.
+Changes to templates and CSS show when you reload the page. [CLAUDE.md](CLAUDE.md) covers the tools and tests in detail, and [docs/design.md](docs/design.md) explains the design. If you're new to Ghost themes, start with Ghost's [theme documentation](https://docs.ghost.org/themes).
 
-Changes are welcome as pull requests. GitHub runs every test on them, and a change that is meant to look different needs new pictures, from `npm run pictures`.
+Issues and pull requests are welcome.
 
-## License
+## Copyright & License
 
-Firsthand is released under the [MIT license](LICENSE), by Evan Wondrasek. The fonts have their own licenses, in `theme/assets/fonts/`, and so do Ghost's translations, in `theme/locales/`.
+Copyright (c) 2026 Evan Wondrasek - Released under the [MIT license](LICENSE). The fonts and Ghost's translations have their own licenses, included in `theme/assets/fonts/` and `theme/locales/`.
