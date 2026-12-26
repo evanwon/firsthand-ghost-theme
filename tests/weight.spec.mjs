@@ -98,6 +98,8 @@ for (const {name, site, path} of PAGES) {
         await page.setViewportSize({width, height: 900});
         await page.goto(sites[site].url + path, {waitUntil: 'load'});
         await page.evaluate(() => document.fonts.ready);
+        // Until the page is drawn in them. If it scrolls before that, a line more or less above the window counts as if all of it moved.
+        await page.evaluate(() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done))));
         await toTheEnd(page);
         expect.soft(await page.evaluate(() => window.shift), `${device}, ${width}px`).toBeLessThan(most);
       }
