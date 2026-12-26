@@ -16,7 +16,7 @@ const GHOST_IMAGE = process.env.GHOST_IMAGE || 'ghost:6.85.0-bookworm';
 const CACHE = join(root, 'node_modules/.cache');
 
 export const SITES = {
-  // Marit Osei, a fictional writer with some of everything.
+  // Evan Firsthand, a fictional writer with some of everything.
   writer: {port: 2368},
   // Ghost as it is after setup.
   new: {port: 2369},

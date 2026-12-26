@@ -16,7 +16,7 @@ const PAGES = {
   'cards': ['writer', '/cards/'],
   'page': ['writer', '/about/'],
   'topic': ['writer', '/tag/reading/'],
-  'author': ['writer', '/author/marit/'],
+  'author': ['writer', '/author/evan/'],
   'not-found': ['writer', '/no-such-page/'],
   'difficult-home': ['difficult', '/'],
   'difficult-article': ['difficult', '/patience/']

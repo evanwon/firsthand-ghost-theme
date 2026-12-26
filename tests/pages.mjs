@@ -19,7 +19,7 @@ export const PAGES = [
     'page': '/about/',
     'topic': '/tag/writing/',
     'topic with an image': '/tag/reading/',
-    'author': '/author/marit/',
+    'author': '/author/evan/',
     'not found': '/no-such-page/'
   }),
   ...on('new', {
@@ -27,7 +27,7 @@ export const PAGES = [
     'article': '/coming-soon/',
     'page': '/about/',
     'topic': '/tag/news/',
-    'author': '/author/marit/',
+    'author': '/author/evan/',
     'not found': '/no-such-page/'
   }),
   ...on('difficult', {

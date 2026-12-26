@@ -179,16 +179,16 @@ test.describe('an author', () => {
   test('has a photo, name, bio, location, website and accounts, then the posts', async ({page}) => {
     for (const [size, line] of SIZES) {
       await page.setViewportSize(size);
-      await page.goto('/author/marit/');
+      await page.goto('/author/evan/');
       const intro = page.locator('.intro');
-      expect(await lines(intro)).toEqual(['Marit Osei', 'Marit writes essays about work, home, and paying closer attention to both.', 'Bergen, Norway', 'Website', 'Bluesky', 'Mastodon']);
+      expect(await lines(intro)).toEqual(['Evan Firsthand', 'Evan writes about books, everyday things, and paying closer attention to both.', 'California', 'Website', 'Bluesky', 'Mastodon']);
       const links = intro.getByRole('link');
       expect(await links.evaluateAll(all => all.map(link => link.href))).toEqual([
-        'https://maritosei.example/', 'https://bsky.app/profile/maritosei.example.com', 'https://example.social/@marit'
+        'https://evanfirsthand.example/', 'https://bsky.app/profile/evanfirsthand.example.com', 'https://example.social/@evan'
       ]);
       for (const link of await links.all()) expect((await box(link)).height).toBeGreaterThanOrEqual(44);
       const [photo, name] = [await box(intro.locator('img')), await box(headline(page))];
-      await expect(intro.locator('img')).toHaveAttribute('alt', 'Marit Osei');
+      await expect(intro.locator('img')).toHaveAttribute('alt', 'Evan Firsthand');
       expect(Math.round(name.left)).toBe(line);
       if (size === PHONE) expect([photo.left, photo.right, photo.bottom < name.top]).toEqual([0, 390, true]);
       else {
@@ -225,15 +225,15 @@ test.describe('an author', () => {
   }));
 
   test('has older posts on a second page, without the introduction', async ({page}) => {
-    await page.goto('/author/marit/');
+    await page.goto('/author/evan/');
     await page.getByRole('link', {name: 'Older posts'}).click();
-    await expect(page).toHaveURL(/\/author\/marit\/page\/2\/$/);
-    expect((await lines(main(page))).slice(0, 2)).toEqual(['Marit Osei', 'Older posts']);
-    await expect(headline(page)).toHaveText('Marit Osei');
+    await expect(page).toHaveURL(/\/author\/evan\/page\/2\/$/);
+    expect((await lines(main(page))).slice(0, 2)).toEqual(['Evan Firsthand', 'Older posts']);
+    await expect(headline(page)).toHaveText('Evan Firsthand');
     await expect(main(page).locator('img, .facts, .intro')).toHaveCount(0);
     await expect(page.locator('.row')).toHaveCount(6);
     await page.getByRole('link', {name: 'Newer posts'}).click();
-    await expect(page).toHaveURL(/\/author\/marit\/$/);
+    await expect(page).toHaveURL(/\/author\/evan\/$/);
   });
 });
 
@@ -242,7 +242,7 @@ test('an address that doesn’t exist says so, with a search button and the five
     await page.setViewportSize(size);
     expect((await page.goto('/no/such/page/')).status()).toBe(404);
     await expect(headline(page)).toHaveText('This page doesn’t exist');
-    await expect(page).toHaveTitle('This page doesn’t exist - Marit Osei');
+    await expect(page).toHaveTitle('This page doesn’t exist - Evan Firsthand');
     await expect(page.getByRole('heading', {name: 'Recent posts'})).toBeVisible();
     await expect(main(page).locator('.row h3')).toHaveText([/^Keep a notebook/, /^What the ferry/, 'Soup', /^Notes on moving/, 'How I plan a week']);
     await expect(page.locator('.row .meta').first()).toContainText('Writing');

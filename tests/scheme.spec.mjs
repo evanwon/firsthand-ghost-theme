@@ -136,7 +136,7 @@ test('the dark logo shows whenever the page is dark', async ({page}) => {
   const shows = async (shown, hidden) => {
     await expect(shown).toBeVisible();
     await expect(hidden).toBeHidden();
-    await expect(page.getByRole('banner').getByRole('link', {name: 'Marit Osei'})).toBeVisible();
+    await expect(page.getByRole('banner').getByRole('link', {name: 'Evan Firsthand'})).toBeVisible();
   };
   await shows(normal, dark);
   await page.emulateMedia({colorScheme: 'dark'});

@@ -37,8 +37,9 @@ export default async function seed(admin) {
   await admin.tag({name: TOPIC, slug: 'bread', description: 'Wenige Rezepte und viele Geschichten, die meisten über Brot, das verbrannt ist.'});
   await admin.page({slug: 'about', title: 'Über die Autorin', status: 'published', lexical: lexical([p(BIO), h2('Schreiben'), p('Schreibt an hello@elisabeth.example, und ich antworte.')])});
 
-  const names = ['cover', 'notebook', 'stack', 'shelf', 'stapled', 'harbor', 'stamp', 'portrait'];
-  const pictures = Object.fromEntries(await Promise.all(names.map(async name => [name, await admin.image(picture(name))])));
+  const names = ['cover', 'notebook', 'stack', 'shelf', 'stapled', 'harbor', 'stamp', 'guest'];
+  const {guest: portrait, ...rest} = Object.fromEntries(await Promise.all(names.map(async name => [name, await admin.image(picture(name))])));
+  const pictures = {...rest, portrait};
   const posts = [
     ['patience', 'Warum Brot auf niemanden wartet, was ich von einem alten Ofen in einem Haus gelernt habe, das uns nicht mehr gehört, und wie das Warten selbst zur ganzen Arbeit wurde', {
       custom_excerpt: 'Ein langer Aufsatz über einen kleinen Ofen, über Sauerteig und über die Geduld, von der ich nicht wusste, dass ich sie habe.',

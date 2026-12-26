@@ -80,10 +80,10 @@ test('two authors show two photos and names, and both bios', async ({page}) => {
   for (const size of [PHONE, DESKTOP]) {
     await page.setViewportSize(size);
     await page.goto('/finishing-bad-books/');
-    await expect(page.locator('.writer a.by')).toHaveText(['Marit Osei', 'Ines Halloran']);
+    await expect(page.locator('.writer a.by')).toHaveText(['Evan Firsthand', 'Ines Halloran']);
     await expect(page.locator('.writer img')).toHaveCount(2);
     await expect(page.locator('.writer time')).toHaveCount(1);
-    await expect(page.locator('.author h2')).toHaveText(['Marit Osei', 'Ines Halloran']);
+    await expect(page.locator('.author h2')).toHaveText(['Evan Firsthand', 'Ines Halloran']);
     await expect(page.locator('.author p')).toHaveCount(2);
     for (const row of await page.locator('.writer .by').all()) {
       const [photo, name] = [await box(row.locator('img')), await box(row.locator('span'))];
@@ -112,7 +112,7 @@ test('an article without extras leaves nothing behind', async ({page}) => withAr
   await page.goto(path);
   // The title, the author's name, the date, Share, the text, the author's bio and the comments' heading.
   expect((await page.getByRole('main').innerText()).split('\n').filter(line => line.trim())).toEqual([
-    'Soup.', 'Jonas Field', '1 Jan 2020', 'Share', WORDS, 'Jonas Field', 'Jonas keeps the horse on Marit’s path.', 'Comments'
+    'Soup.', 'Jonas Field', '1 Jan 2020', 'Share', WORDS, 'Jonas Field', 'Jonas keeps the horse on Evan’s path.', 'Comments'
   ]);
   for (const part of ['.opening .summary', '.feature', '.tags', '.writer img']) await expect(page.locator(part), part).toHaveCount(0);
   await expect(page.locator('.nearby')).toBeHidden();
@@ -204,7 +204,7 @@ test('nothing in the margin overlaps, however short the opening is', async ({pag
   // A very low picture, so that its caption would be level with the author.
   const low = cardWidth => image({src, width: 2400, height: 200, cardWidth, caption, alt: ''});
   for (const cardWidth of ['regular', 'wide', 'full']) {
-    await withArticle({title: 'Soup', authors: await authors('marit', 'ines', 'jonas'), lexical: lexical([low(cardWidth), p(WORDS), low(cardWidth), p(WORDS)])}, async path => {
+    await withArticle({title: 'Soup', authors: await authors('evan', 'ines', 'jonas'), lexical: lexical([low(cardWidth), p(WORDS), low(cardWidth), p(WORDS)])}, async path => {
       await page.goto(path);
       for (const size of [PHONE, {width: 800, height: 900}, DESKTOP, {width: 2200, height: 1200}]) {
         await page.setViewportSize(size);
@@ -334,7 +334,7 @@ test.describe(() => {
     await expect(page).toHaveURL(/\/ferry-timetable\/$/);
     await expect(page.locator('.nearby a')).toHaveText([/Next post\s*Keep a notebook/, /Previous post\s*Soup/]);
     await page.goto('/cards/');
-    await expect(page.locator('.nearby a')).toHaveText([/Next post\s*Nine pictures/]);
+    await expect(page.locator('.nearby a')).toHaveText([/Next post\s*A second reading/]);
   });
 });
 

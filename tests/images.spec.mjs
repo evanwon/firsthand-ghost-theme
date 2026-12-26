@@ -30,7 +30,7 @@ const shown = page => viewer(page).locator('img').evaluateAll(all => all.find(im
   const {left, right} = image.getBoundingClientRect();
   return Math.abs((left + right) / 2 - document.documentElement.clientWidth / 2) < 2;
 })?.alt.split(/[ ,]/).slice(0, 2).join(' '));
-const MORNINGS = ['An open', 'The pantry', 'A gray', 'A small', 'Four notebooks'];
+const MORNINGS = ['An open', 'The pantry', 'A gray', 'A small', 'Three notebooks'];
 
 async function open(page, index, path = '/images/') {
   if (path) await page.goto(path);
@@ -45,17 +45,17 @@ test('opens with its caption, whose links work', async ({page}) => {
   for (const size of [PHONE, DESKTOP]) {
     await page.setViewportSize(size);
     await open(page, WIDE);
-    await expect(viewer(page).getByRole('img', {name: 'A row of painted houses'})).toBeInViewport({ratio: 1});
-    await expect(viewer(page)).toContainText('The harbor on Tuesday.');
+    await expect(viewer(page).getByRole('img', {name: 'Wooden shelves of books'})).toBeInViewport({ratio: 1});
+    await expect(viewer(page)).toContainText('The shelf by my desk.');
     expect(await box(viewer(page))).toMatchObject({left: 0, top: 0, ...size});
     // For screen readers, which otherwise hear only "Image". One picture needs no steps.
-    await expect(viewer(page).getByRole('status')).toHaveText('A row of painted houses along a harbor, and one fishing boat');
+    await expect(viewer(page).getByRole('status')).toHaveText('Wooden shelves of books, with pots of pencils and a plant between them');
     await expect(viewer(page).getByRole('button')).toHaveText(['Close']);
     await button(viewer(page), 'Close').click();
 
     await open(page, SMALL, null);
     await expect(viewer(page)).toContainText('Actual size');
-    await expect(viewer(page)).not.toContainText('Tuesday');
+    await expect(viewer(page)).not.toContainText('The shelf by my desk');
     await expect(viewer(page).locator('img')).toHaveCount(1);
     await button(viewer(page), 'Close').click();
 
@@ -106,7 +106,7 @@ test('works by keyboard, and each button says which image it opens', async ({pag
   for (const key of ['Enter', 'Space']) {
     await openers.nth(TALL).focus();
     await page.keyboard.press(key);
-    await expect(viewer(page).getByRole('img', {name: 'Three wooden shelves'})).toBeVisible();
+    await expect(viewer(page).getByRole('img', {name: 'Pantry shelves'})).toBeVisible();
     await page.keyboard.press('Tab');
     await expect(viewer(page).getByRole('link', {name: 'the labels'})).toBeFocused();
     await page.keyboard.press('Tab');
@@ -139,7 +139,7 @@ test('arrow keys and buttons move through a gallery and stop at its ends', async
   await page.setViewportSize(DESKTOP);
   await open(page, GALLERY + 1);
   const [previous, next, status] = [button(viewer(page), 'Previous'), button(viewer(page), 'Next'), viewer(page).getByRole('status')];
-  await expect(viewer(page)).toContainText('Monday to Friday.');
+  await expect(viewer(page)).toContainText('The notes, the pantry');
   await expect.poll(() => shown(page)).toBe(MORNINGS[1]);
   await expect(status).toHaveText(/^2 of 5/);
   const go = async (move, index) => {
@@ -255,7 +255,7 @@ test('shows the largest version, after the one that is there already', async ({p
 
   let release;
   const held = new Promise(done => release = done);
-  await page.route('**/images/2*/**/harbor.jpg', async route => {
+  await page.route('**/images/2*/**/bookshelf.jpg', async route => {
     await held;
     await route.continue();
   });
@@ -265,7 +265,7 @@ test('shows the largest version, after the one that is there already', async ({p
   await expect(picture).toHaveJSProperty('naturalWidth', 600);
   const before = await box(picture);
   release();
-  await expect(picture).toHaveAttribute('src', /images\/\d{4}\/\d\d\/harbor\.jpg$/);
+  await expect(picture).toHaveAttribute('src', /images\/\d{4}\/\d\d\/bookshelf\.jpg$/);
   await expect(picture).toHaveJSProperty('naturalWidth', 1980);
   // As large as it was from the start.
   expect(await box(picture)).toEqual(before);
@@ -273,8 +273,8 @@ test('shows the largest version, after the one that is there already', async ({p
 
 test('keeps the picture that is there when the largest version doesn’t arrive', async ({page}) => {
   await page.setViewportSize(PHONE);
-  const failed = page.waitForEvent('requestfailed', request => /harbor/.test(request.url()));
-  await page.route('**/images/2*/**/harbor.jpg', route => route.abort());
+  const failed = page.waitForEvent('requestfailed', request => /bookshelf/.test(request.url()));
+  await page.route('**/images/2*/**/bookshelf.jpg', route => route.abort());
   await open(page, WIDE);
   await failed;
   await page.waitForTimeout(100);
@@ -348,7 +348,7 @@ test('a drawing without a size of its own is as large as other images, and fills
 
 test('a very long caption leaves room for its picture', async ({page}) => {
   const {posts: [{html}]} = await (await owner()).request('GET', 'posts/slug/images/?formats=html');
-  const src = html.match(/[^"]+\/harbor\.jpg/)[0];
+  const src = html.match(/[^"]+\/bookshelf\.jpg/)[0];
   const caption = 'The harbor on Tuesday, when every window that was lit belonged to somebody I owe a letter. '.repeat(20) + '<a href="/about/">About</a>';
   await withArticle({lexical: lexical([image({src, width: 2400, height: 800, alt: '', caption}), ...LONG])}, async path => {
     for (const size of SIZES) {
@@ -515,7 +515,7 @@ test('works on an ordinary page, and other pages don’t load it', async ({page}
   } finally {
     await admin.request('DELETE', `pages/${id}/`);
   }
-  for (const path of ['/', '/tag/writing/', '/author/marit/']) {
+  for (const path of ['/', '/tag/writing/', '/author/evan/']) {
     await page.goto(path);
     await expect(page.locator('script[src*="images.js"], .viewer')).toHaveCount(0);
   }
