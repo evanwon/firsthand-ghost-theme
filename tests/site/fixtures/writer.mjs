@@ -311,7 +311,7 @@ function posts({notebook, stack, shelf, stapled, cover, bookshelf, stamp, evan, 
       // Pictures of every shape: a very wide one, a tall one, one smaller than a phone's screen, one with a link in its
       // caption, one that is itself a link, and a gallery of five.
       slug: 'images',
-      title: 'The second reading',
+      title: 'A second reading',
       custom_excerpt: 'A good book doesn’t change between readings, so whatever feels different is you.',
       date: '2026-05-28',
       tags: ['Life'],

@@ -334,7 +334,7 @@ test.describe(() => {
     await expect(page).toHaveURL(/\/ferry-timetable\/$/);
     await expect(page.locator('.nearby a')).toHaveText([/Next post\s*Keep a notebook/, /Previous post\s*Soup/]);
     await page.goto('/cards/');
-    await expect(page.locator('.nearby a')).toHaveText([/Next post\s*The second reading/]);
+    await expect(page.locator('.nearby a')).toHaveText([/Next post\s*A second reading/]);
   });
 });
 
