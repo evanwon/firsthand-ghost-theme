@@ -52,7 +52,7 @@ test('on a desktop the author is in the margin, beside the title', async ({page}
   expect(round([photo.left, name.left, date.left, share.left])).toEqual([EDGE, EDGE, EDGE, EDGE]);
   expect(round([photo.width, photo.height])).toEqual([120, 120]);
   expect(photo.bottom < name.top && name.bottom <= date.top + 1 && date.bottom <= share.top + 1).toBe(true);
-  for (const part of ['h1', '.opening .summary', '.gh-content > p', '.tags a', '.signed img', '.nearby > h2', '.nearby h3 a', '.comments h2']) {
+  for (const part of ['h1', '.opening .summary', '.gh-content > p', '.signed img', '.nearby > h2', '.nearby h3 a', '.comments h2']) {
     expect(Math.round((await box(page.locator(part).first())).left), part).toBe(LINE);
   }
   const title = await box(page.locator('h1'));
@@ -83,6 +83,7 @@ test('two authors show two photos and names, and both bios', async ({page}) => {
     await expect(page.locator('.writer a.by')).toHaveText(['Evan Firsthand', 'Ines Halloran']);
     await expect(page.locator('.writer img')).toHaveCount(2);
     await expect(page.locator('.writer time')).toHaveCount(1);
+    expect(Math.abs((await box(page.locator('.tags'))).top - (await box(page.locator('.writer time'))).bottom)).toBeLessThan(3);
     await expect(page.locator('.author h2')).toHaveText(['Evan Firsthand', 'Ines Halloran']);
     await expect(page.locator('.author p')).toHaveCount(2);
     // The form belongs to neither of them, so it has its heading.
@@ -96,13 +97,20 @@ test('two authors show two photos and names, and both bios', async ({page}) => {
   }
 });
 
-test('no reading time, and the public topics once, after the article', async ({page}) => {
+test('no reading time, and the public topics once, under the date', async ({page}) => {
   await page.goto('/keep-a-notebook/');
   await expect(page.locator('body')).not.toContainText(/\bmin(ute)?s? read/i);
   await expect(page.locator('.writer time')).toHaveAttribute('datetime', '2026-12-14');
   await expect(page.getByRole('main').locator('a[href*="/tag/"]')).toHaveText(['Writing', 'Habits', 'Paper']);
-  const [text, tags] = [await box(page.locator('.gh-content')), await box(page.locator('.tags'))];
-  expect(tags.top).toBeGreaterThan(text.bottom);
+  for (const size of [PHONE, DESKTOP]) {
+    await page.setViewportSize(size);
+    const [photo, name, date, topics, share] = await Promise.all(['img', 'a span', 'time', '.tags', '.share'].map(part => box(page.locator(`.writer ${part}`).first())));
+    expect([date.left, topics.left]).toEqual([name.left, name.left]);
+    expect(topics.top).toBeCloseTo(date.bottom, 0);
+    // On a phone they are beside the photo, so the opening is as tall as without them.
+    if (size === PHONE) expect(topics.bottom).toBeLessThanOrEqual(photo.bottom);
+    else expect(share.top).toBeGreaterThanOrEqual(topics.bottom);
+  }
   await withArticle({tags: ['#import', 'Life'].map(name => ({name})), lexical: lexical([p(WORDS)])}, async path => {
     await page.goto(path);
     await expect(page.locator('.tags a')).toHaveText(['Life']);
@@ -272,6 +280,8 @@ test('a topic of two lines keeps a finger’s distance from the next', async ({p
   }));
   expect(lines).toHaveLength(3);
   expect(lines[2] - lines[1]).toBeGreaterThanOrEqual(43.5);
+  // And the name is still at the top.
+  expect((await box(page.locator('.writer a span'))).top).toBeCloseTo((await box(page.locator('.writer'))).top, 0);
 }));
 
 test('the author’s name after the article is easy to tap', async ({page}) => {

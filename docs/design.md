@@ -126,10 +126,10 @@ Until the owner fills them in, the introduction uses the site's title and descri
 
 - Title and summary (only when the owner wrote a custom excerpt).
 - The author's Ghost profile photo, always shown. On phones it sits below the summary: 80px square, lined up with the text, with the author's name, then the date beside it, and Share at the right in the accent color. On phones narrower than 360px the photo is 64px. On desktop the same things stack at the top of the margin, beside the title.
+- All public tags, on a line under the date, as in a list of posts. They are in the text color, because they are links. After the article, a word on its own looked like something left behind. The comment count is only with the comments, so the only thing at the top that is repeated further down is the author.
 - Without a profile photo, the name and details line up with the text on their own. A post with several authors shows each one's photo and name.
 - The feature image with its caption. The image keeps its own shape, never cropped. It runs edge to edge on phones, however tall that makes it. On desktop it runs from the line off the right edge, like a wide image, and is no taller than the window.
 - The article.
-- All public tags, in the text color, because they are links. They appear only here, and the comment count only with the comments, so the only thing at the top that is repeated further down is the author.
 - The author's photo, name and bio with the subscribe form, as one block. Someone who has just finished reading is the likeliest to subscribe, and the bio is the reason to, so the form has no heading of its own unless the owner wrote one. Without a bio, the form's heading takes its place beside the photo. Several authors have their names and bios, and then the form with its heading. Readers without access don't get the form, because Ghost's message has asked them already.
 - Two more posts under "Read next", as in a list: the newest with the same main tag, then the newest of the others. The next and previous posts by date would help only those who read a site in order.
 - Comments, when they are on. They come last because a long discussion would bury the posts, and because Ghost's own invitation to sign up is at the top of them.
