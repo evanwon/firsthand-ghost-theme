@@ -1,5 +1,5 @@
 import {expect} from '@playwright/test';
-import {copied, owner, test, withArticle, withClipboard} from './helpers.mjs';
+import {copied, owner, preview, test, withArticle, withClipboard} from './helpers.mjs';
 import {aside, card, code, h, h2, image, italic, lexical, link, p, quote} from './site/lexical.mjs';
 
 const PHONE = {width: 390, height: 844};
@@ -52,7 +52,7 @@ test('on a desktop the author is in the margin, beside the title', async ({page}
   expect(round([photo.left, name.left, date.left, share.left])).toEqual([EDGE, EDGE, EDGE, EDGE]);
   expect(round([photo.width, photo.height])).toEqual([120, 120]);
   expect(photo.bottom < name.top && name.bottom <= date.top + 1 && date.bottom <= share.top + 1).toBe(true);
-  for (const part of ['h1', '.opening .summary', '.gh-content > p', '.tags a', '.author h2', '.comments h2', '.nearby a']) {
+  for (const part of ['h1', '.opening .summary', '.gh-content > p', '.tags a', '.signed img', '.nearby > h2', '.nearby h3 a', '.comments h2']) {
     expect(Math.round((await box(page.locator(part).first())).left), part).toBe(LINE);
   }
   const title = await box(page.locator('h1'));
@@ -85,6 +85,9 @@ test('two authors show two photos and names, and both bios', async ({page}) => {
     await expect(page.locator('.writer time')).toHaveCount(1);
     await expect(page.locator('.author h2')).toHaveText(['Evan Firsthand', 'Ines Halloran']);
     await expect(page.locator('.author p')).toHaveCount(2);
+    // The form belongs to neither of them, so it has its heading.
+    await expect(page.locator('main > article > h2')).toHaveText('New posts by email');
+    await expect(page.locator('main > article > form')).toBeVisible();
     for (const row of await page.locator('.writer .by').all()) {
       const [photo, name] = [await box(row.locator('img')), await box(row.locator('span'))];
       expect(name.left).toBeGreaterThan(photo.right);
@@ -110,12 +113,13 @@ test('an article without extras leaves nothing behind', async ({page}) => withAr
   title: 'Soup.', authors: await authors('jonas'), tags: [{name: '#import'}], lexical: lexical([p(WORDS)])
 }, async path => {
   await page.goto(path);
-  // The title, the author's name, the date, Share, the text, the author's bio and the comments' heading.
-  expect((await page.getByRole('main').innerText()).split('\n').filter(line => line.trim())).toEqual([
-    'Soup.', 'Jonas Field', '1 Jan 2020', 'Share', WORDS, 'Jonas Field', 'Jonas keeps the horse on Evan’s path.', 'Comments'
+  // The title, the author's name, the date, Share, the text, the author's bio and the form.
+  expect((await page.locator('main > article').innerText()).split('\n').filter(line => line.trim())).toEqual([
+    'Soup.', 'Jonas Field', '1 Jan 2020', 'Share', WORDS, 'Jonas Field', 'Jonas keeps the horse on Evan’s path.', 'Email address', 'Subscribe'
   ]);
-  for (const part of ['.opening .summary', '.feature', '.tags', '.writer img']) await expect(page.locator(part), part).toHaveCount(0);
-  await expect(page.locator('.nearby')).toBeHidden();
+  for (const part of ['.opening .summary', '.feature', '.tags', '.writer img', '.author img']) await expect(page.locator(part), part).toHaveCount(0);
+  // Without a topic, the newest posts.
+  await expect(page.locator('.nearby h3')).toHaveText([/^Keep a notebook/, /^What the ferry/]);
 }));
 
 test('the feature image comes after the author and keeps its shape', async ({page}) => {
@@ -274,7 +278,7 @@ test('the author’s name after the article is easy to tap', async ({page}) => {
   for (const size of [PHONE, DESKTOP]) {
     await page.setViewportSize(size);
     await page.goto('/finishing-bad-books/');
-    const [name, bio, next] = await Promise.all(['.author h2', '.author p', '.author:last-child h2'].map(part => box(page.locator(part).first())));
+    const [name, bio, next] = await Promise.all(['.author h2', '.author p', '.author + .author h2'].map(part => box(page.locator(part).first())));
     for (const link of await page.locator('.author a').all()) expect((await box(link)).height).toBeGreaterThanOrEqual(44);
     // The room for a finger is not seen: the words are as far apart as their margins say.
     expect(name.height).toBeCloseTo(26, 0);
@@ -325,19 +329,55 @@ test('italics stand out in a quote, and an embed’s own text is left alone', as
   }
 }));
 
-test.describe(() => {
-  // /cards/ has a Transistor card.
-  test.use({standIns: true});
+test('two more posts follow, from the same topic first and then the newest', async ({page}) => {
+  for (const [path, titles] of [
+    ['/keep-a-notebook/', ['Letters I didn’t send', 'On being asked what a piece is about']],
+    // One other post about reading, and none about cooking.
+    ['/finishing-bad-books/', ['Reading in the bath', 'Keep a notebook you’re allowed to ruin']],
+    ['/soup/', ['Keep a notebook you’re allowed to ruin', 'What the ferry timetable taught me about deadlines']]
+  ]) {
+    await page.goto(path);
+    await expect(page.locator('.nearby h3'), path).toHaveText(titles);
+  }
+  await page.locator('.nearby a').first().click();
+  await expect(page).toHaveURL(/\/keep-a-notebook\/$/);
+});
 
-  test('the next and previous posts', async ({page}) => {
+test('after the text: the writer with the form, then more posts, then the comments', async ({page}) => {
+  for (const size of [PHONE, DESKTOP]) {
+    await page.setViewportSize(size);
     await page.goto('/keep-a-notebook/');
-    await expect(page.locator('.nearby a')).toHaveText([/Previous post\s*What the ferry timetable/]);
-    await page.locator('.nearby a').click();
-    await expect(page).toHaveURL(/\/ferry-timetable\/$/);
-    await expect(page.locator('.nearby a')).toHaveText([/Next post\s*Keep a notebook/, /Previous post\s*Soup/]);
-    await page.goto('/cards/');
-    await expect(page.locator('.nearby a')).toHaveText([/Next post\s*A second reading/]);
-  });
+    const [photo, name, bio, form, more, comments] = await Promise.all(
+      ['.signed img', '.signed h2', '.signed > p', '.signed form', '.nearby', '.comments'].map(part => box(page.locator(part)))
+    );
+    for (const words of [name, bio]) expect(words.left).toBeGreaterThan(photo.right);
+    expect(name.bottom <= bio.top && bio.bottom < form.top && form.bottom <= more.top && more.bottom <= comments.top).toBe(true);
+    // On a desktop the form ends level with the photo, and on a phone it is as wide as the text.
+    if (size === DESKTOP) expect(Math.abs(form.bottom - photo.bottom)).toBeLessThan(3);
+    else expect([form.left, form.right].map(Math.round)).toEqual([20, 370]);
+    await expect(page.locator('.author').getByRole('heading')).toHaveText(['Evan Firsthand']);
+  }
+});
+
+test('the owner’s heading for the form is above it, after the bio too', async ({page}) => {
+  await preview(page, {custom: {subscribe_heading: 'Letters from Evan'}});
+  await page.goto('/keep-a-notebook/');
+  await expect(page.locator('.author').getByRole('heading')).toHaveText(['Evan Firsthand', 'Letters from Evan']);
+});
+
+test('an author without a bio leaves the form, with its heading', async ({page}) => {
+  const admin = await owner();
+  const {id} = await admin.author({name: 'No Bio', slug: 'no-bio'});
+  try {
+    await withArticle({authors: [{id}], lexical: lexical([p(WORDS)])}, async path => {
+      await page.goto(path);
+      await expect(page.locator('.author')).toHaveCount(0);
+      await expect(page.locator('main > article > h2')).toHaveText('New posts by email');
+      await expect(page.locator('main > article > form')).toBeVisible();
+    });
+  } finally {
+    await admin.request('DELETE', `users/${id}/`);
+  }
 });
 
 test.describe('Share', () => {
@@ -358,7 +398,7 @@ test.describe('Share', () => {
     await page.goto('/keep-a-notebook/?ref=newsletter');
     await share(page).click();
     await expect(share(page)).toHaveText('Link copied');
-    await expect(page.getByRole('main').getByRole('status')).toHaveText('Link copied');
+    await expect(page.locator('main > article > [role=status]')).toHaveText('Link copied');
     // The post's own address, without what brought this reader here.
     expect(await copied(page)).toMatch(/\/keep-a-notebook\/$/);
     expect(page.url()).toMatch(/ref=newsletter$/);

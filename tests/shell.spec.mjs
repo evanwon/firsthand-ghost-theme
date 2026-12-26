@@ -140,7 +140,7 @@ test('headings take the same room before and after their font arrives', {tag: '@
     await page.goto('/');
     await page.evaluate(() => document.fonts.ready);
     expect(await page.evaluate(() => [...document.fonts].some(font => font.family.includes('Schibsted') && font.status === 'loaded'))).toBe(!blocked);
-    sizes.push(await page.locator('main h2 a').evaluateAll(links => links.map(link => link.getBoundingClientRect()).map(({width, height}) => ({width, height}))));
+    sizes.push(await page.locator('main h2 a').evaluateAll(links => links.map(link => ({width: link.getBoundingClientRect().width, height: link.parentElement.getBoundingClientRect().height}))));
   }
   for (const [index, {width, height}] of sizes[0].entries()) {
     expect(sizes[1][index].height).toBeCloseTo(height, 0);
@@ -150,9 +150,9 @@ test('headings take the same room before and after their font arrives', {tag: '@
 
 test.describe('fonts chosen in Ghost', () => {
   test.use({standIns: true, viewport: DESKTOP});
-  const TITLES = '.brand, h1, h2, h3:not([class*=subhead]), h4, .nearby a, .kg-bookmark-title, .kg-header-card h2, .kg-signup-card h2';
-  const INTERFACE = '.top nav a, .meta, .writer time, .contents a, figcaption, .nearby span, .foot :is(input, .button, .legal), .kg-btn, .kg-bookmark-description, .kg-header-card p';
-  const TEXT = '.summary, .intro-content p, .gh-content > p, .author p';
+  const TITLES = '.brand, h1, h2, h3:not([class*=subhead]), h4, .kg-bookmark-title, .kg-header-card h2, .kg-signup-card h2';
+  const INTERFACE = '.top nav a, .meta, .writer time, .contents a, figcaption, :is(.foot, .author) :is(input, .button), .legal, .kg-btn, .kg-bookmark-description, .kg-header-card p';
+  const TEXT = '.summary, .intro-content p, .gh-content > p, .author > p';
   /** The first font of everything that a selector finds. */
   const fonts = (page, selector, part) => page.locator(selector).evaluateAll((all, part) => (
     [...new Set(all.map(element => getComputedStyle(element, part).fontFamily.split(',')[0].replaceAll('"', '')))]

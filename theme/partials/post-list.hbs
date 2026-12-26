@@ -1,9 +1,19 @@
-{{!-- A list of posts, and the links to newer and older ones. --}}
+{{!-- A list of posts, and the links to newer and older ones. The first five have their summary, and the rest are titles, so that
+a page has many posts and still an end. Older pages are all titles. --}}
 <section class="posts">
-    {{#foreach posts}}
-        {{> "post-row" heading="h2"}}
+    {{#is "paged"}}
+        {{#foreach posts}}
+            {{> "post-row" heading="h2" brief=true}}
+        {{/foreach}}
     {{else}}
-        <p>{{t "No posts yet."}}</p>
-    {{/foreach}}
+        {{#foreach posts to="5"}}
+            {{> "post-row" heading="h2"}}
+        {{else}}
+            <p>{{t "No posts yet."}}</p>
+        {{/foreach}}
+        {{#foreach posts from="6"}}
+            {{> "post-row" heading="h2" brief=true}}
+        {{/foreach}}
+    {{/is}}
     {{> "more-posts"}}
 </section>

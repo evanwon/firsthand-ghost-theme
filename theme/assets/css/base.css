@@ -92,7 +92,7 @@ body {
 }
 main { flex: 1 0 auto; align-content: start; }
 h1, h2, h3, h4, h5, h6, p, figure, blockquote, ul, ol, pre, hr { margin: 0; }
-h1, h2, h3, h4, h5, h6, .brand, .picks a, .nearby a { font-family: var(--display); }
+h1, h2, h3, h4, h5, h6, .brand, .picks a { font-family: var(--display); }
 /* A font the owner picks can have longer letters, which would touch the next line. */
 [class*=gh-font-heading] :is(.intro, .opening) h1 { line-height: 1.15; }
 h1, h2, h3 { text-wrap: balance; }
@@ -108,7 +108,7 @@ button { cursor: pointer; }
 
 /* These do nothing without scripts. */
 @media (scripting: none) {
-  .scheme, .signup, h2:has(+ .signup), .foot h2:has(+ .button), .account, .button[href^="#/portal/"], .share, .comments, .recs .more, [data-ghost-search] { display: none !important; }
+  .scheme, .signup, h2:has(+ .signup, + .button[href^="#/portal/"]), .account, .button[href^="#/portal/"], .share, .comments, .recs .more, [data-ghost-search] { display: none !important; }
 }
 
 /* Header, menu and footer */
@@ -206,7 +206,7 @@ button { cursor: pointer; }
   background: var(--fill);
 }
 .foot > * { grid-column: axis; }
-.foot h2 { margin-bottom: 18px; font-size: 1.625rem; line-height: 1.18; font-weight: 600; letter-spacing: -.018em; }
+:is(.foot, main > article) > h2, .comments h2 { margin-bottom: 18px; font-size: 1.625rem; line-height: 1.18; font-weight: 600; letter-spacing: -.018em; }
 .foot .signup input { background: var(--bg); }
 .foot .button { justify-self: start; }
 .foot nav:not(:has(li)) { display: none; }

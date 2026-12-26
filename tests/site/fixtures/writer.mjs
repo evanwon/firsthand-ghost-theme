@@ -1,13 +1,34 @@
-// The demo writer, Evan Firsthand, who has the owner’s photo and is otherwise fictional: an introduction, seventeen posts (which fill two pages), a free member,
-// a member with paid access, and comments. Two posts have a guest: one is by two people, and one by somebody without a
-// photo. Two posts are featured, two topics have a description, one of them an image, and there are seven recommendations.
-// Dates are fixed so that pictures of the site don't change from day to day.
+// The demo writer, Evan Firsthand, who has the owner’s photo and is otherwise fictional: an introduction, thirty-four posts
+// (which fill two pages), a free member, a member with paid access, and comments. Two posts have a guest: one is by two
+// people, and one by somebody without a photo. Two posts are featured, two topics have a description, one of them an image,
+// and there are seven recommendations. Dates are fixed so that pictures of the site don't change from day to day.
 import {join} from 'node:path';
 import {cardsArticle} from './cards.mjs';
 import {card, code, h2, image, italic, lexical, link, p, paywall, quote, ul} from '../lexical.mjs';
 
 const picture = name => join(import.meta.dirname, 'images', `${name}.jpg`);
 const BIO = 'Evan writes about books, everyday things, and paying closer attention to both.';
+
+/** Short posts from before the others, so that the lists have a second page: the date, the topic, the title and the text. */
+const OLDER = [
+  ['2026-04-30', 'Making', 'A drawer of batteries', 'Half of them are flat, and I have never once written down which half.'],
+  ['2026-04-16', 'Life', 'What I kept from the flood', 'One chair, two books and the radio, which has worked better since.'],
+  ['2026-03-31', 'Making', 'Bread, badly', 'It was flat, and gray, and gone by lunch.'],
+  ['2026-03-19', 'Life', 'The neighbor’s dog has a route', 'He passes at ten past seven, and he doesn’t like to be walked with.'],
+  ['2026-03-05', 'Writing', 'On being asked what a piece is about', 'If I could say it in a sentence, I would have sent the sentence.'],
+  ['2026-02-20', 'Work', 'Notes from a library with no chairs', 'People read faster standing up, and they put more back.'],
+  ['2026-02-03', 'Making', 'One good pan', 'It is heavy, it is black, and it has outlived three kitchens.'],
+  ['2026-01-22', 'Work', 'The year I stopped finishing emails', 'Nobody has asked me for the second half of any of them.'],
+  ['2026-01-08', 'Life', 'A map drawn from memory', 'The river is in the wrong place, and every shop is there.'],
+  ['2025-12-18', 'Work', 'How to be late politely', 'Say it early, say it once, and bring nothing.'],
+  ['2025-12-02', 'Writing', 'Three pens, ranked', 'The best one is the one that is still in my pocket.'],
+  ['2025-11-13', 'Making', 'The museum of small motors', 'It is open on Thursdays, if you ring the bell twice.'],
+  ['2025-10-30', 'Writing', 'Writing in the car', 'Parked, with the rain on the roof, and nowhere to put the paper.'],
+  ['2025-10-14', 'Life', 'Rain, and the shed', 'The roof holds as long as I don’t look at it.'],
+  ['2025-09-25', 'Writing', 'A short defense of lists', 'They are honest about being unfinished.'],
+  ['2025-09-09', 'Life', 'The last video shop', 'The man behind the counter still remembers what I owe him.'],
+  ['2025-08-21', 'Work', 'What the plumber said', 'He listened to the pipe for a while, and then he told me to leave it alone.']
+];
 
 export default async function seed(admin) {
   await admin.empty();
@@ -70,6 +91,9 @@ export default async function seed(admin) {
   const made = {};
   for (const {date, tags, body, ...post} of posts({notebook, stack, shelf, stapled, cover, bookshelf, stamp, evan, ines, jonas})) {
     made[post.slug] = await admin.post({status: 'published', published_at: `${date}T12:00:00.000Z`, tags: tags.map(name => ({name})), lexical: lexical(body), ...post});
+  }
+  for (const [date, tag, title, text] of OLDER) {
+    await admin.post({title, status: 'published', published_at: `${date}T12:00:00.000Z`, tags: [{name: tag}], lexical: lexical([p(text)])});
   }
   await admin.post({
     slug: 'cards', title: 'Every kind of thing I can put on a page', custom_excerpt: 'A specimen sheet, mostly for my own use.',

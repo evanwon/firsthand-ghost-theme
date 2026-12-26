@@ -1,9 +1,30 @@
-{{!-- After the article: what each author says about themselves. An author without a bio is already named at the top. --}}
-{{#foreach authors}}
-    {{#if bio}}
-        <section class="author">
-            <h2><a href="{{url}}">{{name}}</a></h2>
-            <p>{{bio}}</p>
-        </section>
-    {{/if}}
-{{/foreach}}
+{{!-- After the article: what each author says about themselves, and the way to subscribe. For one author they are one block, with
+the photo, and the bio is the reason to subscribe. An author without a bio is already named at the top. The members-only
+message already asks readers without access to subscribe. --}}
+{{#has author="count:>1"}}
+    {{#foreach authors}}
+        {{#if bio}}
+            <section class="author">
+                <h2><a href="{{url}}">{{name}}</a></h2>
+                <p>{{bio}}</p>
+            </section>
+        {{/if}}
+    {{/foreach}}
+    {{#match access "!=" false}}{{> "subscribe" id="end-email" heading=true}}{{/match}}
+{{else}}
+    {{#foreach authors}}
+        {{#if bio}}
+            <section class="author signed">
+                {{#if profile_image}}
+                    <img src="{{img_url profile_image size="s"}}" srcset="{{img_url profile_image size="xs"}} 160w, {{img_url profile_image size="s"}} 320w, {{img_url profile_image size="m"}} 640w"
+                        sizes="150px" width="120" height="150" alt="" loading="lazy">
+                {{/if}}
+                <h2><a href="{{url}}">{{name}}</a></h2>
+                <p>{{bio}}</p>
+                {{#match ../access "!=" false}}{{> "subscribe" id="end-email" heading=@custom.subscribe_heading}}{{/match}}
+            </section>
+        {{else}}
+            {{#match ../access "!=" false}}{{> "subscribe" id="end-email" heading=true}}{{/match}}
+        {{/if}}
+    {{/foreach}}
+{{/has}}

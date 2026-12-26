@@ -51,7 +51,8 @@ export default async function seed(admin) {
     ['pictures', 'Bilder aus einer Woche ohne Telefon.', {lexical: lexical(gallery(pictures))}],
     ['cards', 'Every kind of card, on a pale accent', {lexical: await cardsArticle(admin, pictures)}],
     ['members', 'Briefe, die ich nicht geschickt habe.', {visibility: 'members', lexical: lexical([p('In der Schublade liegen neunzehn Briefe.'), paywall(), p('Dieser Teil ist für Mitglieder.')])}],
-    ...['Suppe', 'Walking, oder jeden Tag denselben Weg gehen.', 'Ein Fahrrad, zweimal repariert', 'Wie ich meine Woche auf einem Blatt Papier plane', 'Dinge, auf die meine Großmutter ihren Namen schrieb', 'Lesen am Fenster', 'Ich habe meinen Schreibtisch vom Fenster weggerückt, weil die Aussicht schöner war, als es für die Arbeit gut ist']
+    // Often enough for a second page.
+    ...Array(4).fill(['Suppe', 'Walking, oder jeden Tag denselben Weg gehen.', 'Ein Fahrrad, zweimal repariert', 'Wie ich meine Woche auf einem Blatt Papier plane', 'Dinge, auf die meine Großmutter ihren Namen schrieb', 'Lesen am Fenster', 'Ich habe meinen Schreibtisch vom Fenster weggerückt, weil die Aussicht schöner war, als es für die Arbeit gut ist']).flat()
       .map((title, index) => [`short-${index}`, title, {lexical: lexical([p('Dies ist ein kurzer Aufsatz. Er hat nur zwei Zeilen, die ich vor der Dämmerung geschrieben habe, und dann habe ich vergessen, ihnen noch etwas hinzuzufügen, also blieben sie, wie sie waren.')])}])
   ];
   for (const [index, [slug, title, data]] of posts.entries()) {

@@ -24,6 +24,7 @@
             {{/foreach}}
             {{> "authors"}}
         </article>
+        {{> "nearby"}}
         {{#if comments}}
             <section class="comments">
                 <h2>{{t "Comments"}} {{comment_count empty="" singular="" plural="" class="count"}}</h2>
@@ -31,9 +32,5 @@
                 <div class="comments-area">{{comments title="" count=false}}</div>
             </section>
         {{/if}}
-        <nav class="nearby" aria-label="{{t "More posts"}}">
-            {{#next_post}}<a href="{{url}}" rel="next"><span>{{t "Next post"}}</span> {{title}}</a>{{/next_post}}
-            {{#prev_post}}<a href="{{url}}" rel="prev"><span>{{t "Previous post"}}</span> {{title}}</a>{{/prev_post}}
-        </nav>
     {{/post}}
 </main>
