@@ -37,6 +37,16 @@ test.describe('a phone shows the writer, the intro and the form without scrollin
   });
 });
 
+test('on a phone on its side the photo is a square lined up with the text', async ({page}) => {
+  await page.setViewportSize({width: 740, height: 360});
+  for (const path of ['/', '/author/evan/']) {
+    await page.goto(path);
+    const {left, width, height} = await box(photo(page));
+    expect(left, path).toBe((await box(headline(page))).left);
+    expect(width, path).toBeCloseTo(height, 0);
+  }
+});
+
 test('on a desktop the photo fills the margin and what is read starts at the line', async ({page}) => {
   for (const [width, height, line] of [[800, 1000, 260], [1024, 768, 307.2], [1440, 900, 432], [2200, 1200, 540]]) {
     await page.setViewportSize({width, height});

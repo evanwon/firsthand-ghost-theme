@@ -122,21 +122,23 @@ test('the feature image comes after the author and keeps its shape', async ({pag
   const cases = [['wide', await landscape(), 2400 / 1350], ['tall', await portrait(), 1200 / 1800]];
   for (const [name, feature_image, shape] of cases) {
     await withArticle({feature_image, custom_excerpt: 'A summary.', lexical: lexical([p(WORDS)])}, async path => {
-      for (const size of [PHONE, DESKTOP]) {
+      for (const size of [PHONE, {width: 390, height: 500}, {width: 740, height: 360}, DESKTOP]) {
+        const phone = size !== DESKTOP;
         await page.setViewportSize(size);
         await page.goto(path);
-        const where = `${name} at ${size.width}px`;
+        const where = `${name} at ${size.width}x${size.height}`;
         const photo = page.locator('.feature img');
         await photo.evaluate(element => element.decode());
         const edges = await box(photo);
-        expect(edges.height, where).toBeLessThanOrEqual(size.height);
+        if (!phone) expect(edges.height, where).toBeLessThanOrEqual(size.height);
         expect(edges.top, where).toBeGreaterThan((await box(page.locator('.opening .summary'))).bottom);
-        expect(Math.round(edges.left), where).toBe(size === PHONE ? 0 : LINE);
-        if (size === PHONE) expect(edges.top, where).toBeGreaterThan((await box(page.locator('.writer'))).bottom);
+        expect(Math.round(edges.left), where).toBe(phone ? 0 : LINE);
+        if (phone) expect(edges.top, where).toBeGreaterThan((await box(page.locator('.writer'))).bottom);
         // Whole, whatever box it is in: either the box has its shape, or the picture fits inside it.
         const fits = await photo.evaluate(element => getComputedStyle(element).objectFit === 'contain');
         if (!fits) expect(edges.width / edges.height, where).toBeCloseTo(shape, 1);
-        if (name === 'wide') {
+        // Without a gap beside it on a phone, however tall it is.
+        if (name === 'wide' || phone) {
           expect(edges.right, where).toBe(size.width);
           expect(edges.width / edges.height, where).toBeCloseTo(shape, 2);
         }

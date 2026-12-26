@@ -111,7 +111,7 @@ The owner can pick others in Ghost's own font settings, as in Ghost's Source the
 
 From top to bottom:
 
-1. **Introduction.** The photo, the headline, a short text and the subscribe form. On a phone the photo comes first, square, edge to edge, up to 52% of the screen height. On desktop it fills the margin column at 4:5, with its left edge under the site name and above the dates. Running off the left edge of the window there, with space above and below it, looked like a mistake.
+1. **Introduction.** The photo, the headline, a short text and the subscribe form. On a phone the photo comes first, square, edge to edge, up to 52% of the screen height. On a phone on its side it is a smaller square, lined up with the text. On desktop it fills the margin column at 4:5, with its left edge under the site name and above the dates. Running off the left edge of the window there, with space above and below it, looked like a mistake.
 2. **Featured posts**, if the owner turns them on: up to four titles in a compact list under the heading "Featured". They also stay in their normal place below.
 3. **Posts**, newest first: date and main tag, title, summary. The list has no images, because feature images on personal sites vary too much in style and shape to sit well together, and titles are what people scan. The whole row is tappable. Posts limited to members or paying members say so beside the date.
 4. A link to older posts. The second page and later show the list without the introduction.
@@ -127,7 +127,7 @@ Until the owner fills them in, the introduction uses the site's title and descri
 - Title and summary (only when the owner wrote a custom excerpt).
 - The author's Ghost profile photo, always shown. On phones it sits below the summary: 80px square, lined up with the text, with the author's name, then the date beside it, and Share at the right in the accent color. On phones narrower than 360px the photo is 64px. On desktop the same things stack at the top of the margin, beside the title.
 - Without a profile photo, the name and details line up with the text on their own. A post with several authors shows each one's photo and name.
-- The feature image with its caption. The image keeps its own shape, never cropped, and is no taller than the window. It runs edge to edge on phones and from the line off the right edge on desktop, like a wide image.
+- The feature image with its caption. The image keeps its own shape, never cropped. It runs edge to edge on phones, however tall that makes it. On desktop it runs from the line off the right edge, like a wide image, and is no taller than the window.
 - The article.
 - All public tags. They appear only here, and the comment count only with the comments, so nothing at the top is repeated further down.
 - Each author's name and bio, linked to their author page.
