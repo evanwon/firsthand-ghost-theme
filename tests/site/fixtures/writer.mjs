@@ -56,11 +56,11 @@ export default async function seed(admin) {
     await admin.page({slug, title, status: 'published', lexical: lexical([p(body)])});
   }
 
-  // The introduction on the homepage: its title is the headline, and its feature image the portrait.
+  // The introduction on the homepage: its title is the headline, its feature image the portrait, and its content the text.
   const intro = await admin.page({
     slug: 'intro',
-    // No line ends on the “I”: a space that doesn't break follows it.
-    title: 'I’m Marit Osei. I\u00a0write essays about work, home, and paying closer attention to both.',
+    title: 'I’m Marit Osei.',
+    lexical: lexical([p('I write essays about work, home, and paying closer attention to both.')]),
     status: 'published',
     feature_image: portrait,
     feature_image_alt: 'Marit Osei'

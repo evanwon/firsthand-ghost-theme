@@ -21,13 +21,14 @@ Don't change the name `firsthand`. Ghost names a theme after its zip file and st
 
 The introduction at the top of the homepage is a normal Ghost page. Its title is the headline, its feature image is the photo, and its text follows below.
 
-1. In Ghost Admin, go to **Pages → New page** and write it. Two sentences about who you are and what you write about are enough.
-2. In the page's settings, set **Page URL** to `intro`.
-3. Under **Meta data** in the same settings, set **Canonical URL** to the address of your homepage, such as `https://example.com/`. The page keeps an address of its own, and this tells search engines to list the homepage instead.
-4. Publish the page.
-5. Go to **Settings → Design & branding → Customize → Theme**, write `intro` in **Intro page**, and save.
+1. In Ghost Admin, go to **Pages → New page**. Give the page a short title, such as your name or a greeting: the headline is in large type, and a whole sentence there pushes your posts off a phone's first screen.
+2. Write the text. A sentence or two about who you are and what you write about are enough.
+3. In the page's settings, set **Page URL** to `intro`.
+4. Under **Meta data** in the same settings, set **Canonical URL** to the address of your homepage, such as `https://example.com/`. The page keeps an address of its own, and this tells search engines to list the homepage instead.
+5. Publish the page.
+6. Go to **Settings → Design & branding → Customize → Theme**, write `intro` in **Intro page**, and save.
 
-Until you choose a page, the homepage shows your site's description and its publication cover.
+Until you choose a page, the homepage shows your site's title, its description and its publication cover.
 
 On the homepage, footnotes and code in the introduction look the way Ghost makes them, without the theme's additions described below.
 

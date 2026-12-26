@@ -46,7 +46,7 @@ test.describe('a phone shows the writer, the intro and the form without scrollin
     });
   }
 
-  test('with a few words under the headline', async ({page}) => withPage({
+  test('with a sentence as the headline and a few words under it', async ({page}) => withPage({
     title: 'I’m Marit Osei. I write essays about work, home, and paying closer attention to both.',
     feature_image: await picture(),
     lexical: lexical([p(FEW_WORDS)])
@@ -94,7 +94,7 @@ test('on a sharp desktop screen the photo is large enough for a landscape pictur
   expect(await photo(page).evaluate(image => image.decode().then(() => image.currentSrc))).toContain('/size/w1280/');
 });
 
-test('without a page to show, the site’s description and cover introduce it', async ({page}) => {
+test('without a page to show, the site’s title, description and cover introduce it', async ({page}) => {
   const draft = await (await owner()).page({title: 'Not ready', status: 'draft'});
   try {
     for (const introPage of ['', '/intro/', 'no such page', 'it’s', "it's", '{{oops', draft.slug]) {
@@ -103,7 +103,10 @@ test('without a page to show, the site’s description and cover introduce it', 
       for (const size of [PHONE, DESKTOP]) {
         await page.setViewportSize(size);
         const where = `“${introPage}” at ${size.width}px`;
-        await expect(headline(page), where).toHaveText(DESCRIPTION);
+        await expect(headline(page), where).toHaveText('Marit Osei');
+        await expect(page.locator('.intro-content'), where).toHaveText(DESCRIPTION);
+        // The description is a sentence, so it has the size of text.
+        expect(await page.locator('.intro-content p').evaluate(text => parseFloat(getComputedStyle(text).fontSize)), where).toBeLessThan(24);
         await expect(photo(page), where).toHaveAttribute('src', /cover/);
         const {left, right, width, height} = await box(photo(page));
         expect([left, right], where).toEqual([size === PHONE ? 0 : 432, size.width]);
@@ -121,6 +124,7 @@ test('without a description or a cover, the site’s title introduces it', async
   await preview(page, {d: '', cover: '', custom: {intro_page: ''}});
   expect((await page.goto('/')).status()).toBe(200);
   await expect(headline(page)).toHaveText('Marit Osei');
+  await expect(page.locator('.intro-content')).toHaveCount(0);
   await expect(photo(page)).toHaveCount(0);
 });
 
