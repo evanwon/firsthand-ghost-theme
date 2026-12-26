@@ -43,7 +43,6 @@ test('on a desktop the photo fills the margin and what is read starts at the lin
     await page.goto('/');
     const at = `${width}px`;
     const portrait = await box(photo(page));
-    expect(portrait.left, at).toBe(0);
     expect(portrait.right, at).toBeCloseTo(line - 40, 0);
     expect(portrait.width / portrait.height, at).toBeCloseTo(4 / 5, 2);
     const row = page.locator('main article').first();
@@ -51,7 +50,7 @@ test('on a desktop the photo fills the margin and what is read starts at the lin
       expect((await box(part)).left, at).toBeCloseTo(line, 0);
     }
     const name = await box(page.getByRole('banner').getByRole('link', {name: 'Evan Firsthand'}));
-    expect((await box(row.locator('time'))).left, at).toBeCloseTo(name.left, 0);
+    for (const {left} of [portrait, await box(row.locator('time'))]) expect(left, at).toBeCloseTo(name.left, 0);
     expect((await box(row.locator('p').last())).right, at).toBeLessThanOrEqual(line + 640 + 1);
   }
 });
@@ -60,14 +59,14 @@ test('the photo comes first, in the size the screen needs', async ({page}) => {
   await page.goto('/');
   await expect(photo(page)).toHaveAttribute('fetchpriority', 'high');
   await expect(photo(page)).toHaveAttribute('alt', 'Evan Firsthand');
-  // 392px wide on a 1440px desktop.
+  // 346px wide on a 1440px desktop.
   await page.setViewportSize(DESKTOP);
   await page.reload();
   expect(await photo(page).evaluate(image => image.decode().then(() => image.currentSrc))).toContain('/size/w640/');
 });
 
 test('on a sharp desktop screen the photo is large enough for a landscape picture', async ({browser}) => {
-  // The column is 392px wide, so 784 on this screen, but a 3:2 picture is enlarged to 1470 to fill its height.
+  // The column is 346px wide, so 692 on this screen, but a 3:2 picture is enlarged to 1297 to fill its height.
   const page = await (await browser.newContext({viewport: DESKTOP, deviceScaleFactor: 2})).newPage();
   await page.goto('/');
   expect(await photo(page).evaluate(image => image.decode().then(() => image.currentSrc))).toContain('/size/w1280/');

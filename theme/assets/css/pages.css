@@ -23,7 +23,7 @@
 
 @media (min-width: 800px) {
   .intro { padding-top: clamp(20px, 4vh, 48px); }
-  .intro-photo { grid-column: full-start / margin-end; aspect-ratio: 4 / 5; max-height: none; }
+  .intro-photo { grid-column: margin; aspect-ratio: 4 / 5; max-height: none; border-radius: 4px; }
   .intro-text, .intro-text:first-child { grid-column: axis-start / full-end; grid-row: 1; padding-block: 0; padding-inline-end: var(--edge); }
   /* The capitals start level with the top of the photo. */
   .intro h1 { max-width: 19em; font-size: clamp(2.5rem, 4.3vw, 4.5rem); text-box: trim-start cap alphabetic; }
@@ -43,8 +43,8 @@ main > .intro-photo { margin-top: 32px; }
 .facts a { display: block; padding-block: inherit; margin-block: calc((1lh - 44px) / 2); }
 
 @media (min-width: 800px) {
-  .intro-photo.wide { width: calc(100% - var(--axis)); margin: 52px 0 0; margin-inline-start: var(--axis); aspect-ratio: 2.35; }
-  .profile .intro-photo { grid-column: margin; width: 12rem; border-radius: 4px; }
+  .intro-photo.wide { width: calc(100% - var(--axis)); margin: 52px 0 0; margin-inline-start: var(--axis); aspect-ratio: 2.35; border-radius: 0; }
+  .profile .intro-photo { width: 12rem; }
 }
 
 /* Lists of posts */

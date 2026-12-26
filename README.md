@@ -2,11 +2,13 @@
 
 Firsthand is a clean, minimal theme for [Ghost](https://github.com/TryGhost/Ghost) that is built for long-form writing. Its typography is set with the care of a well-made book, so even your longest articles are comfortable to read, on both mobile devices and desktop.
 
-![An article in Firsthand on a phone and on a desktop](docs/images/article.png)
+![The homepage of a site with Firsthand on a phone and on a desktop](docs/images/homepage.png)
 
 **Live site: https://evanw.com**
 
 ## Features
+
+![An article on a phone and on a desktop](docs/images/article.png)
 
 - **Thoughtful typography.** Articles are set in Literata, which was made for reading books on screens, with headings in Schibsted Grotesk. Text size, line height and spacing are tuned separately for phones and desktops.
 - **Photos that take up the page.** Wide photos run off the edge of the window on a desktop. Tapping any photo opens it full screen, and swiping moves through a gallery.
@@ -35,9 +37,7 @@ Everything is in Ghost Admin under **Settings → Design & branding → Customiz
 
 ### Your introduction
 
-The homepage opens with a photo, a headline and a sentence or two about you.
-
-![The homepage on a phone and on a desktop](docs/images/homepage.png)
+The homepage opens with a photo, a headline and a sentence or two about you, as in the picture at the top of this page.
 
 1. On the **Brand** tab, upload a photo of yourself as the **Publication cover**. It is cropped to a portrait on wide screens and to a square on phones, so leave some room around your face.
 2. On the **Theme** tab, write your name or a short greeting in **Intro headline**, and a sentence or two about yourself in **Intro text**.

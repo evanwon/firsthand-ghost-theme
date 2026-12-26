@@ -111,7 +111,7 @@ The owner can pick others in Ghost's own font settings, as in Ghost's Source the
 
 From top to bottom:
 
-1. **Introduction.** The photo, the headline, a short text and the subscribe form. On a phone the photo comes first, square, edge to edge, up to 52% of the screen height. On desktop it bleeds off the left edge and fills the margin column, ending 40px before the line, at 4:5.
+1. **Introduction.** The photo, the headline, a short text and the subscribe form. On a phone the photo comes first, square, edge to edge, up to 52% of the screen height. On desktop it fills the margin column at 4:5, with its left edge under the site name and above the dates. Running off the left edge of the window there, with space above and below it, looked like a mistake.
 2. **Featured posts**, if the owner turns them on: up to four titles in a compact list under the heading "Featured". They also stay in their normal place below.
 3. **Posts**, newest first: date and main tag, title, summary. The list has no images, because feature images on personal sites vary too much in style and shape to sit well together, and titles are what people scan. The whole row is tappable. Posts limited to members or paying members say so beside the date.
 4. A link to older posts. The second page and later show the list without the introduction.

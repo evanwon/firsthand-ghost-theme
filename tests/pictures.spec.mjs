@@ -38,7 +38,15 @@ for (const [look, {all, use}] of Object.entries(LOOKS)) {
     test.use(use);
     for (const [name, [site, path]] of Object.entries(PAGES)) {
       test(name, {tag: `@${site}`}, async ({page}) => {
-        await page.goto(sites[site].url + path);
+        const address = sites[site].url + path;
+        // Which of an image's sizes the browser takes differs from one time to the next, and so by a hair does its height. The page
+        // comes without them, because an image that has already shown one of them isn't always drawn the same after it changes.
+        await page.route(address, async route => {
+          const response = await route.fetch();
+          await route.fulfill({response, body: (await response.text()).replace(/\ssrcset="[^"]*"/g, '')});
+        });
+        await page.goto(address);
+        await expect(page.locator('[srcset]')).toHaveCount(0);
         await page.addStyleTag({content: `
           /* What Ghost draws, not the theme. */
           #ghost-portal-root, #sodo-search-root, #announcement-bar-root, .comments-area { display: none; }
@@ -52,12 +60,7 @@ for (const [look, {all, use}] of Object.entries(LOOKS)) {
           const legal = document.querySelector('.legal').firstChild;
           legal.data = legal.data.replace(/\d{4}/, '2026');
           const images = [...document.images].filter(image => image.getAttribute('src'));
-          for (const image of images) {
-            image.loading = 'eager';
-            // Which of an image's sizes the browser takes differs from one time to the next, and so by a hair does its height.
-            image.closest('picture')?.querySelectorAll('source').forEach(source => source.remove());
-            image.removeAttribute('srcset');
-          }
+          for (const image of images) image.loading = 'eager';
           await Promise.all([document.fonts.ready, ...images.map(image => image.decode())]);
           return Math.floor(document.documentElement.getBoundingClientRect().height);
         });
