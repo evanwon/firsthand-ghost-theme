@@ -164,7 +164,7 @@ test('the keyboard brings all of a row, or of the link after the rows, into view
     await page.setViewportSize({width, height});
     await page.goto('/');
     const links = page.locator('main article a, main nav a');
-    await expect(links).toHaveCount(11);
+    await expect(links).toHaveCount(26);
     const check = async () => {
       const {name, top, bottom} = await page.evaluate(() => {
         const link = document.activeElement;
@@ -177,12 +177,12 @@ test('the keyboard brings all of a row, or of the link after the rows, into view
       expect(bottom + around, `${name} at ${width}px`).toBeLessThanOrEqual(height);
     };
     await links.first().focus();
-    for (let i = 1; i < 11; i++) {
+    for (let i = 1; i < 26; i++) {
       await page.keyboard.press('Tab');
       await check();
     }
     await expect(page.getByRole('link', {name: 'Older posts'})).toBeFocused();
-    for (let i = 1; i < 11; i++) {
+    for (let i = 1; i < 26; i++) {
       await page.keyboard.press('Shift+Tab');
       await check();
     }
@@ -192,7 +192,7 @@ test('the keyboard brings all of a row, or of the link after the rows, into view
 test('a row is one link, named by its title, and reads in order', async ({page}) => {
   await page.goto('/');
   const rows = page.locator('main article');
-  await expect(rows).toHaveCount(10);
+  await expect(rows).toHaveCount(25);
   for (const row of await rows.all()) await expect(row.getByRole('link')).toHaveCount(1);
   const soup = rows.nth(2);
   await expect(soup.getByRole('heading', {level: 2}).getByRole('link', {name: 'Soup', exact: true})).toHaveCount(1);
@@ -200,11 +200,29 @@ test('a row is one link, named by its title, and reads in order', async ({page})
   expect((await soup.innerText()).split('\n').filter(line => line.trim())).toEqual(['21 Nov 2026', 'Cooking', 'Soup', 'Four ingredients, one pot, and no recipe worth the name.']);
 });
 
+test('the first five posts have a topic and a summary, and the rest and older pages are a date and a title', async ({page}) => {
+  const [full, brief] = [page.locator('main .row:not(.brief)'), page.locator('main .row.brief')];
+  for (const [path, counts] of [['/', [5, 20]], ['/tag/life/', [5, 5]], ['/page/2/', [0, 9]]]) {
+    await page.goto(path);
+    expect([await full.count(), await brief.count()], path).toEqual(counts);
+    await expect(brief.locator('.summary'), path).toHaveCount(0);
+  }
+  await page.goto('/');
+  await expect(full.locator('.summary')).toHaveCount(5);
+  expect((await brief.first().innerText()).split('\n').filter(line => line.trim())).toEqual(['11 Oct 2026', 'Walking the same path every day']);
+  // Each is easy to tap, and its link doesn't lie over the next title.
+  for (const size of [PHONE, DESKTOP]) {
+    await page.setViewportSize(size);
+    const rows = await brief.evaluateAll(all => all.map(row => row.getBoundingClientRect().toJSON()));
+    for (const [index, {top}] of rows.entries()) if (index) expect(top - rows[index - 1].top).toBeGreaterThanOrEqual(44);
+  }
+});
+
 test('members-only and paid posts say so beside the date, and no post shows an image', async ({page}) => {
   await page.goto('/');
   const row = title => page.locator('main article').filter({has: page.getByRole('link', {name: title})});
-  await expect(row('Letters I didn’t send').locator('p').first()).toHaveText(/15 Sep 2026\s+Writing\s+Members only/);
-  await expect(row('A bicycle, repaired twice').locator('p').first()).toHaveText(/3 Sep 2026\s+Making\s+Paid members only/);
+  await expect(row('Letters I didn’t send').locator('p').first()).toHaveText(/15 Sep 2026\s+Members only/);
+  await expect(row('A bicycle, repaired twice').locator('p').first()).toHaveText(/3 Sep 2026\s+Paid members only/);
   await expect(page.getByText('embers only')).toHaveCount(2);
   await expect(page.locator('main article img')).toHaveCount(0);
 });
@@ -224,7 +242,7 @@ test('the second page has the older posts and no introduction', async ({page}) =
   await page.getByRole('link', {name: 'Older posts'}).click();
   await expect(page).toHaveURL(/\/page\/2\/$/);
   await expect(headline(page)).toHaveText('Older posts');
-  await expect(page.locator('main article')).toHaveCount(7);
+  await expect(page.locator('main article')).toHaveCount(9);
   await expect(page.locator('.intro')).toHaveCount(0);
   await expect(page.getByRole('main').getByRole('link', {name: 'Older posts'})).toHaveCount(0);
   await page.getByRole('link', {name: 'Newer posts'}).click();

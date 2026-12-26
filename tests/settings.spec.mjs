@@ -34,6 +34,9 @@ test.describe('subscribe forms follow the access setting', () => {
       await expect(page.getByRole('heading', {name: 'New posts by email'})).toHaveCount(forms + buttons);
       await expect(page.getByRole('banner').getByRole('link', {name: 'Sign in'})).toHaveCount(signIn);
       await expect(page.locator('.foot').getByRole('link', {name: 'Ghost'})).toBeVisible();
+      await page.goto('/keep-a-notebook/');
+      await expect(page.locator('.author form[data-members-form]')).toHaveCount(forms);
+      await expect(page.locator('.author a[href="#/portal/signup"]')).toHaveCount(buttons);
 
       const without = await (await browser.newContext({javaScriptEnabled: false})).newPage();
       await without.goto('/');
@@ -362,7 +365,7 @@ test('a topic’s second page has its name and the older posts, without its intr
   const admin = await owner();
   const made = [];
   try {
-    for (let i = 0; i < 9; i++) made.push(await admin.post({title: `More reading ${i}`, status: 'published', published_at: '2020-01-01T12:00:00.000Z', tags: [{name: 'Reading'}]}));
+    for (let i = 0; i < 24; i++) made.push(await admin.post({title: `More reading ${i}`, status: 'published', published_at: '2020-01-01T12:00:00.000Z', tags: [{name: 'Reading'}]}));
     await page.goto('/tag/reading/');
     await page.getByRole('link', {name: 'Older posts'}).click();
     await expect(page).toHaveURL(/\/tag\/reading\/page\/2\/$/);

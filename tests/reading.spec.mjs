@@ -15,7 +15,7 @@ const markdown = text => card('markdown', {markdown: text});
 const numbers = page => page.locator('.gh-content .footnote-ref a');
 const notes = page => page.locator('.gh-content .footnote-item');
 const back = note => note.getByRole('link', {name: /^Back/});
-const status = page => page.getByRole('main').getByRole('status');
+const status = page => page.locator('main > article > [role=status]');
 const width = page => page.evaluate(() => document.documentElement.scrollWidth);
 /** What a finger or the mouse finds this far from the middle of an element. */
 const hits = (locator, x, y) => locator.evaluate((element, [x, y]) => {

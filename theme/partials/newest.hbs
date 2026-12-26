@@ -1,0 +1,6 @@
+{{!-- The newest `limit` posts that match `filter`, as rows under a heading. --}}
+{{#get "posts" filter=filter limit=limit include="tags"}}
+    {{#foreach posts}}
+        {{> "post-row" heading="h3"}}
+    {{/foreach}}
+{{/get}}

@@ -1,0 +1,18 @@
+{{!-- After an article: the two newest others with the same main topic. When there are fewer, the newest of the rest. --}}
+<section class="posts nearby">
+    <h2>{{t "Read next"}}</h2>
+    {{#foreach tags limit="1"}}
+        {{#get "posts" filter=(concat "tag:'" slug "'+id:-" ../id) limit="2" include="tags" as |same|}}
+            {{#foreach same}}
+                {{> "post-row" heading="h3"}}
+            {{/foreach}}
+            {{#match same.length 0}}
+                {{> "newest" limit="2" filter=(concat "tag:-'" ../slug "'+id:-" ../../id)}}
+            {{else match same.length 1}}
+                {{> "newest" limit="1" filter=(concat "tag:-'" ../slug "'+id:-" ../../id)}}
+            {{/match}}
+        {{/get}}
+    {{else}}
+        {{> "newest" limit="2" filter=(concat "id:-" id)}}
+    {{/foreach}}
+</section>

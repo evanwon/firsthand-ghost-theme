@@ -42,7 +42,7 @@ The homepage opens with a photo, a headline and a sentence or two about you, as 
 1. On the **Brand** tab, upload a photo of yourself as the **Publication cover**. It is cropped to a portrait on wide screens and to a square on phones, so leave some room around your face.
 2. On the **Theme** tab, write your name or a short greeting in **Intro headline**, and a sentence or two about yourself in **Intro text**.
 
-Until you fill these in, the homepage shows your site's title and description. The photo on your articles is your profile photo, under **Settings → Staff**.
+Until you fill these in, the homepage shows your site's title and description. The photo on your articles, and the bio beside the email form that follows them, are from your profile, under **Settings → Staff**.
 
 ### Theme settings
 
@@ -50,7 +50,7 @@ Until you fill these in, the homepage shows your site's title and description. T
 |---|---|
 | Color scheme | Match each reader's device, or always show the site in light or dark |
 | Dark logo | A version of your logo for dark backgrounds |
-| Subscribe heading | The heading above the email form at the bottom of every page |
+| Subscribe heading | The heading above the email form at the end of every page |
 | Intro headline | The large heading at the top of the homepage |
 | Intro text | The text under the headline. Links are written in HTML: `<a href="https://example.com/about/">About me</a>` |
 | Show featured posts | List up to four featured posts at the top of the homepage |

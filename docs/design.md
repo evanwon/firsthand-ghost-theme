@@ -91,6 +91,7 @@ The owner can pick others in Ghost's own font settings, as in Ghost's Source the
 | Summary under the title | 20px | 22px |
 | Article text | 18px, line height 1.62 | 19px, line height 1.68 |
 | Post title in a list | 26px, weight 600 | 26px |
+| Post title without a summary | 19px, weight 600 | 21px |
 | Dates and captions | 15px | 15px |
 
 ### Layout
@@ -105,7 +106,7 @@ The owner can pick others in Ghost's own font settings, as in Ghost's Source the
 
 **Phone header:** site name or logo, search, Menu. Menu opens a sheet from the bottom of the screen with the main navigation in large type, then the light and dark choice, then Sign in or Account, and Close. A menu longer than the screen scrolls, with that last row always in view. **Desktop header:** site name or logo in the margin, navigation starting at the line, search and Sign in or Account at the right. The header scrolls away with the page. Navigation that doesn't fit wraps to a second line rather than hiding.
 
-**Footer:** a "New posts by email" form, the secondary navigation, the owner's social accounts, the copyright line with "Published with Ghost", and on desktop the light and dark choice. The social accounts are a row of icons in the text color, so readers can tell links to other sites from the navigation above them. **Subscribe forms**, here and on the homepage, follow Ghost's access setting: the email form when anyone can sign up, a Subscribe button that opens Ghost's plans window when the site is paid-only, and nothing when it is invite-only or subscriptions are off. Signed-in members don't see them. When an email can't be sent, the form shows Ghost's own message.
+**Footer:** a "New posts by email" form, except on articles, which have it after the text, the secondary navigation, the owner's social accounts, the copyright line with "Published with Ghost", and on desktop the light and dark choice. The social accounts are a row of icons in the text color, so readers can tell links to other sites from the navigation above them. **Subscribe forms**, here, on the homepage and after articles, follow Ghost's access setting: the email form when anyone can sign up, a Subscribe button that opens Ghost's plans window when the site is paid-only, and nothing when it is invite-only or subscriptions are off. Signed-in members don't see them. When an email can't be sent, the form shows Ghost's own message.
 
 ### Homepage
 
@@ -113,8 +114,8 @@ From top to bottom:
 
 1. **Introduction.** The photo, the headline, a short text and the subscribe form. On a phone the photo comes first, square, edge to edge, up to 52% of the screen height. On a phone on its side it is a smaller square, lined up with the text. On desktop it fills the margin column at 4:5, with its left edge under the site name and above the dates. Running off the left edge of the window there, with space above and below it, looked like a mistake.
 2. **Featured posts**, if the owner turns them on: up to four titles in a compact list under the heading "Featured". They also stay in their normal place below.
-3. **Posts**, newest first: date and main tag, title, summary. The list has no images, because feature images on personal sites vary too much in style and shape to sit well together, and titles are what people scan. The whole row is tappable. Posts limited to members or paying members say so beside the date.
-4. A link to older posts. The second page and later show the list without the introduction.
+3. **Posts**, newest first, 25 to a page. The first five have date and main tag, title and summary. The rest are a date and a title, so the page shows many posts and the footer is still within reach. The list has no images, because feature images on personal sites vary too much in style and shape to sit well together, and titles are what people scan. The whole row is tappable. Posts limited to members or paying members say so beside the date.
+4. A link to older posts. The second page and later show the list without the introduction, all of it dates and titles.
 
 An owner's `routes.yaml` can give the posts, or a selection of them, another address, such as `/blog/`. The list there opens with the heading "Latest", and a homepage without posts of its own shows no list.
 
@@ -129,16 +130,16 @@ Until the owner fills them in, the introduction uses the site's title and descri
 - Without a profile photo, the name and details line up with the text on their own. A post with several authors shows each one's photo and name.
 - The feature image with its caption. The image keeps its own shape, never cropped. It runs edge to edge on phones, however tall that makes it. On desktop it runs from the line off the right edge, like a wide image, and is no taller than the window.
 - The article.
-- All public tags. They appear only here, and the comment count only with the comments, so nothing at the top is repeated further down.
-- Each author's name and bio, linked to their author page.
-- Comments, when they are on.
-- The next and previous posts.
+- All public tags, in the text color, because they are links. They appear only here, and the comment count only with the comments, so the only thing at the top that is repeated further down is the author.
+- The author's photo, name and bio with the subscribe form, as one block. Someone who has just finished reading is the likeliest to subscribe, and the bio is the reason to, so the form has no heading of its own unless the owner wrote one. Several authors have their names and bios, and then the form with its heading, as does an author without a bio. Readers without access don't get the form, because Ghost's message has asked them already.
+- Two more posts under "Read next", as in a list: the newest with the same main tag, then the newest of the others. The next and previous posts by date would help only those who read a site in order.
+- Comments, when they are on. They come last because a long discussion would bury the posts, and because Ghost's own invitation to sign up is at the top of them.
 - The footer.
 
 ### Other pages
 
-- **Page:** the article layout without date, tags, author or next and previous posts. It follows Ghost's "Show title and feature image" setting.
-- **Topic:** name, description and image if set, then the post list.
+- **Page:** the article layout without date, tags, author or more posts. It follows Ghost's "Show title and feature image" setting.
+- **Topic:** name, description and image if set, then the post list, as on the homepage.
 - **Author:** photo, name, bio, location, website and social accounts, then the post list.
 - **Not found:** a plain sentence saying the page doesn't exist, a search button and the five newest posts.
 - **Server error:** a self-contained page that depends on no Ghost data, because Ghost may not be able to supply any.
@@ -214,7 +215,7 @@ Seven, so an owner can understand all of them in one visit. Ghost allows 20.
 |---|---|---|---|
 | Color scheme | Site-wide | Match device, Light, Dark | Match device |
 | Logo for dark | Site-wide, hidden when the scheme is Light | Image | None; the normal logo is used |
-| Subscribe heading | Site-wide | Text | Empty; shows "New posts by email" |
+| Subscribe heading | Site-wide | Text | Empty; shows "New posts by email", or nothing under a bio |
 | Intro headline | Homepage | Text | Empty; shows the site's title |
 | Intro text | Homepage | Text, with links as HTML | Empty; shows the site's description |
 | Show featured posts | Homepage | On, off | Off |

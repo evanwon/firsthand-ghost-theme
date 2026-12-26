@@ -50,10 +50,12 @@ test('the message is as wide as the text', async ({page}) => {
 
 test('the members-only message is the only invitation to subscribe on its page', async ({page}) => {
   const heading = page.getByRole('heading', {name: 'New posts by email'});
-  for (const [path, forms] of [[MEMBERS.path, 0], [PAID.path, 0], ['/keep-a-notebook/', 1], ['/about/', 1], ['/', 1], ['/page/2/', 1], ['/tag/writing/', 1]]) {
+  // An article has the form after its text, under the bio, and not in the footer.
+  for (const [path, article, foot] of [[MEMBERS.path, 0, 0], [PAID.path, 0, 0], ['/keep-a-notebook/', 1, 0], ['/about/', 0, 1], ['/', 0, 1], ['/page/2/', 0, 1], ['/tag/writing/', 0, 1]]) {
     await page.goto(path);
-    await expect(page.locator('.foot form'), path).toHaveCount(forms);
-    await expect(heading, path).toHaveCount(forms);
+    await expect(page.locator('main > article form'), path).toHaveCount(article);
+    await expect(page.locator('.foot form'), path).toHaveCount(foot);
+    await expect(heading, path).toHaveCount(foot);
     await expect(page.locator('.foot').getByRole('link', {name: 'Colophon'}), path).toBeVisible();
   }
   // Without it, the footer starts as it does for a member, who never sees the form.

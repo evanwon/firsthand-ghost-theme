@@ -25,7 +25,7 @@ test('the menu, a post, its neighbors and search lead to pages that are there', 
   };
   await page.goto(`${url}/`);
   await goes(page.locator('.row h2 a').first(), '/keep-a-notebook/');
-  await goes(page.locator('.nearby a').first(), '/ferry-timetable/');
+  await goes(page.locator('.nearby a').first(), '/letters-i-didnt-send/');
   await page.getByRole('button', {name: 'Menu'}).click();
   await goes(page.locator('#site_menu').getByRole('link', {name: 'About'}), '/about/');
   await page.getByRole('button', {name: 'Search this site'}).click();

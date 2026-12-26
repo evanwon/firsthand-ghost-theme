@@ -141,7 +141,7 @@ test.describe('a topic', () => {
     }
     await page.goto('/tag/writing/');
     await expect(main(page).locator('img')).toHaveCount(0);
-    expect(await lines(page.locator('.row .meta').last())).toEqual(['15 Sep 2026', 'Members only']);
+    expect(await lines(page.locator('.row .meta').nth(1))).toEqual(['15 Sep 2026', 'Members only']);
   });
 
   test('without a description or an image is its name and its posts, with no gap', async ({page}) => {
@@ -196,7 +196,7 @@ test.describe('an author', () => {
         expect([photo.left, photo.width, photo.height].map(Math.round)).toEqual([46, 192, 240]);
         expect(Math.abs(photo.top - name.top)).toBeLessThan(2);
       }
-      await expect(page.locator('.row')).toHaveCount(10);
+      await expect(page.locator('.row')).toHaveCount(25);
     }
   });
 
@@ -231,7 +231,7 @@ test.describe('an author', () => {
     expect((await lines(main(page))).slice(0, 2)).toEqual(['Evan Firsthand', 'Older posts']);
     await expect(headline(page)).toHaveText('Evan Firsthand');
     await expect(main(page).locator('img, .facts, .intro')).toHaveCount(0);
-    await expect(page.locator('.row')).toHaveCount(6);
+    await expect(page.locator('.row')).toHaveCount(8);
     await page.getByRole('link', {name: 'Newer posts'}).click();
     await expect(page).toHaveURL(/\/author\/evan\/$/);
   });

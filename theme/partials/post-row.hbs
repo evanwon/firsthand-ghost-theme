@@ -1,10 +1,11 @@
-{{!-- One post in a list. `heading` is the element for its title, such as "h2". The title's link covers the row. --}}
-<article class="row {{post_class}}">
+{{!-- One post in a list. `heading` is the element for its title, such as "h2". `brief=true` leaves out the topic and the summary.
+The title's link covers the row. --}}
+<article class="row{{#if brief}} brief{{/if}} {{post_class}}">
     <p class="meta">
         <time datetime="{{date format="YYYY-MM-DD"}}">{{date format="D MMM YYYY"}}</time>
         {{!-- The first tag that isn't internal. `primary_tag` is empty when an internal one comes first. A topic's own page
         shows none, because its name is at the top. --}}
-        {{#is "tag"}}{{else}}{{#foreach tags limit="1"}}<span>{{name}}</span>{{/foreach}}{{/is}}
+        {{#unless brief}}{{#is "tag"}}{{else}}{{#foreach tags limit="1"}}<span>{{name}}</span>{{/foreach}}{{/is}}{{/unless}}
         {{#match visibility "members"}}
             <span>{{t "Members only"}}</span>
         {{else match visibility "!=" "public"}}
@@ -13,9 +14,11 @@
     </p>
     <{{heading}}><a href="{{url}}">{{title}}</a></{{heading}}>
     {{!-- The writer's own summary in full, or else the first lines of the text. `dir` puts the “…” at the end of the words. --}}
-    {{#if custom_excerpt}}
-        <p class="summary">{{custom_excerpt}}</p>
-    {{else if this.excerpt}}
-        <p class="summary start">{{excerpt}}</p>
-    {{/if}}
+    {{#unless brief}}
+        {{#if custom_excerpt}}
+            <p class="summary">{{custom_excerpt}}</p>
+        {{else if this.excerpt}}
+            <p class="summary start">{{excerpt}}</p>
+        {{/if}}
+    {{/unless}}
 </article>

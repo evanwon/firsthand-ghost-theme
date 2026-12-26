@@ -15,7 +15,7 @@ const MANY = Array.from({length: 14}, (_, index) => `Part ${index + 1}, in which
 
 const heading = (page, name) => page.locator('.gh-content').getByRole('heading', {name, exact: true});
 const contents = page => page.locator('.opening .contents');
-const status = page => page.getByRole('main').getByRole('status');
+const status = page => page.locator('main > article > [role=status]');
 const top = locator => locator.evaluate(element => element.getBoundingClientRect().top);
 const box = locator => locator.evaluate(element => {
   const {left, right, top, bottom, width, height} = element.getBoundingClientRect();

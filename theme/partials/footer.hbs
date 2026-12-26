@@ -1,6 +1,6 @@
 <footer class="foot">
-    {{!-- The members-only message already asks readers without access to subscribe. --}}
-    {{#match post.access "!=" false}}{{> "subscribe" id="foot-email" heading=true}}{{/match}}
+    {{!-- An article has the form after its text. On a page, the members-only message already asks readers without access. --}}
+    {{#is "post"}}{{else}}{{#match post.access "!=" false}}{{> "subscribe" id="foot-email" heading=true}}{{/match}}{{/is}}
     <div class="foot-end">
         <nav aria-label="{{t "Footer"}}">
             {{navigation type="secondary"}}
