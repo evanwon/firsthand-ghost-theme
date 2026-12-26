@@ -72,6 +72,22 @@ test('a long name and ten links wrap instead of overlapping or hiding', ({page})
   }
 }));
 
+test('the footer can have every social account Ghost offers, each with its icon', ({page}) => withSettings({
+  twitter: '@every', facebook: 'every', linkedin: 'every', bluesky: 'every.example.com', threads: '@every',
+  mastodon: 'example.social/@every', tiktok: '@every', youtube: '@every', instagram: 'every'
+}, async () => {
+  for (const [width, rows] of [[320, 2], [390, 2], [1440, 1]]) {
+    await page.setViewportSize({width, height: 900});
+    await page.goto('/about/');
+    const accounts = page.locator('.foot a[rel~="me"]');
+    expect(await accounts.evaluateAll(links => links.map(link => link.getAttribute('aria-label')))).toEqual(['X', 'Facebook', 'LinkedIn', 'Bluesky', 'Threads', 'Mastodon', 'TikTok', 'YouTube', 'Instagram']);
+    const icons = await accounts.evaluateAll(links => links.map(link => link.querySelector('svg')?.innerHTML));
+    expect(new Set(icons.filter(Boolean)).size, 'different icons').toBe(9);
+    expect(new Set(await accounts.evaluateAll(links => links.map(link => link.getBoundingClientRect().top))).size, `rows at ${width}px`).toBe(rows);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+  }
+}));
+
 test('what the owner injects in the footer shows below it', ({page}) => withSettings({
   codeinjection_foot: '<p id="injected">Hosted on a small computer. <a href="/a/">One</a> <a href="/b/">Two</a></p>'
 }, async () => {

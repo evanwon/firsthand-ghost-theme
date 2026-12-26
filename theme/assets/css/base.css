@@ -209,10 +209,13 @@ button { cursor: pointer; }
 .foot h2 { margin-bottom: 18px; font-size: 1.625rem; line-height: 1.18; font-weight: 600; letter-spacing: -.018em; }
 .foot .signup input { background: var(--bg); }
 .foot .button { justify-self: start; }
-.foot nav { display: flex; flex-wrap: wrap; gap: 0 24px; }
 .foot nav:not(:has(li)) { display: none; }
-.foot nav ul { display: contents; }
+.foot nav ul { display: flex; flex-wrap: wrap; gap: 0 24px; }
 .foot nav a { display: block; padding-block: calc((44px - 1lh) / 2); }
+/* Room to tap around each icon. The first still starts on the line. */
+.foot .accounts { gap: 0 4px; margin-inline-start: -12px; }
+.foot .accounts a { padding-inline: 12px; }
+.accounts svg { width: 1.25rem; height: 1lh; }
 .foot-end { margin-top: -10px; }
 .foot-end:not(:first-child) { margin-top: 28px; }
 .legal { color: var(--soft); font-size: .9375rem; }
