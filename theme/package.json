@@ -42,16 +42,14 @@
         "type": "text",
         "description": "The heading above the email form at the bottom of the page. Empty shows “New posts by email”"
       },
-      "intro_page": {
+      "intro_headline": {
         "type": "text",
-        "description": "The last part of your intro page's address, in lowercase and without slashes, such as intro",
+        "description": "Your name or a short greeting. Empty shows the site’s title",
         "group": "homepage"
       },
-      "intro_image": {
-        "type": "select",
-        "options": ["Portrait", "Wide", "None"],
-        "default": "Portrait",
-        "description": "Show the intro page's image as a portrait, wide (for landscape pictures), or not at all",
+      "intro_text": {
+        "type": "text",
+        "description": "A sentence or two about you. Links are HTML. Empty shows the site’s description",
         "group": "homepage"
       },
       "show_featured_posts": {

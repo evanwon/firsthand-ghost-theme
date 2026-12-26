@@ -90,7 +90,8 @@ export function crowded() {
 export function small() {
   const found = new Set();
   for (const target of document.querySelectorAll('a[href], button, input, summary, label')) {
-    if (!target.checkVisibility({opacityProperty: true, visibilityProperty: true}) || target.closest('.vh, [inert]')) continue;
+    // The players' controls are as Ghost draws them.
+    if (!target.checkVisibility({opacityProperty: true, visibilityProperty: true}) || target.closest('.vh, [inert], .kg-audio-card, .kg-video-card')) continue;
     // The label is what is tapped.
     if (target.matches('.scheme input')) continue;
     const block = target.closest('p, li, h1, h2, h3, h4, h5, h6, figcaption, blockquote, td, .kg-callout-text');

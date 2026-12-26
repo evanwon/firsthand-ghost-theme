@@ -5,8 +5,8 @@
             {{> "older-opening"}}
         {{else}}
             <header class="opening">
-                <h1 dir="auto"{{> "rtl" text=name}}>{{name}}</h1>
-                {{#if description}}<p class="summary"{{> "rtl" text=description}}>{{description}}</p>{{/if}}
+                <h1>{{name}}</h1>
+                {{#if description}}<p class="summary">{{description}}</p>{{/if}}
             </header>
             {{#if feature_image}}{{> "intro-photo" image=feature_image wide=true}}{{/if}}
         {{/is}}

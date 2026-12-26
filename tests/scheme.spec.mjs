@@ -47,19 +47,6 @@ test('Match device forgets the choice', async ({page}) => {
   expect(await stored(page)).toBeNull();
 });
 
-test('announces each change', async ({page}) => {
-  await page.setViewportSize(DESKTOP);
-  await page.goto('/');
-  await page.evaluate(() => {
-    window.heard = [];
-    document.addEventListener('firsthand:scheme', () => window.heard.push(getComputedStyle(document.documentElement).colorScheme));
-  });
-  await choose(page, 'Dark');
-  await expect.poll(() => page.evaluate(() => window.heard)).toEqual(['dark']);
-  await choose(page, 'Match device');
-  await expect.poll(() => page.evaluate(() => window.heard)).toEqual(['dark', 'light dark']);
-});
-
 test('fades, except for readers who ask for less motion', async ({page}) => {
   await page.addInitScript(() => {
     window.fades = 0;

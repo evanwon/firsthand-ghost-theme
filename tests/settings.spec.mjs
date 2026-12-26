@@ -1,6 +1,6 @@
 // Tests that save site settings, which every other test would notice: they run last, one at a time.
 import {expect} from '@playwright/test';
-import {ends, owner, preview, signIn, sites, tapEarly, test, withClipboard} from './helpers.mjs';
+import {owner, preview, signIn, sites, tapEarly, test, withClipboard} from './helpers.mjs';
 import {h2, lexical, p, paywall} from './site/lexical.mjs';
 import {crowded, cutOff} from './site/look.mjs';
 
@@ -122,26 +122,17 @@ test('the summary in a list is the writer’s own, or the first two lines of a p
   }
 });
 
-test('a row shows the first topic that readers may see, and reads from right to left where its words do', async ({page}) => {
+test('a row shows the first topic that readers may see', async ({page}) => {
   const admin = await owner();
   const made = [];
   const post = async (title, tags, data) => made.push(await admin.post({title, status: 'published', tags: tags.map(name => ({name})), lexical: lexical([p('Words.')]), ...data}));
   try {
     await post('Internal first', ['#import', 'Reading', 'Life']);
     await post('Only internal', ['#import']);
-    await post('الصبر والخبز.', [], {custom_excerpt: 'عن الخبز والعمل والبيت.'});
     const row = title => page.locator('main article').filter({has: page.getByRole('link', {name: title})});
-    for (const [width, line] of [[390, 20], [1440, 432]]) {
-      await page.setViewportSize({width, height: 900});
-      await page.goto('/');
-      await expect(row('Internal first').locator('.meta span')).toHaveText(['Reading']);
-      await expect(row('Only internal').locator('.meta span')).toHaveCount(0);
-      const arabic = row('الصبر والخبز.');
-      for (const part of [arabic.locator('h2'), arabic.locator('.summary')]) expect(await ends(part)).toEqual({period: 'left', at: line});
-      // The tap area is as wide as in other rows, on the same sides.
-      const area = link => link.evaluate(element => getComputedStyle(element, '::after').left);
-      expect(await area(arabic.getByRole('link'))).toBe(await area(row('Internal first').getByRole('link')));
-    }
+    await page.goto('/');
+    await expect(row('Internal first').locator('.meta span')).toHaveText(['Reading']);
+    await expect(row('Only internal').locator('.meta span')).toHaveCount(0);
   } finally {
     for (const {id} of made) await admin.request('DELETE', `posts/${id}/`);
   }
@@ -200,8 +191,8 @@ taxonomies:
     await expect(heading).toHaveText('Older posts');
     await expect(rows.first()).toBeVisible();
 
-    for (const [intro_page, words] of [['intro', /^I’m Marit Osei/], ['', /^Marit Osei$/]]) {
-      await preview(page, {custom: {intro_page}});
+    for (const [custom, words] of [[{intro_headline: 'Hello.'}, 'Hello.'], [{intro_headline: ''}, 'Marit Osei']]) {
+      await preview(page, {custom});
       await page.goto('/');
       await expect(heading).toHaveText(words);
       await expect(page.locator('.posts')).toHaveCount(0);
@@ -249,18 +240,6 @@ test('a site with nothing on it is whole', {tag: '@new'}, async ({page}) => {
   }
 });
 
-test('only a site in a language read from right to left is mirrored', {tag: '@new'}, async ({request}) => {
-  const direction = async locale => {
-    let found;
-    await withSettings({locale}, async () => {
-      found = (await (await request.get(`${sites.new.url}/`)).text()).match(/<html[^>]*>/)[0].match(/ dir="(.*?)"/)?.[1];
-    }, 'new');
-    return found;
-  };
-  for (const locale of ['ar', 'ar-EG', 'fa', 'fa-AF', 'he', 'he-IL', 'ur', 'ur-PK']) expect(await direction(locale), locale).toBe('rtl');
-  for (const locale of ['en', 'en-GB', 'de', 'zh', 'arn', 'fr', 'hu']) expect(await direction(locale), locale).toBeUndefined();
-});
-
 // German has the longest words, and Ukrainian letters that the theme's fonts don't have.
 for (const [locale, found] of Object.entries({
   de: {subscribe: 'Abonnieren', signIn: 'Anmelden', members: 'Nur für Mitglieder', older: 'Ältere Beiträge', gate: 'Dieser Beitrag ist nur für Abonnenten'},
@@ -291,7 +270,7 @@ for (const [locale, found] of Object.entries({
     await expect(page.getByRole('link', {name: found.older})).toBeVisible();
     await expect(page.locator('.row').getByText(found.members, {exact: true}).first()).toBeVisible();
     await page.goto('/letters-i-didnt-send/');
-    await expect(page.locator('.gate h2')).toHaveText(found.gate);
+    await expect(page.locator('.gh-post-upgrade-cta h2')).toHaveText(found.gate);
   }));
 }
 
@@ -322,11 +301,6 @@ test('Share works when Ghost has no window for it', ({page, context}) => withSet
   await expect(page.locator('.share')).toHaveText('Link copied');
 }));
 
-test('the members-only message offers only what the site allows', ({page}) => withSettings({members_signup_access: 'invite'}, async () => {
-  await page.goto('/letters-i-didnt-send/');
-  await expect(page.locator('.gate').getByRole('link')).toHaveText(['Sign in']);
-}));
-
 test('the contents list leaves out the sections and the message that readers without access see instead', async ({page}) => {
   const admin = await owner();
   const parts = (...names) => names.flatMap(name => [h2(name), p('Words.')]);
@@ -337,7 +311,7 @@ test('the contents list leaves out the sections and the message that readers wit
   });
   try {
     await page.goto(`/${slug}/`);
-    await expect(page.locator('.gate h2')).toBeVisible();
+    await expect(page.locator('.gh-post-upgrade-cta h2')).toBeVisible();
     await expect(page.locator('.contents').getByRole('link')).toHaveText(['One', 'Two', 'Three']);
     await expect(page.locator('.section-link')).toHaveCount(3);
     await signIn(page, 'free@example.com');

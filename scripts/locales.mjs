@@ -33,9 +33,10 @@ export function makeLocales() {
   const {'context.json': usedIn, 'en.json': english, ...languages} = Object.fromEntries(
     readdirSync(join(SHARED, 'locales')).map(file => [file, read(SHARED, 'locales', file)])
   );
-  // Ghost draws the page that asks for a private site's access code, and takes its words from the theme's files.
-  const accessPage = Object.keys(usedIn).filter(key => usedIn[key].includes('ghost-private/'));
-  const keys = [...Object.keys(read(LOCALES, 'en.json')), ...accessPage];
+  // Ghost draws the page that asks for a private site's access code and the message for members, and takes their words from
+  // the theme's files.
+  const ghostsOwn = Object.keys(usedIn).filter(key => /ghost-private\/|ghost-tpl\/content-cta/.test(usedIn[key]));
+  const keys = [...new Set([...Object.keys(read(LOCALES, 'en.json')), ...ghostsOwn])];
   return Object.fromEntries(Object.entries(languages).map(([file, shared]) => {
     const translate = key => shared[key] || shared[SPELLED[key]];
     // error.hbs takes the language of its page from this one, so it is "en" for as long as that page is in English.

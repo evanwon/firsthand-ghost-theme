@@ -48,9 +48,9 @@ for (const [look, {all, use}] of Object.entries(LOOKS)) {
         // Ghost shows its signup cards some time after the page has loaded.
         await page.waitForFunction(() => [...document.querySelectorAll('.kg-signup-card')].every(card => card.checkVisibility()));
         const height = await page.evaluate(async () => {
-          // The footer has today's year, here also in Arabic digits.
+          // The footer has today's year.
           const legal = document.querySelector('.legal').firstChild;
-          legal.data = legal.data.replace(/\p{Nd}{4}/u, '2026');
+          legal.data = legal.data.replace(/\d{4}/, '2026');
           const images = [...document.images].filter(image => image.getAttribute('src'));
           for (const image of images) {
             image.loading = 'eager';

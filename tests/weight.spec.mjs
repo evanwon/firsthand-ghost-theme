@@ -72,6 +72,8 @@ for (const {name, site, path} of PAGES) {
     await page.route(/\.woff2|\/content\/images\//, late);
     // Ghost's bar pushes the page down, and the theme can't know that it is coming.
     await page.route('**/announcementBar.js', route => route.fulfill({contentType: 'text/javascript', body: ''}));
+    // Nor how many comments there will be. comments.spec.mjs is about their room.
+    await page.route('**/apps/comments.js*', route => route.fulfill({contentType: 'text/javascript', body: ''}));
     let fonts;
     await page.route('**/base.css*', async route => {
       if (!fonts) return route.fallback();
@@ -87,7 +89,7 @@ for (const {name, site, path} of PAGES) {
         window.last = performance.now();
       })).observe({type: 'layout-shift', buffered: true});
     });
-    // The design's limit is .1. Arabic with Latin words in it, and a word of sixty letters, can need another line in another font.
+    // The design's limit is .1. Long titles and a word of sixty letters can need another line in another font.
     const most = site === 'difficult' ? .1 : .05;
     // Other than on the writer's site, the difference isn't the fonts.
     for (const device of site === 'writer' ? Object.keys(DEVICES) : ['Linux']) {

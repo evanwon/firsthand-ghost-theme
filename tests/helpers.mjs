@@ -132,19 +132,3 @@ export async function tapEarly(page, link, words, before = () => {}) {
     await expect(inside, time).toBeHidden();
   }
 }
-
-/** On which side of its first letter the final period of a right-to-left text is, and where the text starts. */
-export const ends = locator => locator.evaluate(element => {
-  const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
-  const text = walker.nextNode();
-  const place = at => {
-    const range = document.createRange();
-    range.setStart(text, at);
-    range.setEnd(text, at + 1);
-    return range.getBoundingClientRect();
-  };
-  const all = document.createRange();
-  all.selectNodeContents(element);
-  const first = text.data.search(/\S/);
-  return {period: place(text.data.trimEnd().length - 1).left < place(first).left ? 'left' : 'right', at: Math.round(all.getBoundingClientRect().left)};
-});

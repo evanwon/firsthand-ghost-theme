@@ -24,7 +24,7 @@ export default async function seed(admin) {
     title: 'Marit Osei',
     description: 'Essays about work, home, and paying closer attention to both.',
     accent_color: '#0b57d0',
-    cover_image: cover,
+    cover_image: portrait,
     // The floating button would cover the text in every picture, and the theme has its own forms.
     portal_button: false,
     navigation: [
@@ -56,16 +56,11 @@ export default async function seed(admin) {
     await admin.page({slug, title, status: 'published', lexical: lexical([p(body)])});
   }
 
-  // The introduction on the homepage: its title is the headline, its feature image the portrait, and its content the text.
-  const intro = await admin.page({
-    slug: 'intro',
-    title: 'I’m Marit Osei.',
-    lexical: lexical([p('I write essays about work, home, and paying closer attention to both.')]),
-    status: 'published',
-    feature_image: portrait,
-    feature_image_alt: 'Marit Osei'
+  // The introduction on the homepage. Its photo is the publication cover.
+  await admin.themeSettings({
+    intro_headline: 'I’m Marit Osei.',
+    intro_text: 'I write essays about <a href="tag/writing/">work, home</a>, and paying closer attention to both.'
   });
-  await admin.themeSettings({intro_page: intro.slug});
 
   const recommended = recommend(admin);
   await admin.tag({name: 'Writing', slug: 'writing', description: 'On getting words down, and on leaving them alone afterward.'});

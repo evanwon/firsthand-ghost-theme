@@ -1,6 +1,5 @@
 import {expect} from '@playwright/test';
-import {ends, owner, preview, signIn, test} from './helpers.mjs';
-import {aside, card, image, lexical, link, p, paywall, quote} from './site/lexical.mjs';
+import {preview, test} from './helpers.mjs';
 
 const PHONE = {width: 390, height: 844};
 const DESKTOP = {width: 1440, height: 900};
@@ -13,22 +12,6 @@ const box = locator => locator.evaluate(element => {
   const {left, right, top, bottom, width, height} = element.getBoundingClientRect();
   return {left: Math.round(left), right: Math.round(right), top, bottom, width, height};
 });
-
-/** Makes a page for one test. Nothing links to it, so other tests don't notice. */
-async function withPage(data, run) {
-  const admin = await owner();
-  const {id, slug} = await admin.page({status: 'published', ...data});
-  try {
-    await run(slug);
-  } finally {
-    await admin.request('DELETE', `pages/${id}/`);
-  }
-}
-
-const picture = async () => {
-  const {pages: [{feature_image: address}]} = await (await owner()).request('GET', 'pages/?filter=slug:intro');
-  return address;
-};
 
 test.describe('a phone shows the writer, the intro and the form without scrolling', () => {
   // 844px is the whole screen of a common phone. Its browser's own bars leave about 664px.
@@ -46,16 +29,12 @@ test.describe('a phone shows the writer, the intro and the form without scrollin
     });
   }
 
-  test('with a sentence as the headline and a few words under it', async ({page}) => withPage({
-    title: 'I’m Marit Osei. I write essays about work, home, and paying closer attention to both.',
-    feature_image: await picture(),
-    lexical: lexical([p(FEW_WORDS)])
-  }, async slug => {
-    await preview(page, {custom: {intro_page: slug}});
+  test('with a sentence as the headline and a few words under it', async ({page}) => {
+    await preview(page, {custom: {intro_headline: 'I’m Marit Osei. I write essays about work, home, and paying closer attention to both.', intro_text: FEW_WORDS}});
     await page.setViewportSize(PHONE);
     await page.goto('/');
     for (const part of [photo(page), headline(page), page.getByText(FEW_WORDS), page.locator('.intro form')]) await expect(part).toBeInViewport({ratio: 1});
-  }));
+  });
 });
 
 test('on a desktop the photo fills the margin and what is read starts at the line', async ({page}) => {
@@ -94,183 +73,43 @@ test('on a sharp desktop screen the photo is large enough for a landscape pictur
   expect(await photo(page).evaluate(image => image.decode().then(() => image.currentSrc))).toContain('/size/w1280/');
 });
 
-test('without a page to show, the site’s title, description and cover introduce it', async ({page}) => {
-  const draft = await (await owner()).page({title: 'Not ready', status: 'draft'});
-  try {
-    for (const introPage of ['', '/intro/', 'no such page', 'it’s', "it's", '{{oops', draft.slug]) {
-      await preview(page, {custom: {intro_page: introPage}});
-      expect((await page.goto('/')).status(), introPage).toBe(200);
-      for (const size of [PHONE, DESKTOP]) {
-        await page.setViewportSize(size);
-        const where = `“${introPage}” at ${size.width}px`;
-        await expect(headline(page), where).toHaveText('Marit Osei');
-        await expect(page.locator('.intro-content'), where).toHaveText(DESCRIPTION);
-        // The description is a sentence, so it has the size of text.
-        expect(await page.locator('.intro-content p').evaluate(text => parseFloat(getComputedStyle(text).fontSize)), where).toBeLessThan(24);
-        await expect(photo(page), where).toHaveAttribute('src', /cover/);
-        const {left, right, width, height} = await box(photo(page));
-        expect([left, right], where).toEqual([size === PHONE ? 0 : 432, size.width]);
-        expect(width / height, where).toBeGreaterThan(1.3);
-        await expect(page.locator('.intro form'), where).toBeVisible();
-      }
-      await page.unrouteAll();
-    }
-  } finally {
-    await (await owner()).request('DELETE', `pages/${draft.id}/`);
+test('until the owner writes an introduction, the site’s title and description are there', async ({page}) => {
+  await preview(page, {custom: {intro_headline: '', intro_text: ''}});
+  for (const size of [PHONE, DESKTOP]) {
+    await page.setViewportSize(size);
+    await page.goto('/');
+    await expect(headline(page)).toHaveText('Marit Osei');
+    await expect(page.locator('.intro-content')).toHaveText(DESCRIPTION);
+    // The description is a sentence, so it has the size of text.
+    expect(await page.locator('.intro-content').evaluate(text => parseFloat(getComputedStyle(text).fontSize))).toBeLessThan(24);
+    await expect(photo(page)).toHaveAttribute('src', /portrait/);
   }
 });
 
 test('without a description or a cover, the site’s title introduces it', async ({page}) => {
-  await preview(page, {d: '', cover: '', custom: {intro_page: ''}});
+  await preview(page, {d: '', cover: '', custom: {intro_headline: '', intro_text: ''}});
   expect((await page.goto('/')).status()).toBe(200);
   await expect(headline(page)).toHaveText('Marit Osei');
   await expect(page.locator('.intro-content')).toHaveCount(0);
   await expect(photo(page)).toHaveCount(0);
 });
 
-test('a page without a photo shows none, not the cover', async ({page}) => withPage({title: 'Hello', lexical: lexical([p('Words only.')])}, async slug => {
-  await preview(page, {custom: {intro_page: slug, intro_image: 'Portrait'}});
+test('a link in the introduction works, and a headline is only words', async ({page}) => {
+  await preview(page, {custom: {intro_headline: 'Hi! I’m <b>Marit</b> & “friends” 👋', intro_text: 'I write <a href="/tag/writing/">essays</a>.'}});
   await page.goto('/');
-  await expect(headline(page)).toHaveText('Hello');
-  await expect(page.locator('.intro').getByText('Words only.')).toBeVisible();
-  await expect(photo(page)).toHaveCount(0);
-}));
-
-test('Intro image: Wide runs from the line off the right edge, and None shows no image', async ({page}) => {
-  await preview(page, {custom: {intro_page: 'intro', intro_image: 'Wide'}});
-  await page.setViewportSize(DESKTOP);
-  await page.goto('/');
-  const wide = await box(photo(page));
-  expect([wide.left, wide.right]).toEqual([432, 1440]);
-  expect(wide.top).toBeGreaterThan((await box(page.locator('.intro form'))).bottom);
-  await page.setViewportSize(PHONE);
-  const phone = await box(photo(page));
-  expect([phone.left, phone.right]).toEqual([0, 390]);
-  expect(phone.bottom).toBeLessThan((await box(headline(page))).top);
-  expect(phone.width / phone.height).toBeCloseTo(1.4, 1);
-  await page.unrouteAll();
-
-  for (const introPage of ['intro', '']) {
-    await preview(page, {custom: {intro_page: introPage, intro_image: 'None'}});
-    await page.goto('/');
-    await expect(headline(page)).toBeVisible();
-    await expect(page.locator('.intro img')).toHaveCount(0);
-    await page.unrouteAll();
-  }
+  await expect(headline(page)).toHaveText('Hi! I’m <b>Marit</b> & “friends” 👋');
+  await expect(page.locator('.intro-content')).toHaveText('I write essays.');
+  await page.locator('.intro').getByRole('link', {name: 'essays'}).click();
+  await expect(page).toHaveURL(/\/tag\/writing\/$/);
 });
 
-test('a members-only page shows its title and photo to everyone, and its words to members', async ({page}) => withPage({
-  title: 'A quieter introduction',
-  feature_image: await picture(),
-  visibility: 'members',
-  lexical: lexical([p('A free first line.'), paywall(), p('Words for members.')])
-}, async slug => {
-  const intro = page.locator('.intro');
-  await preview(page, {custom: {intro_page: slug}});
-  expect((await page.goto('/')).status()).toBe(200);
-  await expect(headline(page)).toHaveText('A quieter introduction');
-  await expect(photo(page)).toBeVisible();
-  await expect(intro.getByText('Words for members.')).toHaveCount(0);
-  // Only the headline and the form are left: no message from Ghost about subscribing to read this.
-  expect((await intro.innerText()).split('\n').filter(line => line.trim())).toEqual(['A quieter introduction', 'Email address', 'Subscribe']);
-
-  await page.unrouteAll();
-  await signIn(page, 'free@example.com');
-  await preview(page, {custom: {intro_page: slug}});
-  await page.goto('/');
-  await expect(intro.getByText('Words for members.')).toBeVisible();
-  await expect(intro.locator('form')).toHaveCount(0);
-}));
-
-test('links and cards in the introduction work and stay in the text column', async ({page}) => {
-  const src = await picture();
-  await withPage({
-    title: 'Hello',
-    lexical: lexical([
-      p('Start with ', link('the notebook', '/keep-a-notebook/'), ', then write to me.'),
-      card('button', {buttonText: 'Write to me', alignment: 'left', buttonUrl: '/contact/'}),
-      ...['regular', 'wide', 'full'].map(cardWidth => image({src, width: 1600, height: 2000, cardWidth, alt: cardWidth}))
-    ])
-  }, async slug => {
-    await preview(page, {custom: {intro_page: slug}});
-    for (const [size, left, width] of [[PHONE, 20, 350], [DESKTOP, 432, 640]]) {
-      await page.setViewportSize(size);
-      await page.goto('/');
-      const intro = page.locator('.intro');
-      const parts = [intro.getByRole('link', {name: 'the notebook'}), intro.getByRole('link', {name: 'Write to me'}), ...await intro.locator('img').all()];
-      expect(parts).toHaveLength(5);
-      for (const part of parts) {
-        const edges = await box(part);
-        expect(edges.left).toBeGreaterThanOrEqual(left);
-        expect(edges.right).toBeLessThanOrEqual(left + width);
-      }
-      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(size.width);
-    }
-    await page.locator('.intro').getByRole('link', {name: 'the notebook'}).click();
-    await expect(page).toHaveURL(/\/keep-a-notebook\/$/);
-    await page.goBack();
-    await page.locator('.intro').getByRole('link', {name: 'Write to me'}).click();
-    await expect(page).toHaveURL(/\/contact\/$/);
-  });
-});
-
-test('a wide table or a long line of code scrolls by itself, and the page doesn’t', async ({page}) => withPage({
-  title: 'Hello',
-  lexical: lexical([
-    card('html', {html: `<table><tr>${'<td>Departures</td>'.repeat(12)}</tr></table>`}),
-    card('codeblock', {code: 'departure '.repeat(40), language: 'js'})
-  ])
-}, async slug => {
-  await preview(page, {custom: {intro_page: slug}});
+test('a long word in the introduction breaks instead of widening the page', async ({page}) => {
+  const word = 'Rindfleischetikettierungsüberwachungsaufgabenübertragungsgesetz';
+  await preview(page, {custom: {intro_headline: word, intro_text: word}});
   await page.setViewportSize({width: 320, height: 640});
   await page.goto('/');
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
-  for (const name of ['table', 'pre']) {
-    const wide = page.locator(`.intro ${name}`);
-    expect(await wide.evaluate(element => (element.scrollLeft = 50, element.scrollLeft)), name).toBe(50);
-  }
-}));
-
-test('a quote doesn’t look like the writer’s own words, in the introduction or in an article', async ({page}) => {
-  const words = 'You have used the word “quiet” eleven times.';
-  const body = lexical([p('A friend read my first draft and wrote back:'), quote(words), aside(words)]);
-  await withPage({title: 'Hello', lexical: body}, async slug => {
-    await preview(page, {custom: {intro_page: slug}});
-    for (const path of ['/', `/${slug}/`]) {
-      for (const size of [PHONE, DESKTOP]) {
-        await page.setViewportSize(size);
-        await page.goto(path);
-        const text = page.locator('.intro-content, .gh-content');
-        const look = locator => locator.evaluate(element => {
-          const {fontStyle, fontSize, textAlign, paddingInlineStart} = getComputedStyle(element);
-          return {fontStyle, fontSize: parseFloat(fontSize), textAlign, paddingInlineStart, left: Math.round(element.getBoundingClientRect().left)};
-        });
-        const own = await look(text.locator('p'));
-        const quoted = await look(text.locator('blockquote').first());
-        const large = await look(text.locator('blockquote.kg-blockquote-alt'));
-        const where = `${path} at ${size.width}px`;
-        expect(own.fontStyle, where).toBe('normal');
-        for (const {fontStyle, textAlign, paddingInlineStart, left} of [quoted, large]) {
-          expect({fontStyle, textAlign, paddingInlineStart, left}, where).toEqual({fontStyle: 'italic', textAlign: own.textAlign, paddingInlineStart: '0px', left: own.left});
-        }
-        expect(quoted.fontSize / own.fontSize, where).toBeCloseTo(1.28, 1);
-        expect(large.fontSize, where).toBeGreaterThan(quoted.fontSize * 1.1);
-      }
-    }
-  });
 });
-
-test('words that read from right to left end on the left, and still start at the line', async ({page}) => withPage({
-  title: 'مرحبا، أنا ماريت.',
-  lexical: lexical([p('أكتب عن العمل والبيت.')])
-}, async slug => {
-  await preview(page, {custom: {intro_page: slug}});
-  for (const size of [PHONE, DESKTOP]) {
-    await page.setViewportSize(size);
-    await page.goto('/');
-    for (const part of [headline(page), page.locator('.intro-content p')]) expect(await ends(part)).toEqual({period: 'left', at: size === PHONE ? 20 : 432});
-  }
-}));
 
 test('the whole row opens the post', async ({page}) => {
   for (const size of [PHONE, DESKTOP]) {
@@ -398,22 +237,18 @@ test('every page has one main heading', async ({page}) => {
 });
 
 test('nothing moves while a slow photo loads', async ({page}) => {
-  for (const custom of [{intro_page: 'intro'}, {intro_page: 'intro', intro_image: 'Wide'}, {intro_page: ''}]) {
-    await preview(page, {custom});
-    await page.route('**/content/images/**', async route => {
-      await new Promise(done => setTimeout(done, 1500));
-      await route.continue();
-    });
-    for (const size of [PHONE, DESKTOP]) {
-      await page.setViewportSize(size);
-      await page.goto('/');
-      await photo(page).evaluate(image => image.decode());
-      const shift = await page.evaluate(() => new Promise(done => {
-        new PerformanceObserver(list => done(list.getEntries().reduce((sum, {value}) => sum + value, 0))).observe({type: 'layout-shift', buffered: true});
-        setTimeout(done, 300, 0);
-      }));
-      expect(shift, `${JSON.stringify(custom)} at ${size.width}px`).toBeLessThan(.02);
-    }
-    await page.unrouteAll();
+  await page.route('**/content/images/**', async route => {
+    await new Promise(done => setTimeout(done, 1500));
+    await route.continue();
+  });
+  for (const size of [PHONE, DESKTOP]) {
+    await page.setViewportSize(size);
+    await page.goto('/');
+    await photo(page).evaluate(image => image.decode());
+    const shift = await page.evaluate(() => new Promise(done => {
+      new PerformanceObserver(list => done(list.getEntries().reduce((sum, {value}) => sum + value, 0))).observe({type: 'layout-shift', buffered: true});
+      setTimeout(done, 300, 0);
+    }));
+    expect(shift, `${size.width}px`).toBeLessThan(.02);
   }
 });

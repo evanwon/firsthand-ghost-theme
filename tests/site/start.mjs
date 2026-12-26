@@ -20,7 +20,7 @@ export const SITES = {
   writer: {port: 2368},
   // Ghost as it is after setup.
   new: {port: 2369},
-  // In Arabic, with everything too long and nothing to look at.
+  // In German and English, with everything too long and nothing to look at.
   difficult: {port: 2370},
   // The writer's site at an address that isn't the root.
   subfolder: {port: 2371, path: '/blog', fixture: 'writer'},
