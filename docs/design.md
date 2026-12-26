@@ -1,6 +1,6 @@
 # Firsthand: the design of a Ghost theme
 
-Searches of the web, Ghost's theme directory, GitHub and WordPress.org found no other theme called Firsthand. The name should be final before the first upload, because Ghost stores a theme's settings under its name and a rename loses them.
+Searches of the web, Ghost's theme directory, GitHub and WordPress.org found no other theme called Firsthand. The name stays, because Ghost stores a theme's settings under it and a rename loses them.
 
 ## What this is and why
 
@@ -251,7 +251,7 @@ Tests run against a real local Ghost at the version the theme supports, loaded w
 - Weight and layout shift against the limits above.
 - Screenshots of every page type and every editor card, looked at before a change is merged.
 - The light and dark choice: it is remembered on the next page and the next visit, no wrong colors flash, and Ghost's comments follow it.
-- Evan tries it on a real phone before the first release. Simulated phones don't prove share sheets, swipes or text rendering.
+- Evan tries what a simulated phone can't prove on a real one: swipes, pinching, the Back gesture and text rendering.
 
 ## Upkeep
 
@@ -259,16 +259,7 @@ Tests run against a real local Ghost at the version the theme supports, loaded w
 - **Every change:** goes through a pull request, whoever makes it. GitHub Actions runs all the checks on it once, pictures included, and it can't be merged until they pass. GitHub is the place for that because it checks everyone's changes the same way, and because its minutes are free for a public repository. Before a push, a hook runs only Ghost's validator, which takes seconds and turns itself on when the project is installed.
 - **Weekly in GitHub Actions:** the same checks, except the pictures, run against the newest Ghost and newest gscan. This is what catches Ghost changing underneath the theme. A failure opens a GitHub issue; a pass is silent.
 - **Dependencies:** Dependabot updates test tools and Actions, 7 days after a release at the earliest. The existing auto-merge workflow merges the npm packages; Actions wait for a person. Neither is ever part of the live theme.
-- **Releases:** merging a change to the theme's files into `main` puts it live a few minutes later. The pull request shows before and after pictures of what changed, so merging is the approval. The release validates the theme once more, uploads only the theme files, tags the version, and then loads the live homepage and newest article. A GitHub issue is opened if one is broken. Ghost puts the upload live at once when Firsthand is the active theme, and otherwise only installs it. Changes outside the theme's files, such as test tools, release nothing.
-- **Going back:** the release workflow can be run by hand for any earlier version, which goes live again under the number it had.
-- **Before launch:** automatic releases stay off until the first release, which is started by hand.
-
-## Moving evanw.com to Firsthand
-
-1. Test the theme locally against an export of the site's content, which Evan makes in Ghost Admin, plus a copy of the site's images, which that export leaves out. Both stay on this computer and out of the repository.
-2. Turn off the Deploy workflow in the Solo repository, so that the Solo theme that stays installed for step 5 doesn't change. While Firsthand is active, a later push there can't replace it, because Ghost doesn't activate an upload of another theme.
-3. Run the first Firsthand release, which installs it, activate it in Ghost Admin, and fill in the introduction and its photo. Evan approves this step when it happens.
-4. Turn on automatic releases, then check the live site: home, an article with old section links, subscribe, sign-in, search and comments.
-5. If anything is wrong, activate the Solo theme again in Ghost Admin. It stays installed.
-
-The job that holds the Ghost key runs no npm packages. The key belongs in an environment that only `main` can use, as in Solo. GitHub's free plan offers those to public repositories only, which is one reason why this one is public.
+- **Releases:** merging a change to the theme's files into `main` puts it live a few minutes later. The pull request shows before and after pictures of what changed, so merging is the approval. The release validates the theme once more, uploads only the theme files, tags the version, and then loads the live homepage and the article that changed last. A GitHub issue is opened if one is broken. Ghost puts the upload live at once when Firsthand is the active theme, and otherwise only installs it. Changes outside the theme's files, such as test tools, release nothing.
+- **Going back:** the release workflow can be run by hand for any earlier version, which goes live again under the number it had. Another theme that is still installed can also be activated in Ghost Admin.
+- **Turning releases off:** set the repository variable `AUTO_RELEASE` to anything but `on`. A release can still be started by hand.
+- **The Ghost key:** the job that holds it runs no npm packages. The key belongs in an environment that only `main` can use. GitHub's free plan offers those to public repositories only, which is one reason why this one is public.
