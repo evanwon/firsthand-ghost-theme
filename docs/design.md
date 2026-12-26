@@ -91,7 +91,6 @@ The owner can pick others in Ghost's own font settings, as in Ghost's Source the
 | Summary under the title | 20px | 22px |
 | Article text | 18px, line height 1.62 | 19px, line height 1.68 |
 | Post title in a list | 26px, weight 600 | 26px |
-| Post title without a summary | 19px, weight 600 | 21px |
 | Dates and captions | 15px | 15px |
 
 ### Layout
@@ -114,8 +113,8 @@ From top to bottom:
 
 1. **Introduction.** The photo, the headline, a short text and the subscribe form. On a phone the photo comes first, square, edge to edge, up to 52% of the screen height. On a phone on its side it is a smaller square, lined up with the text. On desktop it fills the margin column at 4:5, with its left edge under the site name and above the dates. Running off the left edge of the window there, with space above and below it, looked like a mistake.
 2. **Featured posts**, if the owner turns them on: up to four titles in a compact list under the heading "Featured". They also stay in their normal place below.
-3. **Posts**, newest first, 25 to a page. The first five have date and main tag, title and summary. The rest are a date and a title, so the page shows many posts and the footer is still within reach. The list has no images, because feature images on personal sites vary too much in style and shape to sit well together, and titles are what people scan. The whole row is tappable. Posts limited to members or paying members say so beside the date.
-4. A link to older posts. The second page and later show the list without the introduction, all of it dates and titles.
+3. **Posts**, newest first, 25 to a page: date and main tag, title, summary. The list has no images, because feature images on personal sites vary too much in style and shape to sit well together, and titles are what people scan. The whole row is tappable. Posts limited to members or paying members say so beside the date.
+4. A link to older posts. The second page and later show the list without the introduction.
 
 An owner's `routes.yaml` can give the posts, or a selection of them, another address, such as `/blog/`. The list there opens with the heading "Latest", and a homepage without posts of its own shows no list.
 
@@ -131,7 +130,7 @@ Until the owner fills them in, the introduction uses the site's title and descri
 - The feature image with its caption. The image keeps its own shape, never cropped. It runs edge to edge on phones, however tall that makes it. On desktop it runs from the line off the right edge, like a wide image, and is no taller than the window.
 - The article.
 - All public tags, in the text color, because they are links. They appear only here, and the comment count only with the comments, so the only thing at the top that is repeated further down is the author.
-- The author's photo, name and bio with the subscribe form, as one block. Someone who has just finished reading is the likeliest to subscribe, and the bio is the reason to, so the form has no heading of its own unless the owner wrote one. Several authors have their names and bios, and then the form with its heading, as does an author without a bio. Readers without access don't get the form, because Ghost's message has asked them already.
+- The author's photo, name and bio with the subscribe form, as one block. Someone who has just finished reading is the likeliest to subscribe, and the bio is the reason to, so the form has no heading of its own unless the owner wrote one. Without a bio, the form's heading takes its place beside the photo. Several authors have their names and bios, and then the form with its heading. Readers without access don't get the form, because Ghost's message has asked them already.
 - Two more posts under "Read next", as in a list: the newest with the same main tag, then the newest of the others. The next and previous posts by date would help only those who read a site in order.
 - Comments, when they are on. They come last because a long discussion would bury the posts, and because Ghost's own invitation to sign up is at the top of them.
 - The footer.
@@ -139,7 +138,7 @@ Until the owner fills them in, the introduction uses the site's title and descri
 ### Other pages
 
 - **Page:** the article layout without date, tags, author or more posts. It follows Ghost's "Show title and feature image" setting.
-- **Topic:** name, description and image if set, then the post list, as on the homepage.
+- **Topic:** name, description and image if set, then the post list.
 - **Author:** photo, name, bio, location, website and social accounts, then the post list.
 - **Not found:** a plain sentence saying the page doesn't exist, a search button and the five newest posts.
 - **Server error:** a self-contained page that depends on no Ghost data, because Ghost may not be able to supply any.

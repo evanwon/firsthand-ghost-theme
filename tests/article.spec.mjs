@@ -1,5 +1,5 @@
 import {expect} from '@playwright/test';
-import {copied, owner, preview, test, withArticle, withClipboard} from './helpers.mjs';
+import {copied, owner, preview, signIn, test, withArticle, withClipboard} from './helpers.mjs';
 import {aside, card, code, h, h2, image, italic, lexical, link, p, quote} from './site/lexical.mjs';
 
 const PHONE = {width: 390, height: 844};
@@ -365,15 +365,25 @@ test('the owner’s heading for the form is above it, after the bio too', async 
   await expect(page.locator('.author').getByRole('heading')).toHaveText(['Evan Firsthand', 'Letters from Evan']);
 });
 
-test('an author without a bio leaves the form, with its heading', async ({page}) => {
+test('without a bio, the form’s heading is beside the photo in its place', async ({page}) => {
   const admin = await owner();
-  const {id} = await admin.author({name: 'No Bio', slug: 'no-bio'});
+  const {users: [{profile_image}]} = await admin.request('GET', 'users/me/');
+  const {id} = await admin.author({name: 'No Bio', slug: 'no-bio', profile_image});
   try {
     await withArticle({authors: [{id}], lexical: lexical([p(WORDS)])}, async path => {
+      for (const size of [PHONE, DESKTOP]) {
+        await page.setViewportSize(size);
+        await page.goto(path);
+        await expect(page.locator('.author').getByRole('heading')).toHaveText(['No Bio', 'New posts by email']);
+        const [photo, name, heading, form] = await Promise.all(['img', 'h2', 'h2 + h2', 'form'].map(part => box(page.locator(`.author ${part}`).first())));
+        for (const words of [name, heading]) expect(words.left).toBeGreaterThan(photo.right);
+        expect(name.bottom <= heading.top && heading.bottom < form.top).toBe(true);
+        if (size === DESKTOP) expect(Math.abs(form.bottom - photo.bottom)).toBeLessThan(3);
+      }
+      // A member has no form to see, and the name is already at the top.
+      await signIn(page, 'free@example.com');
       await page.goto(path);
-      await expect(page.locator('.author')).toHaveCount(0);
-      await expect(page.locator('main > article > h2')).toHaveText('New posts by email');
-      await expect(page.locator('main > article > form')).toBeVisible();
+      await expect(page.locator('.author')).toBeHidden();
     });
   } finally {
     await admin.request('DELETE', `users/${id}/`);

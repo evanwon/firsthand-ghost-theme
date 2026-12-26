@@ -271,12 +271,16 @@ main > :is(article, .opening) { display: flow-root; padding-top: 28px; }
 .tags + .signed { margin-top: 36px; }
 .signed > * { grid-column: 1 / -1; }
 .signed img { grid-area: 1 / 1 / span 2 / 2; width: 80px; height: 80px; margin-inline-end: 16px; border-radius: 4px; object-fit: cover; object-position: 50% 20%; }
-.signed img ~ :is(h2:first-of-type, p) { grid-column: 2; }
+.signed img ~ :is(h2:first-of-type, h2 + h2, p) { grid-column: 2; }
 .signed img + h2 { align-self: end; }
 .signed .signup, .signed .button[href] { justify-self: start; margin-top: 20px; }
 .signed .signup { width: 100%; }
 .signed h2 ~ h2 { margin-top: 20px; font-size: 1.0625rem; letter-spacing: 0; }
 .signed h2 ~ h2 + * { margin-top: 12px; }
+/* Without a bio, the form's heading is in its place. Without either there is nothing to say. */
+.signed h2 + h2 { margin-top: 4px; color: var(--soft); font: 400 1.0625rem/1.55 var(--serif); }
+.signed h2 + h2 + * { margin-top: 20px; }
+.signed:not(:has(> p, > h2 + h2)) { display: none; }
 main > article > h2 { margin-top: 48px; }
 
 .comments { margin-top: 64px; }
@@ -366,6 +370,7 @@ main > article > h2 { margin-top: 48px; }
   .signed img { grid-row-end: span 4; width: 120px; height: 150px; margin-inline-end: 24px; }
   .signed img ~ :nth-child(n) { grid-column: 2; }
   .signed img + h2 { align-self: start; margin-top: -4px; }
+  .signed:has(> h2 + h2) img { height: 124px; }
 
   .comments { margin-top: 96px; }
 }
