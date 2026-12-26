@@ -6,7 +6,8 @@
         "hooks": [
           {
             "type": "command",
-            "command": "bash \"$CLAUDE_PROJECT_DIR/scripts/session-brief.sh\""
+            "command": "cd \"$CLAUDE_PROJECT_DIR\" && node scripts/turn-on-hooks.mjs",
+            "timeout": 10
           }
         ]
       }
