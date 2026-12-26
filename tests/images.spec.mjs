@@ -170,18 +170,6 @@ test('arrow keys and buttons move through a gallery and stop at its ends', async
   await expect.poll(() => shown(page)).toBe(MORNINGS[3]);
 });
 
-test('arrow keys follow the direction a page is read in', async ({page}) => {
-  await page.goto('/images/');
-  await page.evaluate(() => document.documentElement.dir = 'rtl');
-  await open(page, GALLERY, null);
-  await page.keyboard.press('ArrowLeft');
-  await expect.poll(() => shown(page)).toBe(MORNINGS[1]);
-  await button(viewer(page), 'Next').click();
-  await expect(viewer(page).getByRole('status')).toHaveText(/^3 of 5/);
-  await page.keyboard.press('ArrowRight');
-  await expect.poll(() => shown(page)).toBe(MORNINGS[1]);
-});
-
 test.describe('on a touch screen', () => {
   test.use({viewport: PHONE, isMobile: true, hasTouch: true, deviceScaleFactor: 2});
 

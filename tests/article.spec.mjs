@@ -1,5 +1,5 @@
 import {expect} from '@playwright/test';
-import {copied, ends, owner, test, withArticle, withClipboard} from './helpers.mjs';
+import {copied, owner, test, withArticle, withClipboard} from './helpers.mjs';
 import {aside, card, code, h, h2, image, italic, lexical, link, p, quote} from './site/lexical.mjs';
 
 const PHONE = {width: 390, height: 844};
@@ -323,31 +323,6 @@ test('italics stand out in a quote, and an embed’s own text is left alone', as
   }
 }));
 
-test('an article in Arabic ends its lines on the left, and still starts at the line', async ({page}) => withArticle({
-  title: 'الصبر والخبز.', custom_excerpt: 'عن الخبز والعمل والبيت.', lexical: lexical([p('أكتب عن العمل والبيت.'), h2('عن الخبز.'), aside('الخبز لا ينتظر أحدا.')])
-}, async path => {
-  for (const size of [PHONE, DESKTOP]) {
-    await page.setViewportSize(size);
-    await page.goto(path);
-    for (const part of ['h1', '.opening .summary', '.gh-content > p', '.gh-content > h2', '.gh-content > blockquote']) {
-      expect(await ends(page.locator(part).first()), part).toEqual({period: 'left', at: size === PHONE ? 20 : LINE});
-    }
-  }
-}));
-
-test('Arabic and Hebrew have no slanted quotes or tightened headings, and English with a word of either keeps them', async ({page}) => {
-  const looks = {};
-  for (const [language, title, words] of [
-    ['English', 'The Arabic word سلام', 'It means peace'], ['Arabic', 'الصبر والخبز', 'الخبز لا ينتظر أحدا'], ['Hebrew', 'לחם ושלום', 'הלחם לא מחכה']
-  ]) {
-    await withArticle({title, lexical: lexical([p(words), h2(words), quote(words)])}, async path => {
-      await page.goto(path);
-      looks[language] = await page.locator('.gh-content > :is(h2, blockquote)').evaluateAll(all => all.map(element => getComputedStyle(element)).map(({letterSpacing, fontStyle}) => [parseFloat(letterSpacing) < 0, fontStyle]));
-    });
-  }
-  expect(looks).toEqual({English: [[true, 'normal'], [false, 'italic']], Arabic: [[false, 'normal'], [false, 'normal']], Hebrew: [[false, 'normal'], [false, 'normal']]});
-});
-
 test.describe(() => {
   // /cards/ has a Transistor card.
   test.use({standIns: true});
@@ -423,7 +398,6 @@ test('without scripts there is nothing that does nothing', async ({browser}) => 
   await expect(page.getByRole('heading', {name: 'Comments'})).toBeHidden();
   await page.goto('/letters-i-didnt-send/');
   await expect(page.getByRole('heading', {name: 'This post is for subscribers only'})).toBeVisible();
-  await expect(page.getByText('Already have an account?')).toBeHidden();
 });
 
 // Only Chromium measures it.

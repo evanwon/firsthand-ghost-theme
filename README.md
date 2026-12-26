@@ -19,18 +19,14 @@ Don't change the name `firsthand`. Ghost names a theme after its zip file and st
 
 ## Writing your introduction
 
-The introduction at the top of the homepage is a normal Ghost page. Its title is the headline, its feature image is the photo, and its text follows below.
+The introduction at the top of the homepage has a photo, a headline and a sentence or two.
 
-1. In Ghost Admin, go to **Pages → New page**. Give the page a short title, such as your name or a greeting: the headline is in large type, and a whole sentence there pushes your posts off a phone's first screen.
-2. Write the text. A sentence or two about who you are and what you write about are enough.
-3. In the page's settings, set **Page URL** to `intro`.
-4. Under **Meta data** in the same settings, set **Canonical URL** to the address of your homepage, such as `https://example.com/`. The page keeps an address of its own, and this tells search engines to list the homepage instead.
-5. Publish the page.
-6. Go to **Settings → Design & branding → Customize → Theme**, write `intro` in **Intro page**, and save.
+1. Go to **Settings → Design & branding → Customize**.
+2. On the **Brand** tab, upload your photo as **Publication cover**. The theme shows it upright on wide screens and square on phones, so choose one with room around your face.
+3. On the **Theme** tab, write your name or a short greeting in **Intro headline**. The headline is large, so a few words look best.
+4. Write a sentence or two about yourself in **Intro text**, and save. A link in it is written in HTML with its full address: `I write <a href="https://example.com/tag/essays/">essays</a>.`
 
-Until you choose a page, the homepage shows your site's title, its description and its publication cover.
-
-On the homepage, footnotes and code in the introduction look the way Ghost makes them, without the theme's additions described below.
+If a box is empty, the homepage shows your site's title or description instead. Without a publication cover, it shows no photo.
 
 ## Settings
 
@@ -41,8 +37,8 @@ All seven are in Ghost Admin under **Settings → Design & branding → Customiz
 | Color scheme | **Match device** follows each reader's device and lets readers choose light or dark themselves. **Light** and **Dark** show everybody the same. |
 | Dark logo | A logo for dark pages. Without one, they show your normal logo. |
 | Subscribe heading | The heading above the email form at the bottom of the page. If it is empty, the heading is “New posts by email”. |
-| Intro page | The last part of your introduction page's address, such as `intro`. |
-| Intro image | **Portrait** puts the photo beside the introduction on wide screens. **Wide** is for landscape pictures. **None** shows no image. |
+| Intro headline | The large words at the top of the homepage. If it is empty, they are your site's title. |
+| Intro text | The words under the headline. If it is empty, they are your site's description. |
 | Show featured posts | Lists up to four posts that you marked with **Feature this post** above the others. |
 | Show contents | Lists the sections of an article beside it, or under its title on a phone. Only articles with three or more second-level headings (**Heading 2** in the editor) have the list. |
 
@@ -104,7 +100,7 @@ And this to **Site footer**:
 
 ## Subscribing
 
-Readers who aren't signed in see an email form on the homepage and at the bottom of each page. On an article for members, a message with a subscribe button takes its place. The forms follow **Settings → Access**: if only paying members can subscribe, a button opens your plans instead, and if nobody can, there is no form.
+Readers who aren't signed in see an email form on the homepage and at the bottom of each page. On an article for members, Ghost's own message with a subscribe button takes its place. The forms follow **Settings → Access**: if only paying members can subscribe, a button opens your plans instead, and if nobody can, there is no form.
 
 Ghost's floating subscribe button repeats these forms and covers part of the text on a phone. To turn it off, go to **Settings → Signup portal → Customize → Look & feel** and switch off **Show portal button**.
 

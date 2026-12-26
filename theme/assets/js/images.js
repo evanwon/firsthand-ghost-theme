@@ -1,4 +1,4 @@
-// Opens an article's images full screen, in viewer.hbs. menu.js closes it for Ghost's search.
+// Opens an article's images full screen, in viewer.hbs. site.js closes it for Ghost's search.
 const dialog = document.querySelector('.viewer');
 const strip = dialog.querySelector('.strip');
 const caption = dialog.querySelector('figcaption');
@@ -41,7 +41,7 @@ function open(index) {
 }
 
 function show() {
-  const index = Math.round(Math.abs(strip.scrollLeft) / strip.scrollWidth * images.length);
+  const index = Math.round(strip.scrollLeft / strip.scrollWidth * images.length);
   if (index === shown) return;
   shown = index;
   previous.ariaDisabled = !index;

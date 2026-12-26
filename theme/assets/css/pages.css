@@ -3,7 +3,7 @@
 /* Introduction */
 
 .intro { display: grid; grid-template-columns: var(--cols); }
-/* A square up to 52% of the screen's height, and down to 3:2 so that the rest fits. --rest is the header, five lines of headline and the form. A crop keeps the top, where faces are. */
+/* A square up to 52% of the screen's height, and down to 3:2 so that the rest fits. --rest is the header, five lines of words and the form. A crop keeps the top, where faces are. */
 .intro-photo { --rest: 23rem; grid-column: full; width: 100%; aspect-ratio: 1; max-height: min(52svh, max(66.7vw, 100svh - var(--rest))); object-fit: cover; object-position: 50% 15%; }
 @media (max-width: 357px) {
   /* The button is under the field here. */
@@ -19,19 +19,11 @@
 .intro h1 { font-size: clamp(2.125rem, 9.2vw, 2.75rem); line-height: 1.06; font-weight: 500; letter-spacing: -.028em; }
 .intro-text > :is(.signup, .button) { margin-top: 24px; }
 
-/* Lists, links, quotes, code and tables are in article.css. */
 .intro-content { max-width: 40rem; margin-top: 14px; font: 400 1.1875rem/1.5 var(--serif); }
-.intro-content > * + * { margin-top: .9em; }
-/* The same distance, in larger type. */
-.intro-content > * + blockquote { margin-top: .7em; }
-.intro-content > * + .kg-blockquote-alt { margin-top: .56em; }
-.intro-content :is(h1, h2, h3, h4, h5, h6) { line-height: 1.2; font-weight: 600; letter-spacing: -.018em; }
-.intro-content iframe { max-width: 100%; }
 
 @media (min-width: 800px) {
   .intro { padding-top: clamp(20px, 4vh, 48px); }
   .intro-photo { grid-column: full-start / margin-end; aspect-ratio: 4 / 5; max-height: none; }
-  .intro-photo.wide { grid-column: axis-start / full-end; grid-row: 2; aspect-ratio: 2.35; margin-top: clamp(36px, 6vh, 64px); }
   .intro-text, .intro-text:first-child { grid-column: axis-start / full-end; grid-row: 1; padding-block: 0; padding-inline-end: var(--edge); }
   /* The capitals start level with the top of the photo. */
   .intro h1 { max-width: 19em; font-size: clamp(2.5rem, 4.3vw, 4.5rem); text-box: trim-start cap alphabetic; }
@@ -51,7 +43,7 @@ main > .intro-photo { margin-top: 32px; }
 .facts a { display: block; padding-block: inherit; margin-block: calc((1lh - 44px) / 2); }
 
 @media (min-width: 800px) {
-  main > .intro-photo { width: calc(100% - var(--axis)); margin: 52px 0 0; margin-inline-start: var(--axis); aspect-ratio: 2.35; }
+  .intro-photo.wide { width: calc(100% - var(--axis)); margin: 52px 0 0; margin-inline-start: var(--axis); aspect-ratio: 2.35; }
   .profile .intro-photo { grid-column: margin; width: 12rem; border-radius: 4px; }
 }
 
@@ -107,8 +99,4 @@ main > .intro-photo { margin-top: 32px; }
   :is(.picks, .recs) > h2 { grid-column: margin; }
   .picks a { font-size: 1.3125rem; }
   .picks ul, .recommendation:first-child { margin-top: 0; }
-}
-
-@media print {
-  .intro-photo { width: auto !important; max-height: 6cm !important; }
 }

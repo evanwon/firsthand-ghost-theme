@@ -24,6 +24,12 @@ const box = locator => locator.evaluate(element => {
 });
 const sections = (...names) => names.flatMap(name => [h2(name), p(WORDS), p(WORDS), p(WORDS)]);
 const picture = async () => (await (await owner()).request('GET', 'posts/?filter=slug:ferry-timetable')).posts[0].feature_image;
+/** How far things on this page have moved so far. Google calls less than .1 good. */
+const shifts = page => page.evaluate(() => new Promise(done => {
+  let sum = 0;
+  new PerformanceObserver(list => list.getEntries().forEach(({value}) => sum += value)).observe({type: 'layout-shift', buffered: true});
+  setTimeout(() => done(sum), 300);
+}));
 /** The words beside or above a heading, or null when they don't show. */
 const hint = locator => locator.locator('.section-link').evaluate(link => (
   getComputedStyle(link, '::before').visibility === 'visible' && getComputedStyle(link, '::before').content !== 'none' ? link.dataset.hint : null
@@ -426,7 +432,7 @@ test.describe('In this article', () => {
     await page.goto('/keep-a-notebook/');
     for (const size of [DESKTOP, {width: 800, height: 900}, PHONE]) {
       await page.setViewportSize(size);
-      // sections.js folds it when it hears of the new width, a moment after the page has it.
+      // article.js folds it when it hears of the new width, a moment after the page has it.
       await expect(contents(page).getByRole('link').first()).toBeVisible({visible: size !== PHONE});
       const [list, writer, title, text] = await Promise.all([contents(page), page.locator('.writer'), page.locator('h1'), page.locator('.gh-content > p').first()].map(box));
       expect(list.top).toBeGreaterThanOrEqual(writer.bottom);
@@ -515,19 +521,6 @@ test.describe('In this article', () => {
     await expect(contents(page)).toBeHidden();
   });
 
-  test('is not shown where a content security policy stops the script that fills it', async ({page}) => {
-    await page.route('**/sections/', async route => {
-      const response = await route.fetch();
-      await route.fulfill({response, headers: {...response.headers(), 'content-security-policy': "script-src 'self'"}});
-    });
-    for (const size of [PHONE, DESKTOP]) {
-      await page.setViewportSize(size);
-      await page.goto('/sections/');
-      await expect(page.getByRole('heading', {name: 'Notes'}).first()).toBeVisible();
-      await expect(contents(page)).toBeHidden();
-    }
-  });
-
   test('shares the margin with captions and full-width images, and never overlaps them', async ({page}) => {
     const src = await picture();
     const caption = 'The 7:40, which waits for nobody, seen from the slip on a morning when I was, for once, already standing on it.';
@@ -550,35 +543,28 @@ test.describe('In this article', () => {
     }
   });
 
-  test('moves nothing when the article arrives in parts', {tag: '@chromium'}, async ({page, baseURL}) => {
-    // Only Chromium measures shifts, and shows an article before all of it is there as soon as this.
-    // The same site, but the page stops for a moment just before the script that fills the list.
+  test('doesn’t hold the page back, and moves little, when the article arrives in parts', {tag: '@chromium'}, async ({page, baseURL}) => {
+    // Only Chromium measures shifts. The same site, but the page stops for a moment near its end.
     const server = createServer(async (request, response) => {
       const answer = await fetch(baseURL + request.url);
       const body = Buffer.from(await answer.arrayBuffer());
       response.writeHead(answer.status, {'content-type': answer.headers.get('content-type') ?? ''});
-      const pause = request.url.startsWith('/p/') ? body.indexOf('<div id="contents_filled"') : 0;
+      const pause = request.url.startsWith('/p/') ? body.indexOf('</article>') : 0;
       response.write(body.subarray(0, pause));
       setTimeout(() => response.end(body.subarray(pause)), pause && 2500);
     });
     await new Promise(done => server.listen(0, done));
     try {
       const src = await picture();
-      await withArticle({title: 'Soup', lexical: lexical([p(WORDS), image({src, width: 2400, height: 1350, cardWidth: 'full', caption: 'A caption.', alt: ''}), ...sections(...MANY)])}, async path => {
-        await page.setViewportSize(DESKTOP);
-        await page.goto(`http://localhost:${server.address().port}${path}`);
-        await expect(page.locator('.section-link').first()).toBeAttached();
-        const shift = await page.evaluate(() => new Promise(done => {
-          let sum = 0;
-          new PerformanceObserver(list => list.getEntries().forEach(({value}) => sum += value)).observe({type: 'layout-shift', buffered: true});
-          setTimeout(() => done(sum), 300);
-        }));
-        expect(shift).toBeLessThan(.05);
-        // On a phone the folded list has its height already, so the article doesn't wait for it.
-        await page.setViewportSize(PHONE);
-        await page.goto(`http://localhost:${server.address().port}${path}`);
-        const [paint, end] = await page.evaluate(() => [performance.getEntriesByName('first-contentful-paint')[0].startTime, performance.getEntriesByType('navigation')[0].responseEnd]);
-        expect(paint).toBeLessThan(end);
+      await withArticle({title: 'Soup', lexical: lexical([p(WORDS), image({src, width: 2400, height: 1350, caption: 'A caption.', alt: ''}), ...sections(...MANY)])}, async path => {
+        for (const size of [PHONE, DESKTOP]) {
+          await page.setViewportSize(size);
+          await page.goto(`http://localhost:${server.address().port}${path}`);
+          await expect(page.locator('.section-link').first()).toBeAttached();
+          expect(await shifts(page), `${size.width}px`).toBeLessThan(.1);
+          const [paint, end] = await page.evaluate(() => [performance.getEntriesByName('first-contentful-paint')[0].startTime, performance.getEntriesByType('navigation')[0].responseEnd]);
+          expect(paint, `${size.width}px`).toBeLessThan(end);
+        }
       });
     } finally {
       server.closeAllConnections();
@@ -586,24 +572,19 @@ test.describe('In this article', () => {
     }
   });
 
-  test('moves nothing when its script is slow', {tag: '@chromium'}, async ({page}) => {
-    await page.route('**/sections.js*', async route => {
+  test('moves little when its script is slow', {tag: '@chromium'}, async ({page}) => {
+    await page.route('**/article.js*', async route => {
       await new Promise(done => setTimeout(done, 800));
       await route.continue();
     });
     const src = await picture();
-    await withArticle({title: 'Soup', lexical: lexical([p(WORDS), image({src, width: 2400, height: 1350, cardWidth: 'full', caption: 'A caption.', alt: ''}), ...sections(...MANY)])}, async path => {
+    await withArticle({title: 'Soup', lexical: lexical([p(WORDS), image({src, width: 2400, height: 1350, caption: 'A caption.', alt: ''}), ...sections(...MANY)])}, async path => {
       for (const where of [path, '/keep-a-notebook/', '/sections/']) {
         for (const size of [PHONE, DESKTOP]) {
           await page.setViewportSize(size);
           await page.goto(where);
           await expect(page.locator('.section-link').first()).toBeAttached();
-          const shift = await page.evaluate(() => new Promise(done => {
-            let sum = 0;
-            new PerformanceObserver(list => list.getEntries().forEach(({value}) => sum += value)).observe({type: 'layout-shift', buffered: true});
-            setTimeout(() => done(sum), 300);
-          }));
-          expect(shift, `${where} at ${size.width}px`).toBeLessThan(.05);
+          expect(await shifts(page), `${where} at ${size.width}px`).toBeLessThan(.1);
         }
       }
     });

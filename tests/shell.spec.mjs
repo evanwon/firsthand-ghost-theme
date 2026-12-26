@@ -30,7 +30,6 @@ test('Search opens Ghost’s own window', async ({page}) => {
 });
 
 test.describe('the subscribe form', () => {
-  const FAILED = 'The email couldn’t be sent. Check the address, or try again later.';
   const answer = (page, status, message) => page.route('**/members/api/send-magic-link/', route => (
     status ? route.fulfill({status, json: {errors: [{message}]}}) : route.abort()
   ));
@@ -53,32 +52,17 @@ test.describe('the subscribe form', () => {
     await expect(status.locator('svg').filter({visible: true})).toHaveCount(1);
   });
 
-  test('says in the theme’s words that it failed, and can then succeed', async ({page}) => {
+  test('shows Ghost’s message when it fails, and can then succeed', async ({page}) => {
     const {send, status} = await open(page);
-    for (const [code, message] of [[500, 'x'], [400, 'Email is not valid'], [0]]) {
-      await answer(page, code, message);
-      await send();
-      await expect(status).toHaveText(FAILED, {useInnerText: true});
-      await page.unrouteAll();
-    }
-    const failure = await status.locator('svg').filter({visible: true}).innerHTML();
+    const icon = () => status.locator('svg').filter({visible: true}).innerHTML();
+    await answer(page, 400, 'Email is not valid');
+    await send();
+    await expect(status).toHaveText('Failed to send magic link email', {useInnerText: true});
+    const failure = await icon();
+    await page.unrouteAll();
     await send();
     await expect(status).toHaveText('Email sent. Open the link in it to finish subscribing.', {useInnerText: true});
-    expect(await status.locator('svg').filter({visible: true}).innerHTML()).not.toBe(failure);
-  });
-
-  test('keeps what Ghost says when that is more useful', async ({page}) => {
-    const {send, status} = await open(page);
-    for (const message of [
-      'Too many different sign-in attempts, try again in 10 minutes',
-      'Too many sign-up attempts, try again later',
-      'Signups from this email domain are currently restricted.'
-    ]) {
-      await answer(page, 429, message);
-      await send();
-      await expect(status).toHaveText(message, {useInnerText: true});
-      await page.unrouteAll();
-    }
+    expect(await icon()).not.toBe(failure);
   });
 
   test('shows that it is sending, in a button of the same size, and sends once', async ({page}) => {
@@ -168,7 +152,7 @@ test.describe('fonts chosen in Ghost', () => {
         const font = request.url().match(/\/fonts\/([a-z-]+?)(-italic)?-latin(-ext)?\.woff2/);
         if (font) asked.add(font[1]);
       });
-      await preview(page, {...chosen, custom: {intro_page: 'intro', show_contents: true}});
+      await preview(page, {...chosen, custom: {show_contents: true}});
       for (const path of ['/', '/keep-a-notebook/', '/cards/']) {
         await page.goto(path, {waitUntil: 'networkidle'});
         expect(await fonts(page, TITLES), `titles on ${path}`).toEqual([found.titles]);
@@ -186,7 +170,7 @@ test.describe('fonts chosen in Ghost', () => {
       return page.locator('h1').evaluate(title => parseFloat(getComputedStyle(title).lineHeight) / parseFloat(getComputedStyle(title).fontSize));
     };
     for (const path of ['/', '/keep-a-notebook/']) expect(await lineHeight(path), path).toBeLessThan(1.1);
-    await preview(page, {hf: 'Libre Baskerville', custom: {intro_page: 'intro'}});
+    await preview(page, {hf: 'Libre Baskerville'});
     for (const path of ['/', '/keep-a-notebook/']) expect(await lineHeight(path), path).toBeCloseTo(1.15);
   });
 });

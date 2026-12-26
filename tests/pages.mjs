@@ -36,11 +36,11 @@ export const PAGES = [
     'article': '/patience/',
     'title of one word': '/one-word/',
     'images': '/pictures/',
-    'cards, in English': '/cards/',
+    'cards': '/cards/',
     'article for members': '/members/',
     'page': '/about/',
     'topic': '/tag/bread/',
-    'author': '/author/salma/',
+    'author': '/author/elisabeth/',
     'not found': '/no-such-page/'
   }),
   ...on('subfolder', {

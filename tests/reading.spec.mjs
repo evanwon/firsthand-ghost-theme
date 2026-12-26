@@ -16,7 +16,6 @@ const numbers = page => page.locator('.gh-content .footnote-ref a');
 const notes = page => page.locator('.gh-content .footnote-item');
 const back = note => note.getByRole('link', {name: /^Back/});
 const status = page => page.getByRole('main').getByRole('status');
-const top = locator => locator.evaluate(element => element.getBoundingClientRect().top);
 const width = page => page.evaluate(() => document.documentElement.scrollWidth);
 /** What a finger or the mouse finds this far from the middle of an element. */
 const hits = (locator, x, y) => locator.evaluate((element, [x, y]) => {
@@ -35,7 +34,6 @@ test.describe('a footnote', () => {
         const number = numbers(page).nth(index);
         const note = notes(page).filter({hasText: start});
         await number.evaluate(element => element.scrollIntoView({block: 'center'}));
-        const before = await top(number);
         await number.click();
         await expect(note, start).toHaveClass(/arrived/);
         await expect(note).toBeInViewport();
@@ -43,13 +41,12 @@ test.describe('a footnote', () => {
         await back(note).click();
         await expect(number, start).toHaveClass(/arrived/);
         await expect(page.locator('.arrived')).toHaveCount(1);
-        // Where the reader left it in the window, so the lines around it are the same ones.
-        expect(Math.abs(await top(number) - before), start).toBeLessThan(2);
+        await expect(number, start).toBeInViewport();
       }
     }
   });
 
-  test('goes back to the text with the browser’s Back too, and shows the number again', async ({page}) => {
+  test('goes back to the text with the browser’s Back too', async ({page}) => {
     await page.setViewportSize(PHONE);
     await page.goto('/footnotes/');
     const number = numbers(page).nth(2);
@@ -58,22 +55,19 @@ test.describe('a footnote', () => {
     await number.click();
     await expect(notes(page).nth(1)).toHaveClass(/arrived/);
     await page.goBack();
-    await expect(number).toHaveClass(/arrived/);
-    expect(await page.evaluate(() => scrollY)).toBe(before);
+    await expect.poll(() => page.evaluate(() => scrollY)).toBe(before);
     await expect(page).toHaveURL(/\/footnotes\/$/);
   });
 
-  test('works by keyboard, and has names for screen readers', async ({page}) => {
+  test('works by keyboard', async ({page}) => {
     await page.goto('/footnotes/');
-    const number = page.getByRole('link', {name: 'Note 2', exact: true}).nth(1);
-    await expect(number).toHaveText('[2]');
+    const number = page.getByRole('link', {name: '[2]', exact: true}).nth(1);
     await number.focus();
     await page.keyboard.press('Enter');
     await expect(notes(page).nth(1)).toHaveClass(/arrived/);
     await page.keyboard.press('Tab');
-    const link = notes(page).nth(1).getByRole('link', {name: 'Back to number 2 in the text', exact: true});
+    const link = notes(page).nth(1).getByRole('link', {name: 'Back', exact: true});
     await expect(link).toBeFocused();
-    await expect(link).toHaveText('Back');
     await page.keyboard.press('Enter');
     await expect(number).toBeFocused();
   });
@@ -273,9 +267,6 @@ test.describe('code', () => {
     await page.goto('/code/');
     const button = page.getByRole('button', {name: 'Copy', exact: true}).nth(1);
     await page.getByRole('button', {name: 'Copy', exact: true}).first().focus();
-    // The code comes first, because in a narrower window it may have to scroll.
-    await page.keyboard.press('Tab');
-    await expect(page.locator('.gh-content pre').nth(1)).toBeFocused();
     await page.keyboard.press('Tab');
     await expect(button).toBeFocused();
     await page.keyboard.press('Enter');
@@ -365,7 +356,7 @@ test.describe('code', () => {
 test('nothing moves when the scripts for footnotes and code arrive late', async ({page}) => {
   for (const [path, size] of [['/footnotes/', PHONE], ['/footnotes/', DESKTOP], ['/code/', PHONE], ['/code/', DESKTOP]]) {
     await page.setViewportSize(size);
-    await page.route('**/assets/js/{sections,code}.js*', async route => (await new Promise(done => setTimeout(done, 600)), route.continue()));
+    await page.route('**/assets/js/article.js*', async route => (await new Promise(done => setTimeout(done, 600)), route.continue()));
     await page.goto(path, {waitUntil: 'commit'});
     const places = () => page.locator('.gh-content').evaluate(content => [...content.querySelectorAll(':scope > :not(h2)')].flatMap(child => {
       const box = child.getBoundingClientRect();

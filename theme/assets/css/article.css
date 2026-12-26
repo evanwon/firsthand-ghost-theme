@@ -1,21 +1,19 @@
 /* Firsthand: an article, and what the owner writes in the editor. */
 
-/* What the owner writes, here and in the introduction */
+/* What the owner writes */
 
 /* Links in the text have no class, buttons do. */
 :is(.gh-content, .intro-content, .facts, figcaption) a:not([class]) { text-decoration: underline 2px var(--accent); text-underline-offset: .18em; }
-:is(.gh-content, .intro-content) {
+.gh-content {
   /* Ghost would center its second style, `.kg-blockquote-alt`. Other classes are posts from other sites, still loading. */
-  blockquote:is(:not([class]), .kg-blockquote-alt):not(.kg-embed-card *) { padding: 0; font-size: 1.28em; line-height: 1.4; font-style: italic; text-wrap: pretty; text-align: -webkit-match-parent; text-align: match-parent; }
+  blockquote:is(:not([class]), .kg-blockquote-alt):not(.kg-embed-card *) { padding: 0; font-size: 1.28em; line-height: 1.4; font-style: italic; text-wrap: pretty; text-align: start; }
   blockquote.kg-blockquote-alt:not(.kg-embed-card *) { font-size: 1.6em; line-height: 1.3; }
   blockquote > * + * { margin-top: .6em; }
   blockquote :is(em, i) { font-style: normal; }
   :is(ul, ol):not([class]) { padding-inline-start: 1.2em; }
   li + li, li > :is(ul, ol) { margin-top: .35em; }
   li > p + p, li > :is(pre, .code) { margin-top: .6em; }
-  /* These scripts have no italics. Under a title in one, neither has the text. */
-  blockquote:is(:dir(rtl), :lang(zh, ja, ko), :has(h1:dir(rtl)) > * > *) { font-style: normal !important; }
-  :is(code, pre) { font-family: ui-monospace, Menlo, Consolas, monospace; direction: ltr; unicode-bidi: isolate; text-align: left; }
+  :is(code, pre) { font-family: ui-monospace, Menlo, Consolas, monospace; }
   :not(pre) > code { padding: .15em .35em; border-radius: 3px; background: var(--fill); font-size: .875em; }
   pre { padding: 18px; border-radius: 4px; background: var(--fill); font-size: .9375rem; line-height: 1.55; font-style: normal; }
   :is(pre, table) { overflow-x: auto; }
@@ -36,7 +34,7 @@ main > :is(article, .opening) { display: flow-root; padding-top: 28px; }
 
 /* Ghost's own width would push some cards out of the window. */
 .gh-content > .kg-card { width: auto; }
-.gh-content > :not(.kg-card, .gate) { max-width: calc(100% - var(--axis) - var(--end)); }
+.gh-content > :not(.kg-card) { max-width: calc(100% - var(--axis) - var(--end)); }
 /* As far as paragraphs are, whatever the card's type size. */
 .gh-content > * + .kg-card { margin-top: 1.52rem; }
 
@@ -71,8 +69,6 @@ main > :is(article, .opening) { display: flow-root; padding-top: 28px; }
 .opening .contents { display: none; margin-top: 32px; }
 @media (scripting: enabled) {
   article:has(> .gh-content > h2[id]:not([id=""]) ~ h2[id]:not([id=""]) ~ h2[id]:not([id=""])) .opening .contents { display: block; }
-  /* Not if the page is past the script that fills it and it is still empty: a content security policy can stop scripts. */
-  article:has(> #contents_filled + *) .opening .contents:not(:has(li)) { display: none; }
 }
 .opening .contents summary { display: flex; align-items: center; justify-content: space-between; min-height: 48px; padding: 8px 16px; border-radius: 4px; background: var(--fill); font-weight: 600; cursor: pointer; }
 .opening .contents summary::-webkit-details-marker { display: none; }
@@ -108,7 +104,7 @@ main > :is(article, .opening) { display: flow-root; padding-top: 28px; }
 .gh-content > :is(h1, h2, h3, h4, h5, h6) { --baseline: calc(.5lh + .35em); position: relative; scroll-margin-top: 28px; }
 .gh-content .section-link { text-decoration: none; }
 .section-link { padding-block: calc((45px - 1lh) / 2); }
-.section-link:not(:empty) { display: block; unicode-bidi: inherit; margin-block: calc((1lh - 45px) / 2); }
+.section-link:not(:empty) { display: block; margin-block: calc((1lh - 45px) / 2); }
 /* The invisible character keeps the icon on the last word's line. The drawing has room around it, for Safari. */
 .section-link::after { content: "\2060" / ""; padding-inline-start: 1.44em; background: var(--soft); mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-12 -10 48 40' fill='none' stroke='%23000' stroke-width='2.25' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10 13.5a4.5 4.5 0 0 0 6.6.4l3-3a4.5 4.5 0 0 0-6.4-6.4l-1.5 1.5M14 10.5a4.5 4.5 0 0 0-6.6-.4l-3 3a4.5 4.5 0 0 0 6.4 6.4l1.5-1.5'/%3E%3C/svg%3E") 0 0 / 100% 100%; }
 .arrived .section-link::after { background: var(--accent); }
@@ -129,12 +125,6 @@ main > :is(article, .opening) { display: flow-root; padding-top: 28px; }
   .section-link:empty:focus-visible::before { text-decoration: underline 2px var(--accent); text-underline-offset: .18em; }
 }
 
-/* High contrast modes would paint the icon like the page, and the clear border like the words. */
-@media (forced-colors: active) {
-  .section-link::after { forced-color-adjust: none; --soft: LinkText; --accent: LinkText; }
-  .section-link:not([data-said=failed])::before { border-color: Canvas; }
-}
-
 .arrived { isolation: isolate; }
 .arrived::before { content: ""; position: absolute; z-index: -1; inset: -4px -6px; border-radius: 4px; background: color-mix(in srgb, var(--accent) 20%, transparent); animation: arrived 2s both; }
 @keyframes arrived { 40% { background: color-mix(in srgb, var(--accent) 20%, transparent); } to { background: transparent; } }
@@ -147,10 +137,9 @@ main > :is(article, .opening) { display: flow-root; padding-top: 28px; }
 /* The number takes no height, and the invisible character keeps it off the start of a line. */
 .footnote-ref { font: 500 .75em/0 var(--sans); letter-spacing: .04em; white-space: nowrap; }
 .footnote-ref::before { content: "\2060" / ""; }
-:is(.gh-content, .intro-content) .footnote-ref a { position: relative; color: var(--accent); text-decoration: none; }
+.gh-content .footnote-ref a { position: relative; color: var(--accent); text-decoration: none; }
 /* Not over the period before it. */
 .footnote-ref .arrived::before { inset-inline: 0 -4px; }
-/* Without scripts. sections.js knows better. */
 .footnote-ref a { scroll-margin-top: 40svh; }
 @media (pointer: coarse) {
   /* As large as a finger, mostly after the number. */
@@ -159,14 +148,14 @@ main > :is(article, .opening) { display: flow-root; padding-top: 28px; }
   .footnote-ref + .footnote-ref a::after { inset-inline-start: 0; }
   :is(h1, h2, h3, h4, h5, h6) .footnote-ref a::after { inset-inline-end: 0; }
 }
-:is(.gh-content, .intro-content) .footnotes-sep { width: 4rem; }
-:is(.gh-content, .intro-content) > .footnotes-sep + .footnotes { margin-top: 1.25rem; }
+.gh-content .footnotes-sep { width: 4rem; }
+.gh-content > .footnotes-sep + .footnotes { margin-top: 1.25rem; }
 .footnotes { font: 400 1rem/1.5 var(--sans); }
 .footnotes-list { padding-inline-start: 1.75em; }
 .footnote-item { position: relative; scroll-margin-top: 30svh; }
 .footnote-item::marker { color: var(--accent); font-weight: 600; }
 /* Room for a finger on each "Back". */
-:is(.gh-content, .intro-content) .footnote-item + .footnote-item { margin-top: 20px; }
+.gh-content .footnote-item + .footnote-item { margin-top: 20px; }
 .footnote-item.arrived::before { inset-inline-start: calc(-1.75em - 6px); }
 /* Not every accent is readable on the highlight. */
 .arrived::marker, .gh-content .footnote-ref a.arrived, .gh-content .arrived :is(.footnote-ref a, .footnote-backref) { color: var(--ink); }
@@ -174,7 +163,7 @@ main > :is(article, .opening) { display: flow-root; padding-top: 28px; }
 .footnote-backref { display: inline-block; min-width: 2.25em; padding-block: 10px; margin-block: -10px; color: var(--accent); font-weight: 600; text-decoration: none; }
 .footnote-item > .footnote-backref { margin-top: 0; }
 @media (hover: hover) {
-  :is(.gh-content, .intro-content) :is(.footnote-ref a, .footnote-backref):hover { text-decoration: underline 1px; text-underline-offset: .18em; }
+  .gh-content :is(.footnote-ref a, .footnote-backref):hover { text-decoration: underline 1px; text-underline-offset: .18em; }
 }
 
 /* Code */
@@ -183,7 +172,7 @@ main > :is(article, .opening) { display: flow-root; padding-top: 28px; }
 @media (scripting: enabled) {
   .gh-content pre:has(> code) { padding-top: 8px; border: solid transparent; border-width: 44px 0 0; }
 }
-.code { direction: ltr; display: flex; flex-direction: column-reverse; border-radius: 4px; background: var(--fill); font-size: .9375rem; }
+.code { display: flex; flex-direction: column-reverse; border-radius: 4px; background: var(--fill); font-size: .9375rem; }
 .gh-content .code > pre { flex: 1; min-width: 0; border: 0; }
 .code button { flex: none; align-self: flex-end; min-height: 44px; padding: 0 18px; border: 0; background: none; color: var(--soft); font: 400 .9375rem/1.4 var(--sans); white-space: nowrap; }
 @media (hover: hover) {
@@ -208,7 +197,6 @@ main > :is(article, .opening) { display: flow-root; padding-top: 28px; }
   margin-inline-start: clamp(0px, 100vw - var(--widest), var(--edge));
   object-fit: contain;
   object-position: 0 0;
-  &:dir(rtl) { object-position: 100% 0; }
 }
 /* An image without other sizes is a small one. It stays small, lined up with the text. */
 .gh-content > .kg-image-card:not(.kg-width-wide, .kg-width-full, :has([srcset])) {
@@ -267,13 +255,12 @@ main > :is(article, .opening) { display: flow-root; padding-top: 28px; }
 
 /* After the text */
 
-.gh-content > .gate { margin-top: 2.2em; margin-inline: 0; padding: 36px var(--edge); background: var(--fill); font: 400 1rem/1.5 var(--sans); }
-/* On a page without a title. */
-.vh + .gh-content > .gate:first-child { margin-top: 0; }
-:is(.gate, .comments) h2 { margin-bottom: 18px; font-size: 1.625rem; line-height: 1.18; font-weight: 600; letter-spacing: -.018em; }
-.gate p { margin-top: 10px; color: var(--soft); }
-.gate p a { display: inline-block; padding-block: 10px; color: var(--ink); text-decoration: underline 2px var(--accent); text-underline-offset: .18em; }
+/* Ghost's message for posts that aren't public. Its white can't be read on a light accent. */
+.gh-post-upgrade-cta .gh-post-upgrade-cta-content { border-radius: 4px; background: var(--accent) !important; color: var(--on-accent); font-family: var(--sans); }
+.gh-content .gh-post-upgrade-cta-content :is(h2, a) { color: inherit; line-height: 1.2; }
+.gh-content .gh-post-upgrade-cta-content a.gh-btn { background: var(--on-accent); color: var(--accent) !important; }
 
+.comments h2 { margin-bottom: 18px; font-size: 1.625rem; line-height: 1.18; font-weight: 600; letter-spacing: -.018em; }
 .tags { display: flex; flex-wrap: wrap; gap: 0 20px; margin-top: 40px; padding: 0; list-style: none; color: var(--soft); overflow-wrap: anywhere; }
 .tags a { display: block; padding-block: calc((44px - 1lh) / 2); text-decoration: none; }
 .author { margin-top: 40px; }
@@ -284,13 +271,8 @@ main > :is(article, .opening) { display: flow-root; padding-top: 28px; }
 
 .comments { margin-top: 64px; }
 .count { color: var(--soft); font-weight: 400; }
-/* comments.js sets about the room that the comments will need. */
-.comments-area:not(.there) { min-height: var(--room, 400px); }
-/* What follows would move in view of readers who come straight here. It waits for the number of comments, which takes the place of a script, or three seconds. */
-@media (scripting: enabled) {
-  body:has(.comments h2 script) :is(.nearby, .foot) { animation: wait 3s step-end; }
-}
-@keyframes wait { from { visibility: hidden; } }
+/* The room of the box to write in, until Ghost's comments are there. */
+.comments-area { min-height: 260px; }
 /* Browsers put white behind a frame with another scheme than the page. */
 .comments iframe { display: block; color-scheme: light; }
 
@@ -357,14 +339,14 @@ main > :is(article, .opening) { display: flow-root; padding-top: 28px; }
 
   /* The caption is in the margin, level with the bottom of its image. Beside the author it wraps. `--image` is a little under the image's width, which grows to fill. */
   .feature, .kg-width-wide { --image: calc(100vw - var(--axis) - 60px); }
-  :is(.kg-image-card, .kg-video-card):not(.kg-width-wide) { --image: calc(min(40rem, 100vw - var(--axis) - var(--edge)) - 60px); }
-  .feature:has(figcaption), .gh-content > .kg-gallery-card:has(figcaption), .gh-content > :is(.kg-image-card, .kg-video-card):is(.kg-width-wide, .kg-video-card, :has([srcset])):not(.kg-width-full):has(figcaption) {
+  .kg-image-card:not(.kg-width-wide) { --image: calc(min(40rem, 100vw - var(--axis) - var(--edge)) - 60px); }
+  .feature:has(figcaption), .gh-content > .kg-gallery-card:has(figcaption), .gh-content > .kg-image-card:is(.kg-width-wide, :has([srcset])):not(.kg-width-full):has(figcaption) {
     display: flex;
     flex-flow: row-reverse wrap;
     align-items: flex-end;
     justify-content: flex-end;
     margin-inline-start: var(--edge);
-    & > :is(img, a, .kg-gallery-container, .kg-video-container) { flex: 9999 1 var(--image); min-width: 0; }
+    & > :is(img, a, .kg-gallery-container) { flex: 9999 1 var(--image); min-width: 0; }
     figcaption { flex: 1 0 calc(var(--axis) - var(--edge)); max-width: 40rem; padding-inline-end: 40px; }
   }
 
@@ -374,7 +356,6 @@ main > :is(article, .opening) { display: flow-root; padding-top: 28px; }
   .viewer figcaption { max-width: 40rem; padding-block: 11px; margin-block: 6px calc(6px + env(safe-area-inset-bottom)); }
   .controls { grid-column: 2; align-self: end; }
 
-  .gh-content > .gate { margin-inline-start: var(--axis); padding: 44px 40px; }
   .comments { margin-top: 96px; }
   .nearby { margin-top: 72px; }
   .comments + .nearby { margin-top: 24px; }
@@ -382,27 +363,14 @@ main > :is(article, .opening) { display: flow-root; padding-top: 28px; }
 
 /* Print */
 
-/* Dark on white. The addresses of links are left out: Ghost makes them long. */
+/* The article, dark on white. */
 @media print {
-  /* Browsers leave backgrounds out, and white words on one would be lost. */
-  :root { --edge: 0px; color-scheme: light !important; font-size: 10pt; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  :root { --edge: 0px; color-scheme: light !important; font-size: 10pt; }
   body { display: block; }
-  body > :not(main), .share, .opening .contents, .signup, .button, .gate p, .more, .tags, .author, .comments, .nearby, .recs, .viewer, .zoom, .code button, .footnote-backref, .gh-content iframe { display: none !important; }
-  .section-link::before, .section-link::after, .arrived::before { content: none !important; }
-  main > :is(article, .opening), .intro { padding-top: 0; }
-  p, li { orphans: 3; widows: 3; }
+  body > :not(main), .share, .opening .contents, .signup, .button, .tags, .author, .comments, .nearby, .recs, .code button { display: none !important; }
+  .section-link::before, .section-link::after { content: none !important; }
   h1, h2, h3, h4, h5, h6 { break-after: avoid; }
-  figure, .kg-gallery-row, .writer, .footnote-item, .row, blockquote, tr { break-inside: avoid; }
-  :is(.gh-content, .intro-content) {
-    /* Marks would be off the paper. */
-    :is(ul, ol):not([class]) { padding-inline-start: 1.8em; }
-    /* No wider than the paper. While all columns fit, a least width keeps short words whole beside a long text. */
-    table { display: table; }
-    :is(td, th) { min-width: 6.5em; overflow-wrap: anywhere; }
-    table:has(td:nth-child(7)) :is(td, th) { padding-inline-end: 8px; font-size: .75rem; }
-    table:has(td:nth-child(11)) :is(td, th) { min-width: 0; }
-  }
-  .gh-content > .gate { padding: 20px; }
-  :is(.gh-content > .kg-image-card, .feature, .kg-nft-card) img { width: auto; max-height: 13cm; }
-  :is(.gh-content, .intro-content) pre { overflow: visible; padding-block: 12px; border: 0; white-space: pre-wrap; }
+  figure, .kg-card, .row { break-inside: avoid; }
+  .gh-content pre { border: 0; white-space: pre-wrap; }
+  :is(.gh-content > .kg-image-card, .feature) img { width: auto; max-height: 13cm; }
 }

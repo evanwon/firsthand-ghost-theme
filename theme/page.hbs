@@ -4,16 +4,16 @@
         <article class="{{post_class}}">
             {{#match @page.show_title_and_feature_image}}
                 <header class="opening">
-                    <h1 dir="auto"{{> "rtl" text=title}}>{{title}}</h1>
-                    {{#if custom_excerpt}}<p class="summary"{{> "rtl" text=custom_excerpt}}>{{custom_excerpt}}</p>{{/if}}
+                    <h1>{{title}}</h1>
+                    {{#if custom_excerpt}}<p class="summary">{{custom_excerpt}}</p>{{/if}}
                 </header>
                 {{#if feature_image}}{{> "feature-image"}}{{/if}}
             {{else}}
                 {{!-- Hidden by the page's own setting. The page still needs a name for screen readers. --}}
-                <h1 class="vh" dir="auto">{{title}}</h1>
+                <h1 class="vh">{{title}}</h1>
             {{/match}}
-            <section class="gh-content"{{> "rtl" text=title}}>
-                {{> "article-text"}}
+            <section class="gh-content">
+                {{content}}
             </section>
             {{> "status"}}
             {{> "viewer"}}

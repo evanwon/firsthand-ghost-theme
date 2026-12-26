@@ -1,4 +1,4 @@
-{{!-- Applies the reader's remembered choice before the page is drawn. scheme.js does the rest. When the owner
+{{!-- Applies the reader's remembered choice before the page is drawn. site.js does the rest. When the owner
 chose Light or Dark, default.hbs has already set it and there is no choice to remember. --}}
 {{#match @custom.color_scheme "Match device"}}
     <script>
@@ -7,5 +7,4 @@ chose Light or Dark, default.hbs has already set it and there is no choice to re
             if (scheme === 'light' || scheme === 'dark') document.documentElement.dataset.scheme = scheme;
         } catch {}
     </script>
-    <script type="module" src="{{asset "js/scheme.js"}}"></script>
 {{/match}}

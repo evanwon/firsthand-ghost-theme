@@ -152,7 +152,6 @@ async function checkLayout(page, width, fail) {
   const overflow = await page.evaluate(width => {
     const root = document.documentElement;
     if (root.scrollWidth <= width) return null;
-    const rtl = getComputedStyle(root).direction === 'rtl';
     // What is inside a box that scrolls or clips by itself doesn't widen the page.
     const contained = element => {
       for (let box = element.parentElement; box && box !== document.body && box !== root; box = box.parentElement) {
@@ -162,7 +161,7 @@ async function checkLayout(page, width, fail) {
     };
     let furthest = null;
     const consider = (element, rect) => {
-      const beyond = rtl ? -(rect.left + scrollX) : rect.right + scrollX - width;
+      const beyond = rect.right + scrollX - width;
       // At a tie the later one wins: it is the inner element.
       if (rect.width && beyond > 0.5 && beyond >= (furthest?.beyond ?? 0) && !contained(element)) furthest = {beyond, element};
     };

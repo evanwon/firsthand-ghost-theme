@@ -18,6 +18,8 @@ It is designed for any writer, not around one site's content. The demo content i
 
 ## Non-goals
 
+- Doing what Ghost already does. Where Ghost has its own card, message, window or error, the theme gives it the site's colors and fonts and leaves the rest alone. An addition needs a reason that a reader would notice.
+- Languages read from right to left. Their articles work, but the page around them isn't mirrored.
 - Magazine or news layouts, and features built for publications with many writers. Several authors on a post still display correctly.
 - Reading progress bars, back-to-top buttons, pop-ups on selected text, text-size controls and infinite scrolling. They are overused, or the browser already does the job.
 - Built-in syntax highlighting. Owners who want it can add a highlighter with Ghost's code injection.
@@ -49,7 +51,7 @@ One vertical line runs through every page. Everything you read hangs to its righ
 
 The theme's second signature is the writer's portrait. It opens the homepage at full size, and the author's photo is part of the opening of every article, so a reader who arrives from a link sees who is writing.
 
-There are no shadows, outlines or gradients. Editor cards that need a box all share one plain fill with 4px corners.
+There are no shadows, outlines or gradients in what the theme draws.
 
 ### Color
 
@@ -97,8 +99,7 @@ The owner can pick others in Ghost's own font settings, as in Ghost's Source the
 
 - **Under 800px:** one column with 20px edges. Photos and article images run edge to edge.
 - **800px and up:** the line sits at 30% of the window width, between 260px and 540px from the left. Text is up to 40rem wide. The margin column ends 40px before the line. Wide images and cards run from the line off the right edge of the window. Full-width ones span the whole window, and are the only thing in an article that crosses the line.
-- Everything tappable is at least 44px high on phones, except links inside sentences.
-- Spacing uses logical properties, so right-to-left sites mirror correctly.
+- Everything tappable is at least 44px high on phones, except links inside sentences and the controls of Ghost's audio and video players.
 
 ## Pages
 
@@ -106,7 +107,7 @@ The owner can pick others in Ghost's own font settings, as in Ghost's Source the
 
 **Phone header:** site name or logo, search, Menu. Menu opens a sheet from the bottom of the screen with the main navigation in large type, then the light and dark choice, then Sign in or Account, and Close. A menu longer than the screen scrolls, with that last row always in view. **Desktop header:** site name or logo in the margin, navigation starting at the line, search and Sign in or Account at the right. The header scrolls away with the page. Navigation that doesn't fit wraps to a second line rather than hiding.
 
-**Footer:** a "New posts by email" form, the secondary navigation, the owner's social accounts, the copyright line with "Published with Ghost", and on desktop the light and dark choice. **Subscribe forms**, here and on the homepage, follow Ghost's access setting: the email form when anyone can sign up, a Subscribe button that opens Ghost's plans window when the site is paid-only, and nothing when it is invite-only or subscriptions are off. Signed-in members don't see them.
+**Footer:** a "New posts by email" form, the secondary navigation, the owner's social accounts, the copyright line with "Published with Ghost", and on desktop the light and dark choice. **Subscribe forms**, here and on the homepage, follow Ghost's access setting: the email form when anyone can sign up, a Subscribe button that opens Ghost's plans window when the site is paid-only, and nothing when it is invite-only or subscriptions are off. Signed-in members don't see them. When an email can't be sent, the form shows Ghost's own message.
 
 ### Homepage
 
@@ -119,11 +120,9 @@ From top to bottom:
 
 An owner's `routes.yaml` can give the posts, or a selection of them, another address, such as `/blog/`. The list there opens with the heading "Latest", and a homepage without posts of its own shows no list.
 
-**The introduction is a normal Ghost page.** The owner writes a page in the editor and puts its slug in the "Intro page" setting. The page's title becomes the headline, its feature image the photo, its content the text. This gives owners the real editor, with links and any card, instead of a one-line settings box. The headline is meant for a name or a greeting, and the README says so: large type suits a few words, while a whole sentence in it competes with the photo and pushes the first post off a phone's first screen.
+**The introduction is written in the theme's settings**, where owners of Ghost's own themes expect it: a headline, a short text that can have links, and Ghost's publication cover as the photo. The headline is meant for a name or a greeting, and the README says so: large type suits a few words, while a whole sentence in it competes with the photo and pushes the first post off a phone's first screen.
 
-Until a page is chosen, or if the slug matches no published page, the introduction uses what Ghost already has: the site title as the headline, the site description as the text, and the publication cover as a wide image. A new install looks finished with no setup.
-
-The introduction page also keeps its own address. The theme's README tells owners to set that page's canonical URL to the homepage, so search engines show one of them.
+Until the owner fills them in, the introduction uses the site's title and description, so a new install looks finished with no setup.
 
 ### Article
 
@@ -166,9 +165,11 @@ Ghost builds these addresses from the heading's words, so rewording a heading br
 
 Articles with three or more second-level headings get an "In this article" list of them. On desktop it sits in the margin under the date and scrolls away with the page. On phones it is folded under the title. It lists only what the reader can see, so a members-only article doesn't list hidden sections. A setting turns it off for the whole site.
 
+A script fills the list once the article has arrived, and the article doesn't wait for it. On a slow connection the list appears a moment after the text. On a desktop, a full-width image near the start of an article can then move down to make room for it.
+
 ### Footnotes
 
-Ghost supports footnotes only inside its Markdown card. They appear as a small list where Ghost places it, at the end of the card. Tapping a number goes to its note, the note is highlighted, and its return link goes back to the same place in the text. An article can have several Markdown cards with notes, and Ghost restarts the numbering in each, so the theme makes sure every number leads to the note in its own card.
+Ghost supports footnotes only inside its Markdown card. They appear as a small list where Ghost places it, at the end of the card. Tapping a number goes to its note, the note is highlighted, and the word "Back" after it leads to the number the reader came from. An article can have several Markdown cards with notes, and Ghost restarts the numbering in each, so the theme makes sure every number leads to the note in its own card.
 
 The README has a footnote example to copy, and explains that only the passage with footnotes needs to be in a Markdown card.
 
@@ -197,15 +198,15 @@ The portrait, contents and captions share the desktop margin and must never over
 | Sign in, account, subscribe, plans, gifts | Ghost's own windows, opened from the theme's links |
 | Floating subscribe button | Works if the owner has it on. The README suggests turning it off, because the homepage and every article already have a form |
 | Share | Opens Ghost's share window. Ghost leaves that window out when memberships, tips and recommendations are all off; Share then opens the device's share sheet, or copies the link |
-| Members-only and paid posts | The free part, then a message in the theme's own style with subscribe, sign-in or upgrade links |
-| Comments and comment counts | Ghost's comments, matching the light or dark scheme |
+| Members-only and paid posts | The free part, then Ghost's own message with subscribe, sign-in or upgrade links |
+| Comments and comment counts | Ghost's comments, matching the light or dark scheme. They keep the room of an empty comment box free until they load, so what follows them moves only when there are comments |
 | Recommendations | A short list on the homepage after the posts, with a link to all of them, when the owner has any |
 | Editor cards | Every card in current Ghost, including wide and full widths, and each card's own colors |
 | Card visibility settings | Handled by Ghost |
 | Languages | All theme text is translatable. Ships in English, with Ghost's shared translations where they exist |
 | Code injection | Works in the header, footer and per post |
 
-Editor cards use Ghost's own card styles as a base, with the theme's type, spacing, colors and corners on top. Colors an owner picks for a card are kept, in light and dark. New cards Ghost adds later therefore look reasonable before the theme styles them.
+Editor cards have Ghost's own layout, spacing and controls. The theme sets their colors, fonts, corners and widths, and fixes what couldn't be read or would widen the page. Colors an owner picks for a card are kept, in light and dark. New cards Ghost adds later therefore look reasonable without changes to the theme.
 
 ## Theme settings
 
@@ -216,22 +217,19 @@ Seven, so an owner can understand all of them in one visit. Ghost allows 20.
 | Color scheme | Site-wide | Match device, Light, Dark | Match device |
 | Logo for dark | Site-wide, hidden when the scheme is Light | Image | None; the normal logo is used |
 | Subscribe heading | Site-wide | Text | Empty; shows "New posts by email" |
-| Intro page | Homepage | Text: the page's slug | Empty |
-| Intro image | Homepage | Portrait, Wide, None | Portrait |
+| Intro headline | Homepage | Text | Empty; shows the site's title |
+| Intro text | Homepage | Text, with links as HTML | Empty; shows the site's description |
 | Show featured posts | Homepage | On, off | Off |
 | Show contents | Post | On, off | On |
 
-"Portrait" and "Wide" apply to the intro page's feature image, because a theme can't detect an image's shape in time to lay it out. The publication cover is always shown wide, and "None" hides either.
-
 ## Quality bar
 
-- **Accessibility:** WCAG 2.2 AA. Everything works by keyboard and with a screen reader. Text can be enlarged to 200%. In a high contrast mode of the device, buttons, fields, icons and sliders can still be seen.
+- **Accessibility:** WCAG 2.2 AA. The theme's own parts work by keyboard and with a screen reader. In Ghost's cards it adds only the names that are missing: whether a toggle is open, and what a player's sliders do. Text can be enlarged to 200%. In a high contrast mode of the device, buttons and fields have edges.
 - **Browsers:** the current and previous major versions of Safari, Chrome, Edge and Firefox. Older browsers get a readable page.
 - **Weight:** the theme's own CSS is at most 20 KB and its JavaScript at most 10 KB, both compressed. Ghost's own scripts are not counted.
-- **Stability:** layout shift under 0.1 on every page, including when the contents list is added. Ghost's announcement bar is not counted, because the theme can't know it is coming.
+- **Stability:** layout shift under 0.1 on every page. Ghost's announcement bar and its comments are not counted, because the theme can't know that a bar is coming or how many comments there are, and neither is a full-width image that moves for the contents list.
 - **Images:** responsive sizes from Ghost. Images in the article reserve their space. Ghost gives themes no dimensions for a feature image, but usually publishes them in the page's social sharing tags, so the theme can reserve the space from there. The introduction photo loads first; images further down load as needed.
-- **Printing:** an article prints as clean text with its images and footnotes, dark on white whatever the color scheme. Addresses of links aren't printed: Ghost adds to them, and they would be longer than the sentences they are in.
-- **Direction:** on a site in a language read from right to left, everything is mirrored except code. Words in another direction than the site's keep their own, and still start at the line. An article's title decides which direction its text has.
+- **Printing:** an article prints as clean text with its images and footnotes, dark on white whatever the color scheme.
 
 ## Testing
 
@@ -241,7 +239,7 @@ Tests run against a real local Ghost at the version the theme supports, loaded w
 
 - A fictional writer, Marit Osei, with a portrait.
 - An empty new Ghost site with no theme settings changed.
-- A difficult site: long name, nine navigation items, no images, yellow accent, very long titles, right-to-left text.
+- A difficult site: long name, nine navigation items, no images, yellow accent, very long titles, German words that don't fit a line.
 - One article containing every editor card, one with many footnotes and headings, one for each access level.
 
 **Checks**
@@ -269,7 +267,7 @@ Tests run against a real local Ghost at the version the theme supports, loaded w
 
 1. Test the theme locally against an export of the site's content, which Evan makes in Ghost Admin, plus a copy of the site's images, which that export leaves out. Both stay on this computer and out of the repository.
 2. Turn off the Deploy workflow in the Solo repository, so that the Solo theme that stays installed for step 5 doesn't change. While Firsthand is active, a later push there can't replace it, because Ghost doesn't activate an upload of another theme.
-3. Write the introduction page in Ghost, then run the first Firsthand release, which installs it, and activate it in Ghost Admin. Evan approves this step when it happens.
+3. Run the first Firsthand release, which installs it, activate it in Ghost Admin, and fill in the introduction and its photo. Evan approves this step when it happens.
 4. Turn on automatic releases, then check the live site: home, an article with old section links, subscribe, sign-in, search and comments.
 5. If anything is wrong, activate the Solo theme again in Ghost Admin. It stays installed.
 

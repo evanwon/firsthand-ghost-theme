@@ -1,7 +1,7 @@
 // Ordinary pages, topics, authors, addresses that don't exist, and what the homepage adds to its list of posts.
 import {readFile} from 'node:fs/promises';
 import {expect} from '@playwright/test';
-import {ends, owner, preview, tapEarly, test} from './helpers.mjs';
+import {owner, preview, tapEarly, test} from './helpers.mjs';
 import {lexical, p, paywall} from './site/lexical.mjs';
 
 const PHONE = {width: 390, height: 844};
@@ -29,7 +29,7 @@ async function withPage(data, run) {
     await admin.request('DELETE', `pages/${id}/`);
   }
 }
-const picture = async () => (await (await owner()).request('GET', 'pages/?filter=slug:intro')).pages[0].feature_image;
+const picture = async () => (await (await owner()).request('GET', 'posts/?filter=slug:ferry-timetable')).posts[0].feature_image;
 
 /**
  * A topic or an author has a page only when there is a post, so this adds the one a test makes to an old post of the
@@ -106,7 +106,7 @@ test.describe('a page', () => {
   }, async path => {
     const top = async where => {
       await page.goto(where);
-      return (await box(page.locator('main > article').locator('.gate, .gh-content > p').first())).top;
+      return (await box(page.locator('main > article').locator('.gh-post-upgrade-cta, .gh-content > p').first())).top;
     };
     for (const [size] of SIZES) {
       await page.setViewportSize(size);
@@ -120,8 +120,8 @@ test.describe('a page', () => {
     await page.goto(path);
     await expect(main(page).getByText(WORDS)).toBeVisible();
     await expect(page.getByText('The rest.')).toHaveCount(0);
-    await expect(page.locator('.gate').getByRole('heading')).toHaveText('This page is for subscribers only');
-    await expect(page.locator('.gate').getByRole('link')).toHaveText(['Subscribe now', 'Sign in']);
+    await expect(page.locator('.gh-post-upgrade-cta').getByRole('heading')).toHaveText('This page is for subscribers only');
+    await expect(page.locator('.gh-post-upgrade-cta').getByRole('link')).toHaveText(['Subscribe now', 'Sign in']);
   }));
 });
 
@@ -155,7 +155,7 @@ test.describe('a topic', () => {
     }
   });
 
-  test('holds up with a long name and description, in either direction', async ({page}) => {
+  test('holds up with a long name and description', async ({page}) => {
     await withTopic({name: LONG, description: `${WORDS} `.repeat(10).trim(), slug: 'long-topic'}, async path => {
       for (const width of [320, 390, 800, 1440]) {
         await page.setViewportSize({width, height: 900});
@@ -164,13 +164,6 @@ test.describe('a topic', () => {
         await noSidewaysScroll(page);
         const [title, summary] = [await box(headline(page)), await box(page.locator('.opening .summary'))];
         expect(summary.top).toBeGreaterThan(title.bottom);
-      }
-    });
-    await withTopic({name: 'الصبر.', description: 'عن الخبز والعمل.', slug: 'arabic-topic'}, async path => {
-      for (const [size, line] of SIZES) {
-        await page.setViewportSize(size);
-        await page.goto(path);
-        for (const part of [headline(page), page.locator('.opening .summary')]) expect(await ends(part)).toEqual({period: 'left', at: line});
       }
     });
     await withTopic({name: 'A'.repeat(90), description: '<b>&amp;', slug: 'unbroken-topic'}, async path => {
@@ -207,17 +200,16 @@ test.describe('an author', () => {
     }
   });
 
-  test('can have every account Ghost offers, and right-to-left words', async ({page}) => withAuthor({
-    name: 'ماريت.', slug: 'every-account', bio: 'تكتب عن البيت.', location: 'L'.repeat(80), website: 'https://example.com/a?b=1&c=2',
+  test('can have every account Ghost offers', async ({page}) => withAuthor({
+    name: 'Every Account', slug: 'every-account', bio: 'On all of them.', location: 'L'.repeat(80), website: 'https://example.com/a?b=1&c=2',
     twitter: '@every', facebook: 'every', linkedin: 'every', bluesky: 'every.example.com', threads: '@every',
     mastodon: 'example.social/@every', tiktok: '@every', youtube: '@every', instagram: 'every'
   }, async path => {
-    for (const [size, line] of [[{width: 320, height: 640}, 20], ...SIZES]) {
+    for (const size of [{width: 320, height: 640}, PHONE, DESKTOP]) {
       await page.setViewportSize(size);
       await page.goto(path);
       await expect(page.locator('.intro').getByRole('link')).toHaveText(['Website', 'X', 'Facebook', 'LinkedIn', 'Bluesky', 'Threads', 'Mastodon', 'TikTok', 'YouTube', 'Instagram']);
       await noSidewaysScroll(page);
-      for (const part of [headline(page), page.locator('.intro-content p')]) expect(await ends(part)).toEqual({period: 'left', at: line});
     }
   }));
 
@@ -283,7 +275,7 @@ test.describe('featured posts', () => {
   test('are listed by title above the others when the setting is on, and stay in the list', async ({page}) => {
     await page.goto('/');
     await expect(page.getByRole('heading', {name: 'Featured'})).toHaveCount(0);
-    await preview(page, {custom: {intro_page: 'intro', show_featured_posts: true}});
+    await preview(page, {custom: {show_featured_posts: true}});
     for (const [size, line] of SIZES) {
       await page.setViewportSize(size);
       await page.goto('/');

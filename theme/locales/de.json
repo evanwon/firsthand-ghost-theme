@@ -1,8 +1,6 @@
 {
     "en": "en",
-    " and ": " und ",
     "Account": "Konto",
-    "Already have an account?": "Bereits ein Konto?",
     "Comments": "Kommentare",
     "Featured": "Empfohlen",
     "Latest": "Neueste",
@@ -22,6 +20,10 @@
     "Share": "Teilen",
     "Sign in": "Anmelden",
     "Subscribe": "Abonnieren",
+    "Topics": "Themen",
+    "Website": "Website",
+    " and ": " und ",
+    "Already have an account?": "Bereits ein Konto?",
     "Subscribe now": "Jetzt abonnieren",
     "This page is for paying subscribers only": "Diese Seite ist nur für zahlende Abonnenten",
     "This page is for subscribers on the {tiers} only": "Diese Seite ist nur für Abonnenten der Tarife {tiers}",
@@ -29,7 +31,5 @@
     "This post is for paying subscribers only": "Dieser Beitrag ist nur für zahlende Abonnenten",
     "This post is for subscribers on the {tiers} only": "Dieser Beitrag ist nur für Abonnenten der Tarife {tiers}",
     "This post is for subscribers only": "Dieser Beitrag ist nur für Abonnenten",
-    "Topics": "Themen",
-    "Upgrade your account": "Konto upgraden",
-    "Website": "Website"
+    "Upgrade your account": "Konto upgraden"
 }
